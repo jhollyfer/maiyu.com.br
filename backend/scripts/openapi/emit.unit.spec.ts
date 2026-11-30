@@ -1,8 +1,19 @@
 import { test } from '@japa/runner'
 
-import { PLATFORM_ROLE, PLATFORM_STAFF_ROLES } from '@maiyu/shared'
+import {
+  KIT_PERMISSION,
+  PLATFORM_ROLE,
+  PLATFORM_STAFF_ROLES,
+  STAFF_USER_ROLES,
+} from '@maiyu/shared'
 
-import { readProtection, requestShape, securityOf } from './emit.ts'
+import {
+  buildOperation,
+  readProtection,
+  requestShape,
+  securityOf,
+} from './emit.ts'
+import { forbiddenDescription, isGuarded } from './errors.ts'
 
 import {
   IdentifierValidator,
@@ -150,6 +161,19 @@ test.group('openapi:generate > session of an operation (unit)', () => {
     assert.deepEqual(protection.roles, ['OWNER'])
   })
 
+  test('staff({ roles }) publishes the tenant roles and the platform staff, once each', async ({
+    assert,
+  }) => {
+    const protection = await readProtection([
+      guard('auth'),
+      guard('staff', { roles: STAFF_USER_ROLES }),
+    ])
+
+    assert.deepEqual(protection.roles, [
+      ...new Set([...STAFF_USER_ROLES, ...PLATFORM_STAFF_ROLES]),
+    ])
+  })
+
   test('platform({ roles }) publishes the roles passed', async ({ assert }) => {
     const protection = await readProtection([
       guard('auth'),
@@ -209,6 +233,185 @@ test.group('openapi:generate > session of an operation (unit)', () => {
 
     assert.isFalse(protection.authenticated)
     assert.isFalse(protection.optional)
+    assert.deepEqual(protection.permissions, [])
+    assert.isFalse(protection.owner)
+  })
+
+  test('can(<slug>) publishes the permission, and no role', async ({
+    assert,
+  }) => {
+    const protection = await readProtection([
+      guard('auth'),
+      guard('can', KIT_PERMISSION.USERS_MANAGE),
+    ])
+
+    assert.deepEqual(protection.permissions, [KIT_PERMISSION.USERS_MANAGE])
+    assert.deepEqual(protection.roles, [])
+    assert.isFalse(protection.owner)
+  })
+
+  test('the can() of the group and the one of the route are both required, once each', async ({
+    assert,
+  }) => {
+    const protection = await readProtection([
+      guard('auth'),
+      guard('can', KIT_PERMISSION.GROUPS_MANAGE),
+      guard('can', KIT_PERMISSION.USERS_MANAGE),
+      guard('can', KIT_PERMISSION.GROUPS_MANAGE),
+    ])
+
+    assert.deepEqual(protection.permissions, [
+      KIT_PERMISSION.GROUPS_MANAGE,
+      KIT_PERMISSION.USERS_MANAGE,
+    ])
+  })
+
+  test('can() with no slug publishes nothing: the type refuses it before', async ({
+    assert,
+  }) => {
+    const protection = await readProtection([guard('auth'), guard('can')])
+
+    assert.deepEqual(protection.permissions, [])
+  })
+
+  test('owner() marks the route as the platform owner own, with no role list', async ({
+    assert,
+  }) => {
+    const protection = await readProtection([guard('auth'), guard('owner')])
+
+    assert.isTrue(protection.owner)
+    assert.deepEqual(protection.roles, [])
+    assert.deepEqual(protection.permissions, [])
+  })
+
+  test('a role of the project and a can() on the same chain are both kept', async ({
+    assert,
+  }) => {
+    const protection = await readProtection([
+      guard('auth'),
+      guard('role', [...STAFF_USER_ROLES]),
+      guard('can', KIT_PERMISSION.AUDIT_LOGS_READ),
+    ])
+
+    assert.deepEqual(protection.roles, [...STAFF_USER_ROLES])
+    assert.deepEqual(protection.permissions, [KIT_PERMISSION.AUDIT_LOGS_READ])
+  })
+})
+
+test.group('openapi:generate > the 403 of a guarded route (unit)', () => {
+  test('names the permission, the owner or the roles the chain requires', ({
+    assert,
+  }) => {
+    assert.include(
+      forbiddenDescription({
+        roles: [],
+        permissions: [KIT_PERMISSION.USERS_MANAGE],
+        owner: false,
+      }),
+      KIT_PERMISSION.USERS_MANAGE,
+    )
+    assert.match(
+      forbiddenDescription({ roles: [], permissions: [], owner: true }),
+      /dona da plataforma/,
+    )
+    assert.include(
+      forbiddenDescription({
+        roles: PLATFORM_STAFF_ROLES,
+        permissions: [],
+        owner: false,
+      }),
+      PLATFORM_STAFF_ROLES.join(', '),
+    )
+  })
+
+  test('a chain with no guard keeps the plain sentence', ({ assert }) => {
+    const plain = forbiddenDescription({
+      roles: [],
+      permissions: [],
+      owner: false,
+    })
+
+    assert.notInclude(plain, 'Exige')
+  })
+
+  test('isGuarded: a role list, a permission or the owner mark', ({
+    assert,
+  }) => {
+    const open = { roles: [], permissions: [], owner: false }
+
+    assert.isFalse(isGuarded(open))
+    assert.isTrue(isGuarded({ ...open, roles: ['OWNER'] }))
+    assert.isTrue(
+      isGuarded({ ...open, permissions: [KIT_PERMISSION.GROUPS_MANAGE] }),
+    )
+    assert.isTrue(isGuarded({ ...open, owner: true }))
+  })
+})
+
+/**
+ * What `authz:check` reads from the document (DECISIONS.md #1235): the guard of the chain, in its
+ * own fields of the operation, and the 403 it answers.
+ */
+test.group('openapi:generate > guard published on the operation (unit)', () => {
+  type Chain = Parameters<typeof buildOperation>[1]['protection']
+  const session: Chain = {
+    authenticated: true,
+    optional: false,
+    roles: [],
+    permissions: [],
+    owner: false,
+    throttled: false,
+  }
+  const operationOf = (protection: Chain) =>
+    buildOperation(
+      { summary: 'Test', tag: 'Test', responses: {}, errors: new Map() },
+      {
+        method: 'get',
+        operationId: 'test',
+        path: '/test',
+        pathParams: [],
+        protection,
+      },
+      {},
+      [],
+    )
+
+  test('a can() on the chain is published as x-permissions, with the 403', ({
+    assert,
+  }) => {
+    const operation = operationOf({
+      ...session,
+      permissions: [KIT_PERMISSION.USERS_MANAGE],
+    })
+
+    assert.deepEqual(operation['x-permissions'], [KIT_PERMISSION.USERS_MANAGE])
+    assert.isUndefined(operation['x-owner'])
+    assert.isUndefined(operation['x-roles'])
+    assert.include(
+      operation.responses['403']?.description ?? '',
+      KIT_PERMISSION.USERS_MANAGE,
+    )
+  })
+
+  test('owner() on the chain is published as x-owner, with the 403', ({
+    assert,
+  }) => {
+    const operation = operationOf({ ...session, owner: true })
+
+    assert.isTrue(operation['x-owner'])
+    assert.isUndefined(operation['x-permissions'])
+    assert.property(operation.responses, '403')
+  })
+
+  test('a route of any account publishes no guard field and no 403', ({
+    assert,
+  }) => {
+    const operation = operationOf(session)
+
+    assert.isUndefined(operation['x-permissions'])
+    assert.isUndefined(operation['x-owner'])
+    assert.isUndefined(operation['x-roles'])
+    assert.notProperty(operation.responses, '403')
   })
 })
 

@@ -9,7 +9,10 @@ import { ClockFake } from '#services/clock/clock.fake'
 import { contactDoubles, pendingContact } from '#tests/contacts-unit-fixtures'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 
 const NOW = DateTime.fromISO('2026-11-05T15:00:00Z', { zone: 'utc' })
 const OLD = '00000000-0000-4000-8000-000000000001'
@@ -36,6 +39,7 @@ async function setup() {
 }
 
 test.group('administrator/contacts > prune (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('deletes what is older than 12 months and keeps the rest, at the exact cutoff too', async ({

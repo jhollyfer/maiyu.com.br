@@ -1,6 +1,4 @@
 import { ArchiveIcon } from '@phosphor-icons/react'
-import { useQueryClient } from '@tanstack/react-query'
-import type { QueryKey } from '@tanstack/react-query'
 import * as React from 'react'
 import { toast } from 'sonner'
 
@@ -12,6 +10,8 @@ import {
 } from '#/components/common/confirm-dialog/confirm-dialog-footer'
 import { ConfirmDialogHeader } from '#/components/common/confirm-dialog/confirm-dialog-header'
 import { Button } from '#/components/ui/button'
+import { useInvalidate } from '#/integrations/tanstack-query/invalidate'
+import type { Resource } from '#/integrations/tanstack-query/invalidate'
 import { runBulk } from '#/lib/bulk'
 import type { BulkOutcome } from '#/lib/bulk'
 import { m } from '#/paraglide/messages'
@@ -21,8 +21,8 @@ type BulkArchiveProps<TItem> = Readonly<{
   items: ReadonlyArray<TItem>
   /** What archiving one item does. Almost always `(item) => archive.mutateAsync(item.id)`. */
   action: (item: TItem) => Promise<unknown>
-  /** The resource's cache prefix: `queryKeys.administrator.users.all`. */
-  queryKey: QueryKey
+  /** The resource, by name (`'administrator.users'`), invalidated with its dependents. */
+  resource: Resource
   /** `ConfirmDialogTitle` and `ConfirmDialogDescription`: the text is markup. */
   children: React.ReactNode
 }>
@@ -52,7 +52,7 @@ function bulkArchiveMessage(outcome: BulkOutcome): string {
  * (`lib/bulk.ts`), with the partial report at the end and the resource's cache
  * invalidated once.
  *
- * I/O comes in by prop (`action`, `queryKey`): the piece never imports a mutation.
+ * I/O comes in by prop (`action`, `resource`): the piece never imports a mutation.
  *
  * Base: `interclasse/frontend/src/components/common/bulk-archive/bulk-archive.tsx`,
  * moved onto the kit `ConfirmDialog` (`onConfirm(close)` + `isPending`, lowcodejs).
@@ -60,10 +60,10 @@ function bulkArchiveMessage(outcome: BulkOutcome): string {
 export function BulkArchive<TItem>({
   items,
   action,
-  queryKey,
+  resource,
   children,
 }: BulkArchiveProps<TItem>): React.JSX.Element {
-  const queryClient = useQueryClient()
+  const invalidate = useInvalidate()
   const [isPending, setIsPending] = React.useState(false)
 
   async function confirm(close: () => void): Promise<void> {
@@ -72,13 +72,13 @@ export function BulkArchive<TItem>({
     try {
       const outcome = await runBulk(items, action)
 
-      // The notice first: `invalidateQueries` only resolves when the refetch
+      // The notice first: the invalidation only resolves when the refetch
       // comes back, and waiting for it here would delay the "7 de 9 arquivados" by a trip
       // to the server that nobody is watching.
       toast.success(bulkArchiveMessage(outcome), { id: 'bulk-archive' })
       close()
 
-      await queryClient.invalidateQueries({ queryKey })
+      await invalidate(resource)
     } finally {
       setIsPending(false)
     }

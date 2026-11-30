@@ -10,11 +10,15 @@ import { UserFactory } from '#database/factories/user.factory'
 import { Storage } from '#domain/storage/storage.entity'
 import StorageModel from '#models/storage'
 import UserModel from '#models/user'
-import { scopedHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  scopedHttpContext,
+} from '#tests/http-context-fixtures'
 import { resetDatabase } from '#tests/http-fixtures'
 import { ROLE_FIXTURES } from '#tests/role-fixtures'
 import { storageRow } from '#tests/storages-fixtures'
 import { PNG_HEAD } from '#tests/storages-unit-fixtures'
+import { Stored } from '#tests/stored-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
 
 /**
@@ -64,6 +68,8 @@ for (const [name, make] of Object.entries(IMPLEMENTATIONS)) {
   test.group(`StorageRepository (${name})`, (group) => {
     group.each.setup(() => resetDatabase())
     const within = scopedHttpContext(group)
+    // Outside `within` the spec reads as the declared system (#1010).
+    asSystemProcess(group)
 
     test('save and findById return the same file', async ({ assert }) => {
       const repository = await make()
@@ -363,6 +369,62 @@ for (const [name, make] of Object.entries(IMPLEMENTATIONS)) {
       )
     })
 
+    test('claimOptimization moves the row only while it points to the original, once', async ({
+      assert,
+    }) => {
+      const repository = await make()
+      const photo = file('8c9d0e1f-2a3b-4c4d-8e5f-6a7b8c9d0e16', 'photo.png')
+      await repository.save(photo)
+      const original = photo.snapshot().path
+      const found = await repository.findUploaded(photo.id)
+      const web = found?.optimized({ size: 300 }, NOW)
+      if (!web) throw new Error('arrangement: the photo must be optimizable')
+
+      assert.isTrue(await repository.claimOptimization(web, original))
+      assert.isFalse(await repository.claimOptimization(web, original))
+      assert.deepInclude(
+        (await repository.findUploaded(photo.id))?.snapshot(),
+        {
+          path: `${original}.web.webp`,
+          mimetype: 'image/webp',
+          size: 300,
+        },
+      )
+    })
+
+    test('findUploaded does not bring a PENDING file', async ({ assert }) => {
+      const repository = await make()
+      const pending = file(
+        '8c9d0e1f-2a3b-4c4d-8e5f-6a7b8c9d0e17',
+        'pending.png',
+        false,
+      )
+      await repository.save(pending)
+
+      assert.isNull(await repository.findUploaded(pending.id))
+    })
+
+    test('claimCompletion writes the sealed key in the same write (#951)', async ({
+      assert,
+    }) => {
+      const repository = await make()
+      const cover = file(
+        '8c9d0e1f-2a3b-4c4d-8e5f-6a7b8c9d0e14',
+        'staged.png',
+        false,
+      )
+      await repository.save(cover)
+      cover
+        .relocate('sealed.png')
+        .complete({ contentLength: 1024, head: PNG_HEAD }, NOW)
+
+      await repository.claimCompletion(cover)
+      const stored = (await repository.findById(cover.id))?.snapshot()
+
+      assert.equal(stored?.path, 'sealed.png')
+      assert.equal(stored?.filename, 'sealed.png')
+    })
+
     test('deletePending deletes only a PENDING row', async ({ assert }) => {
       const repository = await make()
       const pending = file(
@@ -461,7 +523,7 @@ test.group('StorageRepository (lucid) > usedBy', (group) => {
     assert.deepEqual(await repository.usedBy(cover.id), [])
 
     const user = await UserFactory.create()
-    await UserModel.query().where('id', user.id).update({ avatarId: cover.id })
+    await Stored.attachAvatar(user.id, cover.id)
 
     assert.deepEqual(await repository.usedBy(cover.id), ['avatar de usuário'])
   })
@@ -474,7 +536,7 @@ test.group('StorageRepository (lucid) > usedBy', (group) => {
     await repository.save(avatar)
 
     const user = await UserFactory.create()
-    await UserModel.query().where('id', user.id).update({ avatarId: avatar.id })
+    await Stored.attachAvatar(user.id, avatar.id)
 
     assert.deepEqual(
       await repository.findOrphans(new Date(NOW.getTime() + 1)),

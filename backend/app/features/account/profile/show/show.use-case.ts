@@ -58,7 +58,7 @@ export default class AccountProfileShowUseCase {
         ProfilePresenter.show(
           user,
           await this.bucket.withOptionalUrl(file),
-          actor.tenant,
+          actor,
         ),
       )
     } catch (error) {

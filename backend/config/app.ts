@@ -18,6 +18,9 @@ export const http = defineConfig({
   /**
    * Generate a unique request id for each incoming request.
    * Useful to correlate logs and debug a request flow.
+   * Adonis takes any `X-Request-Id` as it came; `RequestId` (`app/core/request-id.ts`,
+   * wired in `bin/server.ts`) drops the one that is not from a proxy of `trustProxy` or
+   * does not have the fixed shape, so this generates it instead.
    */
   generateRequestId: true,
 

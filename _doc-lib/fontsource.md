@@ -53,21 +53,21 @@ contradiga uma destas linhas está errada. Cada linha aponta a entrada e a pági
 
 ### Pacote e import
 
-- **Use o pacote `@fontsource-variable/<família>`; o `@fontsource/<família>` estático só quando a família não tem variável.** A página de instalação parte do variável e manda cair no estático só na falta dele. [`#getting-started/install`](https://fontsource.org/docs/getting-started/install)
-- **Importe a fonte uma vez, no arquivo de entrada (no Start, o CSS de entrada ou o `__root.tsx`).** O import decide quais arquivos entram no bundle, e o CSS precisa de um bundler que o processe. [`#getting-started/install`](https://fontsource.org/docs/getting-started/install)
-- **No Vite, não copie arquivo de fonte para `public/` nem configure loader.** O Vite reescreve os `url()` do CSS do pacote e emite os arquivos com hash na mesma origem. [`#guides/vite`](https://fontsource.org/docs/guides/vite)
-- **Não escolha subconjunto à mão.** O CSS padrão usa `unicode-range` e já baixa só o que a página usa; import por subconjunto nem existe no pacote variável. [`#getting-started/subsets`](https://fontsource.org/docs/getting-started/subsets)
+- **Use o pacote `@fontsource-variable/<família>`; o `@fontsource/<família>` estático só quando a família não tem variável.** A página de instalação parte do variável e manda cair no estático só na falta dele. [`#getting-started/install`](https://fontsource.org/docs/getting-started/install) `fontsource#1`
+- **Importe a fonte uma vez, no arquivo de entrada (no Start, o CSS de entrada ou o `__root.tsx`).** O import decide quais arquivos entram no bundle, e o CSS precisa de um bundler que o processe. [`#getting-started/install`](https://fontsource.org/docs/getting-started/install) `fontsource#2`
+- **No Vite, não copie arquivo de fonte para `public/` nem configure loader.** O Vite reescreve os `url()` do CSS do pacote e emite os arquivos com hash na mesma origem. [`#guides/vite`](https://fontsource.org/docs/guides/vite) `fontsource#3`
+- **Não escolha subconjunto à mão.** O CSS padrão usa `unicode-range` e já baixa só o que a página usa; import por subconjunto nem existe no pacote variável. [`#getting-started/subsets`](https://fontsource.org/docs/getting-started/subsets) `fontsource#4`
 
 ### Fonte variável
 
-- **Um único import por família e estilo: `wght.css` (ou o padrão) para peso, `standard.css` para vários eixos padrão, `full.css` para todos; itálico pelo arquivo `-italic`.** Cada import já inclui o eixo `wght`, e combinar imports de eixos diferentes não é suportado. [`#getting-started/variable`](https://fontsource.org/docs/getting-started/variable)
-- **O `font-family` do pacote variável é `"<Família> Variable"` (com espaço).** É o nome que o CSS do pacote declara desde a v5; o antigo `"<Família>Variable"` não casa. [`#getting-started/migrate-v5`](https://fontsource.org/docs/getting-started/migrate-v5)
+- **Um único import por família e estilo: `wght.css` (ou o padrão) para peso, `standard.css` para vários eixos padrão, `full.css` para todos; itálico pelo arquivo `-italic`.** Cada import já inclui o eixo `wght`, e combinar imports de eixos diferentes não é suportado. [`#getting-started/variable`](https://fontsource.org/docs/getting-started/variable) `fontsource#5`
+- **O `font-family` do pacote variável é `"<Família> Variable"` (com espaço).** É o nome que o CSS do pacote declara desde a v5; o antigo `"<Família>Variable"` não casa. [`#getting-started/migrate-v5`](https://fontsource.org/docs/getting-started/migrate-v5) `fontsource#6`
 
 ### Carregamento
 
-- **Preload só do arquivo crítico (subconjunto latino, estilo da primeira tela), pela URL do `?url` do Vite, com `as="font"`, `type="font/woff2"` e `crossorigin`.** O bundler troca o nome por hash, e preload de todos os arquivos aumenta o tempo de carga inicial e piora o Core Web Vitals. [`#getting-started/preload`](https://fontsource.org/docs/getting-started/preload)
-- **`font-display` é `swap` por padrão; outro valor só com `@font-face` próprio apontando para o arquivo do pacote.** O pacote não expõe opção; a página manda gerar a regra e incluí-la no CSS global. [`#getting-started/display`](https://fontsource.org/docs/getting-started/display)
-- **Com `noUncheckedSideEffectImports` ligado, declare `@fontsource-variable/*` (e `*.css`) num `globals.d.ts`.** Sem a declaração o TypeScript reprova o import de efeito colateral do pacote. [`#getting-started/faq`](https://fontsource.org/docs/getting-started/faq)
+- **Preload só do arquivo crítico (subconjunto latino, estilo da primeira tela), pela URL do `?url` do Vite, com `as="font"`, `type="font/woff2"` e `crossorigin`.** O bundler troca o nome por hash, e preload de todos os arquivos aumenta o tempo de carga inicial e piora o Core Web Vitals. [`#getting-started/preload`](https://fontsource.org/docs/getting-started/preload) `fontsource#7`
+- **`font-display` é `swap` por padrão; outro valor só com `@font-face` próprio apontando para o arquivo do pacote.** O pacote não expõe opção; a página manda gerar a regra e incluí-la no CSS global. [`#getting-started/display`](https://fontsource.org/docs/getting-started/display) `fontsource#8`
+- **Com `noUncheckedSideEffectImports` ligado, declare `@fontsource-variable/*` (e `*.css`) num `globals.d.ts`.** Sem a declaração o TypeScript reprova o import de efeito colateral do pacote. [`#getting-started/faq`](https://fontsource.org/docs/getting-started/faq) `fontsource#9`
 
 ---
 

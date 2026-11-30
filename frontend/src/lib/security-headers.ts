@@ -55,7 +55,7 @@ type DocumentHeadersInput = Readonly<{
 
 /**
  * The scope of the nonce is `script-src` and nothing else. Start writes it on every inline script
- * it renders (hydration, `ScriptOnce`) from `router.options.ssr.nonce`, and the browser reads it
+ * it renders (the hydration data) from `router.options.ssr.nonce`, and the browser reads it
  * back from `<meta property="csp-nonce">` when it hydrates. `style-src` keeps `'unsafe-inline'`:
  * Start inlines route CSS in production, and a strict style policy would drop it
  * (_doc-lib/tanstack-start.md#guide/css-styling,

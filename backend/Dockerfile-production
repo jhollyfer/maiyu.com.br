@@ -105,6 +105,18 @@ ENV NODE_ENV=production \
     PORT=3333 \
     HOST=0.0.0.0
 
+# Which build this is, answered by `GET /version` (DECISIONS.md #963). Without both
+# the route answers `null` and a deploy cannot be checked. Passed as build arguments:
+#   docker build -f backend/Dockerfile-production \
+#     --build-arg GIT_COMMIT=$(git rev-parse HEAD) \
+#     --build-arg BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) .
+# Declared after the dependencies, so a new commit only rebuilds these layers. On Coolify,
+# `GIT_COMMIT=$SOURCE_COMMIT` in the runtime variables overrides the empty value.
+ARG GIT_COMMIT=""
+ARG BUILD_TIME=""
+ENV GIT_COMMIT=$GIT_COMMIT \
+    BUILD_TIME=$BUILD_TIME
+
 # The orchestrator must know the app answers, not only that the process is alive. The
 # route is `/health-check` and never `/`, and it touches no database. The image
 # healthcheck is the one Coolify uses (`tooling.md` section 8.2, `DECISIONS.md` #328, #395).

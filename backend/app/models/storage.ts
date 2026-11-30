@@ -2,6 +2,7 @@ import { column, scope } from '@adonisjs/lucid/orm'
 
 import type { UploadStatus } from '@maiyu/shared'
 
+import { BIGINT_NUMBER_COLUMN } from '#core/column'
 import { StorageSchema } from '#database/schema'
 
 /**
@@ -32,11 +33,8 @@ export default class Storage extends StorageSchema {
 
   /**
    * Redeclared because `size` is `bigint` in the database (the upload ceiling comes
-   * from the environment and exceeds `int4`), and the driver returns `int8` as a
-   * string or `BigInt` depending on the path. Without `consume` the size goes out as
-   * a string and the response validator, which declares it a number, refuses it.
-   * `Number` fits: the safe range of a `double` is 2^53 bytes, nine petabytes.
+   * from the environment and exceeds `int4`): `BIGINT_NUMBER_COLUMN` reads it as a number.
    */
-  @column({ consume: (value: bigint | number | string) => Number(value) })
+  @column(BIGINT_NUMBER_COLUMN)
   declare size: number
 }

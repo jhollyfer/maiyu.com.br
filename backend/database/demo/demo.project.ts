@@ -24,7 +24,11 @@ export type DemoReadiness =
  * have a known password and, in production too, one of them is the platform OWNER, so the project
  * answers `{ ok: false, reason }` while a demo account could write into a real tenant (for example
  * a domain repository that is not scoped by tenant yet). The seeder then skips **everything**, the
- * accounts included, with one log line. The default is `{ ok: true }`. `purge` deletes what `seed` created, before `demo:purge` removes the files,
+ * accounts included, with one log line. The skeleton answers `{ ok: false }` because its `seed`
+ * creates nothing: a demonstration with accounts and no record shows no product, and it says
+ * "ready" without the proof (DECISIONS.md #1115). The project writes `seed` and only then answers
+ * `{ ok: true }`; `tests/seeders/demo.project.e2e.spec.ts` fails a ready project whose seed writes
+ * no row. `purge` deletes what `seed` created, before `demo:purge` removes the files,
  * the tenants and the accounts: a table that points to `tenants` or `storages` without cascade has
  * to be emptied here, or the tenant cannot be deleted. The same goes for a table with a foreign key to
  * `users` without cascade (`SET NULL` and `CASCADE` are fine): the demo accounts go after this
@@ -33,7 +37,11 @@ export type DemoReadiness =
  */
 export class DemoProject {
   static ready(): DemoReadiness {
-    return { ok: true }
+    return {
+      ok: false,
+      reason:
+        'the site holds only contact messages (personal data): DemoProject.seed creates no record',
+    }
   }
 
   static seed(context: DemoContext): Promise<void> {

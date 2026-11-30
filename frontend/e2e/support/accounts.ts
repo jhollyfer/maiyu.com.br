@@ -140,6 +140,26 @@ export class E2eAccountsStore {
     return PROJECT_E2E_OWNER_ACCOUNT ?? 'platformOwner'
   }
 
+  /**
+   * O nome de conta que uma lista escrita à mão aponta (`## panel: <conta>` de `pages.md`,
+   * DECISIONS.md #1122), já no tipo que `stateOf` pede. O nome vem do mapa de papéis e das contas do
+   * projeto (`project-accounts.ts`), nunca de uma lista fixa aqui: nome que nenhuma conta tem para a
+   * rodada dizendo quais existem.
+   */
+  static named(name: string): E2eRole {
+    const names: ReadonlyArray<E2eRole> = [
+      ...BASE_ROLES,
+      ...PROJECT_E2E_ACCOUNT_NAMES,
+    ]
+    const found = names.find((each) => each === name)
+    if (found === undefined)
+      throw new Error(
+        `nenhuma conta do E2E se chama ${name}: as do projeto são ${names.join(', ')} (e2e/support/project-accounts.ts)`,
+      )
+
+    return found
+  }
+
   /** A conta de um papel, ou o erro que diz qual falta: o papel que o projeto não tem vem `null`. */
   static accountOf(accounts: E2eAccounts, role: E2eRole): E2eAccount {
     const found = E2eAccountsStore.entries(accounts).find(

@@ -13,6 +13,7 @@ import {
   type Session,
 } from '#tests/http-fixtures'
 import { ROLE_FIXTURES } from '#tests/role-fixtures'
+import { SecretLeak } from '#tests/secret-leak-fixtures'
 
 /**
  * The leak net (`_standards/backend.md` §7, "vazamento por allowlist"): no response carries a
@@ -23,8 +24,10 @@ import { ROLE_FIXTURES } from '#tests/role-fixtures'
  * The routes are read from `router.toJSON()`, like `openapi.e2e.spec.ts`: a new `GET` without
  * a path parameter enters by construction, in the kit and in the project, and is read by every
  * role (and without a session). Every body is walked, the error ones included, at any depth, in
- * objects and in lists, for a forbidden key name, a value that looks like a password hash and a
- * stack trace. Every response has its headers read too: no `X-Powered-By`, and no session cookie
+ * objects and in lists, for a forbidden key name, a value that looks like a secret whatever its
+ * key (a password hash, an opaque or bearer token, a URL with a credential, a private key, the
+ * session tokens the spec holds and the server's own secrets: `tests/secret-leak-fixtures.ts`)
+ * and a stack trace. Every response has its headers read too: no `X-Powered-By`, and no session cookie
  * issued by a response that does not sign in (a `GET`, an error).
  */
 
@@ -70,9 +73,6 @@ const PLATFORM_ONLY_KEYS = ['demo']
 
 /** Who reads the response: nobody signed in, an account of a tenant, or the platform's own staff. */
 type Reader = 'anonymous' | 'session' | 'platform'
-
-/** What a stored password looks like, whatever the key it was left under. */
-const HASH_VALUE = /^\$(scrypt|argon2|2[aby]|pbkdf2)/i
 
 /** A stack frame (`    at fn (file.ts:12:3)`), whatever the key it was left under. */
 const STACK_VALUE = /\n\s+at\s|\.[cm]?[jt]s:\d+:\d+/
@@ -121,6 +121,14 @@ const ERROR_PROBES: ReadonlyArray<{
         .post('/authentication/refresh')
         .cookies({ [SESSION_TOKEN.REFRESH]: 'lixo' }),
   },
+  {
+    name: 'write from an origin outside the allowlist',
+    send: (client) =>
+      client
+        .post('/authentication/sign-in')
+        .header('origin', 'http://intruso.example')
+        .json({ login: 'ninguem@exemplo.com.br', password: 'errada-123' }),
+  },
 ]
 
 /** The path parameters a spec can fill without creating anything; the other routes are skipped. */
@@ -132,23 +140,26 @@ type Finding = { path: string; reason: string }
 
 class ResponseWalk {
   /**
-   * Every forbidden key and every hash-looking value of `value`, with the path to it. `reader` is
-   * who read: a session lets `SESSION_ONLY_KEYS` through, and the platform's `PLATFORM_ONLY_KEYS` too.
+   * Every forbidden key and every secret-looking value of `value`, with the path to it. `reader`
+   * is who read: a session lets `SESSION_ONLY_KEYS` through, and the platform's
+   * `PLATFORM_ONLY_KEYS` too. `literals` are the secrets the spec holds (`SecretLeak.match`).
    */
   static findings(
     value: unknown,
     reader: Reader = 'anonymous',
     path = '$',
+    literals: ReadonlyArray<string> = SecretLeak.serverSecrets(),
   ): Array<Finding> {
-    if (typeof value === 'string' && HASH_VALUE.test(value))
-      return [{ path, reason: 'a value that looks like a password hash' }]
+    const secret = ResponseWalk.secretOf(value, literals)
+    if (secret !== null)
+      return [{ path, reason: `a value that looks like a secret (${secret})` }]
 
     if (typeof value === 'string' && STACK_VALUE.test(value))
       return [{ path, reason: 'a value that looks like a stack trace' }]
 
     if (Array.isArray(value))
       return value.flatMap((item: unknown, index) =>
-        ResponseWalk.findings(item, reader, `${path}[${index}]`),
+        ResponseWalk.findings(item, reader, `${path}[${index}]`, literals),
       )
 
     if (typeof value !== 'object' || value === null) return []
@@ -165,8 +176,21 @@ class ResponseWalk {
           reason: 'a key that is not contract',
         })
 
-      return [...own, ...ResponseWalk.findings(child, reader, `${path}.${key}`)]
+      return [
+        ...own,
+        ...ResponseWalk.findings(child, reader, `${path}.${key}`, literals),
+      ]
     })
+  }
+
+  /** What a string value looks like when it is a secret (`SecretLeak.match`), else `null`. */
+  static secretOf(
+    value: unknown,
+    literals: ReadonlyArray<string>,
+  ): string | null {
+    if (typeof value !== 'string') return null
+
+    return SecretLeak.match(value, literals)
   }
 
   /**
@@ -218,12 +242,24 @@ class ResponseWalk {
     label: string,
     response: ApiResponse,
     reader: Reader,
+    literals: ReadonlyArray<string> = [],
   ): Array<string> {
     const value = ResponseWalk.withoutFieldNames(response.body())
     const headers: Record<string, unknown> = response.headers()
+    const secrets = [...SecretLeak.serverSecrets(), ...literals]
+    const type = headers['content-type']
+    const json = typeof type === 'string' && type.includes('json')
+    // A body that is not JSON (a framework page, plain text) is not walked as an object: its
+    // raw text is read instead.
+    let text = ''
+    if (!json) text = response.text()
 
     return [
-      ...ResponseWalk.findings(value, reader),
+      ...ResponseWalk.findings(value, reader, '$', secrets),
+      ...SecretLeak.findings(text, secrets).map((finding) => ({
+        path: 'text',
+        reason: `a value that looks like a secret (${finding.reason})`,
+      })),
       ...ResponseWalk.headerFindings(headers),
     ].map((finding) => `${label} ${finding.path}: ${finding.reason}`)
   }
@@ -416,7 +452,15 @@ test.group('response leak > routes', (group) => {
         if (response.status() === 200) walked += 1
         if (response.status() >= 400) errors += 1
 
-        leaks.push(...ResponseWalk.report(`GET ${url}`, response, reader))
+        // The session's own tokens must not come back in any body, its own reads included.
+        leaks.push(
+          ...ResponseWalk.report(
+            `GET ${url}`,
+            response,
+            reader,
+            Object.values(session ?? {}),
+          ),
+        )
       }
     }
 
@@ -439,5 +483,38 @@ test.group('response leak > routes', (group) => {
     }
 
     assert.deepEqual(leaks, [])
+  })
+
+  test('a reused refresh and a refused write answer without the tokens they carried', async ({
+    client,
+    assert,
+  }) => {
+    const session = await authenticateAsAdministrator(client)
+    const rotated = await client
+      .post('/authentication/refresh')
+      .cookies(session)
+    rotated.assertStatus(204)
+
+    const reused = await client.post('/authentication/refresh').cookies(session)
+    const refused = await client
+      .post('/authentication/sign-out')
+      .header('origin', 'http://intruso.example')
+      .cookies(session)
+    const literals = Object.values(session)
+
+    assert.equal(reused.status(), 401)
+    assert.equal(refused.status(), 403)
+    assert.deepEqual(
+      [
+        ...ResponseWalk.report('reused refresh', reused, 'anonymous', literals),
+        ...ResponseWalk.report(
+          'refused origin',
+          refused,
+          'anonymous',
+          literals,
+        ),
+      ],
+      [],
+    )
   })
 })

@@ -21,6 +21,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/health-check.controller').default['handle']>>>
     }
   }
+  'public.instance.version': {
+    methods: ["GET","HEAD"]
+    pattern: '/version'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#features/public/instance/version/version.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/public/instance/version/version.controller').default['handle']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/public/instance/version/version.controller').default['handle']>>>
+    }
+  }
   'documentation.openapi.show': {
     methods: ["GET","HEAD"]
     pattern: '/openapi.json'
@@ -110,6 +123,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#features/account/profile/update/update.controller').default['handle']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/account/profile/update/update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/account/profile/update/update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'account.email.confirm': {
+    methods: ["POST"]
+    pattern: '/account/email/confirm'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/account/email-confirmation.validator').AccountEmailConfirmValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/account/email-confirmation.validator').AccountEmailConfirmValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/account/email/confirm/confirm.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/account/email/confirm/confirm.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/account/email/confirm/confirm.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'authentication.tenants.list': {
@@ -268,6 +294,279 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/platform/members/delete/delete.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'administration.users.paginate': {
+    methods: ["GET","HEAD"]
+    pattern: '/administration/users'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/administration/users.validator').AdministrationUserPaginateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/paginate/paginate.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.users.create': {
+    methods: ["POST"]
+    pattern: '/administration/users'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/administration/users.validator').AdministrationUserCreateValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/administration/users.validator').AdministrationUserCreateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/create/create.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/create/create.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/create/create.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.users.bulk-update': {
+    methods: ["PATCH"]
+    pattern: '/administration/users/bulk-update'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/administration/users.validator').AdministrationUserBulkUpdateValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/administration/users.validator').AdministrationUserBulkUpdateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/bulk-update/bulk-update.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/bulk-update/bulk-update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/bulk-update/bulk-update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.users.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/administration/users/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/show/show.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/show/show.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/show/show.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.users.update': {
+    methods: ["PUT"]
+    pattern: '/administration/users/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/administration/users.validator').AdministrationUserUpdateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/administration/users.validator').AdministrationUserUpdateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/update/update.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/update/update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/update/update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.users.archive': {
+    methods: ["PATCH"]
+    pattern: '/administration/users/:id/archive'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/archive/archive.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/archive/archive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/archive/archive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.users.unarchive': {
+    methods: ["PATCH"]
+    pattern: '/administration/users/:id/unarchive'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/unarchive/unarchive.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/unarchive/unarchive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/unarchive/unarchive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.users.delete': {
+    methods: ["DELETE"]
+    pattern: '/administration/users/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/users/delete/delete.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/users/delete/delete.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/users/delete/delete.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.user-groups.list': {
+    methods: ["GET","HEAD"]
+    pattern: '/administration/users/:id/groups'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/user-groups/list/list.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/user-groups/list/list.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/user-groups/list/list.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.user-groups.save': {
+    methods: ["PUT"]
+    pattern: '/administration/users/:id/groups'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/administration/user-groups.validator').AdministrationUserGroupSaveValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/administration/user-groups.validator').AdministrationUserGroupSaveValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/user-groups/save/save.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/user-groups/save/save.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/user-groups/save/save.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.paginate': {
+    methods: ["GET","HEAD"]
+    pattern: '/administration/permission-groups'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/administration/permission-groups.validator').AdministrationPermissionGroupPaginateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/paginate/paginate.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.create': {
+    methods: ["POST"]
+    pattern: '/administration/permission-groups'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/administration/permission-groups.validator').AdministrationPermissionGroupCreateValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/administration/permission-groups.validator').AdministrationPermissionGroupCreateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/create/create.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/create/create.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/create/create.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.bulk-archive': {
+    methods: ["PATCH"]
+    pattern: '/administration/permission-groups/bulk-archive'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/administration/permission-groups.validator').AdministrationPermissionGroupBulkArchiveValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/administration/permission-groups.validator').AdministrationPermissionGroupBulkArchiveValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/bulk-archive/bulk-archive.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/bulk-archive/bulk-archive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/bulk-archive/bulk-archive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/administration/permission-groups/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/show/show.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/show/show.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/show/show.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.update': {
+    methods: ["PUT"]
+    pattern: '/administration/permission-groups/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/administration/permission-groups.validator').AdministrationPermissionGroupUpdateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/administration/permission-groups.validator').AdministrationPermissionGroupUpdateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/update/update.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/update/update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/update/update.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.archive': {
+    methods: ["PATCH"]
+    pattern: '/administration/permission-groups/:id/archive'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/archive/archive.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/archive/archive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/archive/archive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.unarchive': {
+    methods: ["PATCH"]
+    pattern: '/administration/permission-groups/:id/unarchive'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/unarchive/unarchive.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/unarchive/unarchive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/unarchive/unarchive.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permission-groups.delete': {
+    methods: ["DELETE"]
+    pattern: '/administration/permission-groups/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#core/validator').IdentifierValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permission-groups/delete/delete.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permission-groups/delete/delete.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permission-groups/delete/delete.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'administration.permissions.list': {
+    methods: ["GET","HEAD"]
+    pattern: '/administration/permissions'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#features/administration/permissions/list/list.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/administration/permissions/list/list.controller').default['handle']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/administration/permissions/list/list.controller').default['handle']>>>
+    }
+  }
+  'lookup.users.paginate': {
+    methods: ["GET","HEAD"]
+    pattern: '/lookup/users'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/lookup/users.validator').LookupUserPaginateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/lookup/users/paginate/paginate.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/lookup/users/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/lookup/users/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'lookup.permission-groups.paginate': {
+    methods: ["GET","HEAD"]
+    pattern: '/lookup/permission-groups'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/lookup/permission-groups.validator').LookupPermissionGroupPaginateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#features/lookup/permission-groups/paginate/paginate.controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/lookup/permission-groups/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/lookup/permission-groups/paginate/paginate.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'storages.files.paginate': {
     methods: ["GET","HEAD"]
     pattern: '/storages'
@@ -370,19 +669,6 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#features/storages/files/download/download.controller').default['handle']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/storages/files/download/download.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/storages/files/download/download.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'account.email.confirm': {
-    methods: ["POST"]
-    pattern: '/account/email/confirm'
-    types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/account/email-confirmation.validator').AccountEmailConfirmValidator)>>
-      paramsTuple: []
-      params: {}
-      query: ExtractQuery<InferInput<(typeof import('#validators/account/email-confirmation.validator').AccountEmailConfirmValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#features/account/email/confirm/confirm.controller').default['handle']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#features/account/email/confirm/confirm.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#features/account/email/confirm/confirm.controller').default['handle']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'storefront.contacts.create': {

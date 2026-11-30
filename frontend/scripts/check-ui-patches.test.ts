@@ -357,7 +357,7 @@ describe('check-ui-patches', () => {
       expect(patch.reason.length).toBeGreaterThan(0)
       if ('element' in patch) {
         expect(patch.element.length).toBeGreaterThan(0)
-        expect(patch.attribute).toMatch(/^[a-z-]+$/)
+        expect(patch.attribute).toMatch(/^[a-z][a-zA-Z-]*$/)
         expect(patch.value.length).toBeGreaterThan(0)
       } else if ('from' in patch) {
         expect(patch.from.length).toBeGreaterThan(0)
@@ -368,6 +368,76 @@ describe('check-ui-patches', () => {
         expect(patch.add.length).toBeGreaterThan(0)
       }
     }
+  })
+
+  it('the Dialog and the AlertDialog scroll inside the popup, capped by the dynamic viewport (DECISIONS.md #851)', () => {
+    const scrolling = loadPatches().filter(
+      (patch) =>
+        'add' in patch &&
+        patch.add.includes('overflow-y-auto') &&
+        patch.add.some((token) => token.startsWith('max-h-[calc(100dvh')),
+    )
+
+    expect(scrolling.map((patch) => patch.file).sort()).toEqual([
+      'alert-dialog.tsx',
+      'dialog.tsx',
+    ])
+  })
+
+  it('the table container scrolls with keyboard focus and a name (axe scrollable-region-focusable, DECISIONS.md #861)', () => {
+    const TABLE_REGISTRY = `import { cn } from '#/lib/cn'
+
+function Table({ className, ...props }: React.ComponentProps<'table'>) {
+  return (
+    <div
+      data-slot="table-container"
+      className="relative w-full overflow-x-auto"
+    >
+      <table className={cn('w-full', className)} {...props} />
+    </div>
+  )
+}
+`
+    const patches = loadPatches().filter((each) => each.file === 'table.tsx')
+    expect(checkSource(TABLE_REGISTRY, 'table.tsx', patches).length).toBe(6)
+
+    const fixed = patches.reduce(fixSource, TABLE_REGISTRY)
+    expect(checkSource(fixed, 'table.tsx', patches)).toEqual([])
+    expect(fixed).toContain('tabIndex={containerScrolls ? 0 : undefined}')
+    expect(fixed).toContain("role={containerScrolls ? 'region' : undefined}")
+    expect(fixed).toContain('aria-label={containerScrolls ? label : undefined}')
+    expect(fixed).toContain('containerScrolls = true,')
+    expect(fixed).toContain('label = m.kit_table_region(),')
+    expect(fixed).toContain('focus-ring')
+    expect(fixed).toContain("import { m } from '#/paraglide/messages'")
+    expect(patches.reduce(fixSource, fixed)).toBe(fixed)
+  })
+
+  it('the CardTitle takes `render` for a heading level and keeps the registry div without it (DECISIONS.md #861)', () => {
+    const CARD_REGISTRY = `import * as React from 'react'
+
+import { cn } from '#/lib/cn'
+
+function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="card-title"
+      className={cn('text-sm font-medium', className)}
+      {...props}
+    />
+  )
+}
+`
+    const patches = loadPatches().filter((each) => each.file === 'card.tsx')
+    expect(checkSource(CARD_REGISTRY, 'card.tsx', patches).length).toBe(3)
+
+    const fixed = patches.reduce(fixSource, CARD_REGISTRY)
+    expect(checkSource(fixed, 'card.tsx', patches)).toEqual([])
+    expect(fixed).toContain(
+      "useRender({ defaultTagName: 'div', render, props })",
+    )
+    expect(fixed).toContain('render={render}')
+    expect(patches.reduce(fixSource, fixed)).toBe(fixed)
   })
 
   it("the project's components/ui carries every required patch", () => {
@@ -400,7 +470,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   )
 }
 `
-  const DIALOG_REGISTRY = `import { cn } from '#/lib/cn'
+  const DIALOG_REGISTRY = `import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+import { cn } from '#/lib/cn'
 
 function Close() {
   return (
@@ -411,7 +482,7 @@ function Close() {
 }
 `
   const patchesOf = (file: string) =>
-    loadPatches().filter((each) => each.file === file)
+    loadPatches().filter((each) => each.file === file && 'from' in each)
   const fixAll = (source: string, file: string) =>
     patchesOf(file).reduce(fixSource, source)
 
@@ -430,11 +501,49 @@ function Close() {
   it('translates the sr-only label of the Dialog and refuses the English one', () => {
     const patches = patchesOf('dialog.tsx')
 
-    expect(checkSource(DIALOG_REGISTRY, 'dialog.tsx', patches)).toHaveLength(2)
+    expect(checkSource(DIALOG_REGISTRY, 'dialog.tsx', patches)).toHaveLength(3)
     const fixed = fixAll(DIALOG_REGISTRY, 'dialog.tsx')
     expect(fixed).toContain('{m.kit_ui_close()}')
     expect(fixed).toContain("import { m } from '#/paraglide/messages'")
+    expect(fixed).toContain("import { PopupKeys } from '#/lib/popup-keys'")
     expect(checkSource(fixed, 'dialog.tsx', patches)).toEqual([])
+  })
+
+  it('traps Tab in the Dialog, Sheet and AlertDialog popup, before the caller spread', () => {
+    for (const [file, primitive, from] of [
+      [
+        'dialog.tsx',
+        'DialogPrimitive',
+        "import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'",
+      ],
+      [
+        'sheet.tsx',
+        'SheetPrimitive',
+        "import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'",
+      ],
+      [
+        'alert-dialog.tsx',
+        'AlertDialogPrimitive',
+        "import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'",
+      ],
+    ] as const) {
+      const registry = `${from}\n\nfunction Content(props: object) {\n  return <${primitive}.Popup data-slot="x" {...props} />\n}\n`
+      const patches = loadPatches().filter(
+        (each) =>
+          each.file === file &&
+          (('to' in each && each.to.includes('PopupKeys')) ||
+            ('attribute' in each && each.attribute === 'onKeyDownCapture')),
+      )
+      expect(patches).toHaveLength(2)
+      expect(checkSource(registry, file, patches)).toHaveLength(2)
+      const fixed = patches.reduce(fixSource, registry)
+      expect(fixed).toContain("import { PopupKeys } from '#/lib/popup-keys'")
+      expect(
+        fixed.indexOf('onKeyDownCapture={PopupKeys.trapTab}'),
+      ).toBeLessThan(fixed.indexOf('{...props}'))
+      expect(checkSource(fixed, file, patches)).toEqual([])
+      expect(patches.reduce(fixSource, fixed)).toBe(fixed)
+    }
   })
 
   it('is idempotent: a second --fix writes nothing', () => {
@@ -472,13 +581,82 @@ function Close() {
     ).toBe(true)
   })
 
+  it('the Badge gains the success, warning and info variants on the registry output (DECISIONS.md #864, #916)', () => {
+    const BADGE_REGISTRY = `const badgeVariants = cva('inline-flex', {
+  variants: {
+    variant: {
+      default: 'bg-primary text-primary-foreground',
+      link: 'text-primary underline-offset-4 hover:underline',
+    },
+  },
+})
+`
+    const patches = loadPatches().filter((patch) => patch.file === 'badge.tsx')
+
+    expect(checkSource(BADGE_REGISTRY, 'badge.tsx', patches)).not.toEqual([])
+    const fixed = patches.reduce(
+      (source, patch) => fixSource(source, patch),
+      BADGE_REGISTRY,
+    )
+    expect(checkSource(fixed, 'badge.tsx', patches)).toEqual([])
+    expect(fixed).toContain('success:')
+    expect(fixed).toContain('warning:')
+    expect(fixed).toContain('info:')
+
+    // A project that already wrote its own status variants is not patched again (duplicate keys).
+    const own = BADGE_REGISTRY.replace(
+      "link: 'text-primary underline-offset-4 hover:underline',",
+      "link: 'text-primary',\n      success: 'bg-success',\n      warning: 'bg-warning',\n      info: 'bg-info',",
+    )
+    expect(checkSource(own, 'badge.tsx', patches)).toEqual([])
+    expect(
+      patches.reduce((source, patch) => fixSource(source, patch), own),
+    ).toBe(own)
+  })
+
+  it('the Alert gains the success, warning and info variants on the registry output (DECISIONS.md #916)', () => {
+    const ALERT_REGISTRY = `const alertVariants = cva('group/alert relative grid', {
+  variants: {
+    variant: {
+      default: 'bg-card text-card-foreground',
+      destructive:
+        'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current',
+    },
+  },
+})
+`
+    const patches = loadPatches().filter((patch) => patch.file === 'alert.tsx')
+
+    expect(checkSource(ALERT_REGISTRY, 'alert.tsx', patches)).not.toEqual([])
+    const fixed = patches.reduce(
+      (source, patch) => fixSource(source, patch),
+      ALERT_REGISTRY,
+    )
+    expect(checkSource(fixed, 'alert.tsx', patches)).toEqual([])
+    expect(fixed).toMatch(/success:[\s\S]*warning:[\s\S]*info:/)
+    expect(
+      patches.reduce((source, patch) => fixSource(source, patch), fixed),
+    ).toBe(fixed)
+
+    // A project with its own three status variants (lowcodejs) is not patched again.
+    const own = ALERT_REGISTRY.replace(
+      "default: 'bg-card text-card-foreground',",
+      "default: 'bg-card',\n      success: 'text-success',\n      warning: 'text-warning',\n      info: 'text-info',",
+    ).replace(
+      "'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current',",
+      "'text-destructive',",
+    )
+    expect(checkSource(own, 'alert.tsx', patches)).toEqual([])
+  })
+
   it('every m.kit_ui_* a patch writes exists in the three kit locales', () => {
     const used = new Set(
       loadPatches()
-        .filter(
-          (each): each is Extract<typeof each, { to: string }> => 'to' in each,
-        )
-        .map((each) => each.to)
+        .map((each) => {
+          if ('to' in each) return each.to
+          if ('value' in each) return each.value
+          return ''
+        })
         .flatMap((text) => text.match(/m\.(kit_[a-z_]+)\(/g) ?? [])
         .map((each) => each.slice(2, -1)),
     )

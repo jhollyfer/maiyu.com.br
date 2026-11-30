@@ -5,6 +5,7 @@ import {
   localizedUrl,
   ogLocale,
 } from '#/lib/i18n'
+import { THEME_COLOR } from '#/lib/theme-color'
 import { m } from '#/paraglide/messages'
 import { getLocale } from '#/paraglide/runtime'
 
@@ -27,7 +28,31 @@ type PageHeadInput = Readonly<{
   noindex?: boolean
   /** JSON-LD blocks already serialized by `jsonLd()` (`BreadcrumbList`, domain type). */
   structuredData?: ReadonlyArray<string>
+  /**
+   * The `matches` the route's `head` receives. With them the head knows when the navigation landed on
+   * a "not found" (`isNotFoundHead`) and answers for the screen that is shown.
+   */
+  matches?: ReadonlyArray<HeadMatch>
 }>
+
+/** What the head reads of a match: only whether it ended in "not found". */
+type HeadMatch = Readonly<{ status?: string; _notFound?: boolean }>
+
+/**
+ * Did the navigation land on a "not found"? The router marks the route that threw `notFound()`
+ * with `status: 'notFound'`, and the root with `_notFound` when it is the one drawing the screen
+ * (an address that matches no route); both fields are in `RouteMatch` of the installed
+ * `@tanstack/router-core` (`Matches.d.ts`). The `head` of the route still runs there, and without
+ * this it would declare a canonical for an address that does not exist
+ * (_doc-lib/tanstack-router.md#guide/not-found-errors,
+ * https://raw.githubusercontent.com/TanStack/router/main/docs/router/guide/not-found-errors.md;
+ * base: lowcodejs `lib/page-head.ts`; `frontend.md` §5, `DECISIONS.md` #1214).
+ */
+export function isNotFoundHead(matches: ReadonlyArray<HeadMatch>): boolean {
+  return matches.some(
+    (match) => match.status === 'notFound' || match._notFound === true,
+  )
+}
 
 /** A step of the structured trail: the translated name and the path without language. */
 export type BreadcrumbItem = Readonly<{ name: string; pathname: string }>
@@ -64,10 +89,14 @@ export function pageHead({
   type = 'website',
   noindex = false,
   structuredData = [],
+  matches = [],
 }: PageHeadInput) {
+  const missing = isNotFoundHead(matches)
   const siteTitle = m.site_title()
   let fullTitle: string = siteTitle
   if (title) fullTitle = `${title} | ${siteTitle}`
+  // The tab names the screen that is shown: the route's title would say "Notícia" over the 404.
+  if (missing) fullTitle = `${m.kit_not_found_title()} | ${siteTitle}`
 
   const locale = getLocale()
   const canonical = localizedUrl(pathname, locale)
@@ -85,14 +114,18 @@ export function pageHead({
     { property: 'og:description', content: description },
     { property: 'og:type', content: type },
     { property: 'og:image', content: cardImage },
-    { property: 'og:url', content: canonical },
     { property: 'og:locale', content: ogLocale(locale) },
     { name: 'twitter:card', content: twitterCard },
     { name: 'twitter:title', content: fullTitle },
     { name: 'twitter:description', content: description },
     { name: 'twitter:image', content: cardImage },
   ]
-  if (noindex) meta.push(...noindexMeta(false))
+  if (noindex || missing) meta.push(...noindexMeta(false))
+
+  // An address that does not exist has no canonical, no translated versions and no structured data.
+  if (missing) return { meta, links: [], scripts: [] }
+
+  meta.push({ property: 'og:url', content: canonical })
 
   const links: Array<{ rel: string; href: string; hrefLang?: string }> = [
     { rel: 'canonical', href: canonical },
@@ -114,6 +147,31 @@ export function noindexMeta(
   if (indexable !== false) return []
 
   return [{ name: 'robots', content: 'noindex, nofollow' }]
+}
+
+/**
+ * The two `theme-color` metas of the root: the browser paints its bars with the page background of
+ * the theme the system asks for (`media`), so the bar and the page are one surface in light and in
+ * dark. The values are the theme's `--background` (`lib/theme-color.ts`, generated).
+ * https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/theme-color
+ */
+export function themeColorMeta(): Array<{
+  name: string
+  media: string
+  content: string
+}> {
+  return [
+    {
+      name: 'theme-color',
+      media: '(prefers-color-scheme: light)',
+      content: THEME_COLOR.light,
+    },
+    {
+      name: 'theme-color',
+      media: '(prefers-color-scheme: dark)',
+      content: THEME_COLOR.dark,
+    },
+  ]
 }
 
 /** JSON-LD written for `<script>`: the escaped `<` prevents closing the tag from the inside. */

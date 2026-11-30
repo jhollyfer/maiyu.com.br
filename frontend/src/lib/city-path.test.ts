@@ -14,4 +14,8 @@ describe('CityPath', () => {
     )
     expect(CityPath.switchTo('/', 'tabatinga')).toBe('/tabatinga')
   })
+
+  it('gives the home of a city as the router path, without the language', () => {
+    expect(CityPath.homeOf('tabatinga')).toBe('/tabatinga')
+  })
 })

@@ -93,6 +93,15 @@ export abstract class TenantRepository {
     slug: string,
     exceptId: string | null,
   ): Promise<boolean>
+  /**
+   * The slugs of the city that start with `prefix`, inactive tenants included (the `UNIQUE` of
+   * `(city_id, slug)` covers them): what `Slug.firstFree` needs to derive a free slug from a name in one query, instead of
+   * one `slugTaken` per attempt (`domain/shared/slug.value-object.ts`, DECISIONS.md #965).
+   */
+  abstract slugsStartingWith(
+    cityId: string,
+    prefix: string,
+  ): Promise<ReadonlyArray<string>>
   abstract save(tenant: Tenant): Promise<void>
   /**
    * Adds the account to the tenant with `role`, or changes the role it has there. It ends every

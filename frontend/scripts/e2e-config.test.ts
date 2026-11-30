@@ -35,7 +35,9 @@ describe('e2e/playwright.config.ts', () => {
     expect(config.webServer).toHaveLength(1)
     // The panel specs need a session from the API: left out of every viewport.
     for (const project of projects)
-      expect(String(project.testIgnore)).toMatch(/session.*panel-shell/)
+      expect(String(project.testIgnore)).toMatch(
+        /session.*panel-shell.*panel-pages/,
+      )
   })
 
   it('with a backend, setup and cleanup exist and the viewports depend on setup', async () => {
@@ -55,6 +57,20 @@ describe('e2e/playwright.config.ts', () => {
     for (const project of projects)
       expect(String(project.testIgnore)).not.toMatch(/panel-shell/)
   })
+
+  // The run before the PR fits in 30 minutes (`_standards/tooling.md` §7, DECISIONS.md #1148). A
+  // suite that outgrows it is cut (`@critica` on every PR, the rest by the touched area), never
+  // given a longer ceiling: with one, a dead run holds the session for hours and produces no report
+  // (playwright#13, _doc-lib/playwright.md#docs/test-timeouts).
+  it.each(['', 'http://localhost:3333'])(
+    'the whole run has a ceiling of at most 30 minutes (E2E_API_URL "%s")',
+    async (apiUrl) => {
+      const config = await loadConfig(apiUrl)
+
+      expect(config.globalTimeout).toBeGreaterThan(0)
+      expect(config.globalTimeout).toBeLessThanOrEqual(30 * 60 * 1000)
+    },
+  )
 
   // A `.output/` built by a plain `pnpm build` carries the `VITE_*` of the versioned
   // `.env.production`: the app server builds again with the local addresses (DECISIONS.md #775).

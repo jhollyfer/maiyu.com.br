@@ -9,7 +9,12 @@ import { Tenants } from '#tests/tenants-fixtures'
 test.group('storefront/tenants > list', (group) => {
   group.each.setup(() => resetDatabase())
 
-  test('the seeded cities are public', async ({ client, assert }) => {
+  test('the cities of the catalog are public', async ({ client, assert }) => {
+    await Promise.all(
+      ['atalaia-do-norte', 'benjamin-constant', 'tabatinga'].map((slug) =>
+        Tenants.city(slug),
+      ),
+    )
     const response = await client.get('/storefront/cities')
 
     response.assertStatus(200)

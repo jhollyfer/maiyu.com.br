@@ -3,6 +3,7 @@ import logger from '@adonisjs/core/services/logger'
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 
 import { TenantConfig } from '#config/tenant'
+import { TenantScope } from '#core/tenant-scope'
 import { DemoSeed } from '#database/demo/demo-seed'
 import { DemoConfig } from '#database/demo/demo.config'
 import env from '#start/env'
@@ -21,7 +22,12 @@ import env from '#start/env'
  * _doc-lib/lucid.md#seeders, https://lucid.adonisjs.com/docs/seeders
  */
 export default class extends BaseSeeder {
+  /** The system's run (`TenantScope.system`, DECISIONS.md #1010): the demo spans its tenants, and `DemoProject.seed` may write through the repositories. */
   override async run() {
+    await TenantScope.system(() => this.populate())
+  }
+
+  private async populate(): Promise<void> {
     const password = env.get('SEED_DEMO_PASSWORD')
     if (password === undefined || password.trim() === '') {
       logger.info('SEED_DEMO_PASSWORD is empty: demo seed skipped')

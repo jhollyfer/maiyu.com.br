@@ -6,6 +6,7 @@ import type {
 } from '#/integrations/tanstack-query/http'
 import { request, send } from '#/integrations/tanstack-query/http'
 import { accountKeys } from '#/integrations/tanstack-query/queries/account'
+import { AccountStore } from '#/lib/account-store'
 import {
   AccountProfileUpdateResponse,
   type AccountProfileUpdatePayload,
@@ -18,6 +19,12 @@ import {
  * leu antes do login (ou a falha dele) não vale mais: sai do cache antes de a tela navegar, ou o
  * painel abriria com a leitura anterior. A credencial errada é `401 INVALID_CREDENTIALS`, que o
  * `request` não confunde com sessão vencida (sem refresh).
+ *
+ * Entrar é troca de conta: quem estava antes pode não ter clicado em "Sair" (a sessão venceu, a aba
+ * ficou aberta), então o cache inteiro e o que o navegador guarda da conta saem aqui, depois que a
+ * credencial passou e antes de a conta nova ser lida (`AccountStore.clear()`, DECISIONS.md #1219).
+ * `removeQueries()` e não `clear()`: o `clear()` também esvazia o cache de mutations, e esta ainda
+ * está rodando.
  */
 export function useAuthenticationSignInMutation(
   options?: MutationProps<void, AuthenticationSessionSignInPayload>,
@@ -28,7 +35,8 @@ export function useAuthenticationSignInMutation(
     ...options,
     mutationFn: async (body: AuthenticationSessionSignInPayload) => {
       await send((api) => api.post('/authentication/sign-in', { body }))
-      queryClient.removeQueries({ queryKey: accountKeys.all })
+      queryClient.removeQueries()
+      AccountStore.clear()
     },
   })
 }
@@ -54,8 +62,10 @@ export function useAuthenticationSignOutMutation({ leave }: SignOutOptions) {
     onSettled: async () => {
       queryClient.removeQueries({ queryKey: accountKeys.all })
       await leave()
-      // Dado de outra conta não pode sobrar para a próxima pessoa do computador.
+      // Dado de outra conta não pode sobrar para a próxima pessoa do computador: nem na memória
+      // (o cache), nem no disco (o `localStorage` da conta, `lib/account-store.ts`).
       queryClient.clear()
+      AccountStore.clear()
     },
   })
 }

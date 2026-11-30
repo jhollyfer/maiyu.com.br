@@ -82,7 +82,9 @@ export function useFileDrop({ accept, onFiles, onReject }: FileDropOptions): {
 
       // The entries are read before the first `await` inside `readDroppedFiles`, the only moment
       // the browser still has them.
-      void readDroppedFiles(event.dataTransfer, MAX_DROPPED_FILES).then(receive)
+      const drop = async (transfer: DataTransfer) =>
+        receive(await readDroppedFiles(transfer, MAX_DROPPED_FILES))
+      void drop(event.dataTransfer)
     },
     onPaste: (event) => {
       const files = Array.from(event.clipboardData.items)

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { fromWire, toWire } from '#/components/common/date-picker/date-picker'
+import {
+  TypedDay,
+  fromWire,
+  toWire,
+} from '#/components/common/date-picker/date-picker'
 
 /**
  * The `DatePicker` round trip in isolation: `YYYY-MM-DD` -> `Date` -> `YYYY-MM-DD`
@@ -39,5 +43,42 @@ describe('DatePicker, date round trip', () => {
   it('when the date is invalid or empty, it becomes undefined', () => {
     expect(fromWire('')).toBeUndefined()
     expect(fromWire('2026-02-30')).toBeUndefined()
+  })
+})
+
+describe('TypedDay', () => {
+  it('masks what is typed as dd/mm/yyyy and reads it back as the wire day', () => {
+    expect(TypedDay.mask('3107')).toBe('31/07')
+    expect(TypedDay.parse(TypedDay.mask('31072026'))).toBe('2026-07-31')
+    expect(TypedDay.format('2026-07-31')).toBe('31/07/2026')
+  })
+
+  it('an incomplete or impossible day is not a value', () => {
+    expect(TypedDay.parse('31/07/20')).toBeNull()
+    expect(TypedDay.parse('31/02/2026')).toBeNull()
+  })
+
+  it('a typed period comes out in order, and one day alone is a one-day period', () => {
+    const typed = TypedDay.maskRange('3107202601072026')
+    expect(typed).toBe('31/07/2026 - 01/07/2026')
+    expect(TypedDay.parseRange(typed)).toEqual({
+      from: '2026-07-01',
+      to: '2026-07-31',
+    })
+    expect(TypedDay.parseRange('01/07/2026')).toEqual({
+      from: '2026-07-01',
+      to: '2026-07-01',
+    })
+    expect(TypedDay.parseRange('01/07/2026 - 3')).toBeNull()
+  })
+
+  it('formats a period with the separator, and a one-day period as one day', () => {
+    expect(TypedDay.formatRange({ from: '2026-07-01', to: '2026-07-31' })).toBe(
+      '01/07/2026 - 31/07/2026',
+    )
+    expect(TypedDay.formatRange({ from: '2026-07-01', to: '2026-07-01' })).toBe(
+      '01/07/2026',
+    )
+    expect(TypedDay.formatRange(null)).toBe('')
   })
 })

@@ -5,6 +5,7 @@ import type { Resolver, ResolverResult } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AppField } from '#/integrations/react-hook-form/app-field'
+import { m } from '#/paraglide/messages'
 
 import { FieldFiles } from './field-files'
 
@@ -30,10 +31,12 @@ function Form({
   upload,
   discard,
   onValid,
+  required,
 }: {
   readonly upload: Upload
   readonly discard?: (id: string) => Promise<unknown>
   readonly onValid: (values: Values) => void
+  readonly required?: boolean
 }): React.JSX.Element {
   const form = useForm<Values>({
     defaultValues: { imageIds: [] },
@@ -50,6 +53,7 @@ function Form({
       <AppField name="imageIds" control={form.control}>
         <FieldFiles
           label="Galeria"
+          required={required}
           triggerLabel="Escolher imagens"
           upload={upload}
           discard={discard}
@@ -71,6 +75,15 @@ function pick(container: HTMLElement, names: ReadonlyArray<string>): void {
 }
 
 describe('FieldFiles', () => {
+  it('a required field keeps aria-required off the trigger and says it in the name (axe aria-allowed-attr)', () => {
+    render(<Form upload={vi.fn()} onValid={vi.fn()} required />)
+
+    const trigger = screen.getByRole('button', {
+      name: new RegExp(`Galeria.*${m.kit_field_required()}`),
+    })
+    expect(trigger.hasAttribute('aria-required')).toBe(false)
+  })
+
   it('an invalid submit focuses the trigger: the Controller ref reaches it', async () => {
     render(<Form upload={vi.fn()} onValid={vi.fn()} />)
 

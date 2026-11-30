@@ -44,6 +44,13 @@ export class CityMemoryRepository extends CityRepository {
     return this.inhabited.has(id)
   }
 
+  async clearDefault(exceptId: string | null): Promise<void> {
+    for (const [id, row] of this.rows) {
+      if (id !== exceptId && row.isDefault)
+        this.rows.set(id, { ...row, isDefault: false })
+    }
+  }
+
   async save(city: City): Promise<void> {
     this.rows.set(city.id, MemoryRows.copy(city.snapshot()))
   }

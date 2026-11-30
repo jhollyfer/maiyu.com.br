@@ -17,6 +17,7 @@ import { body } from '#tests/http-fixtures'
 import type { Session } from '#tests/http-fixtures'
 import { PNG_HEAD } from '#tests/storages-unit-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
+import { UploadEvents } from '#tests/upload-events-fixtures'
 
 /**
  * A PNG body of the requested size, for the specs that really upload a file: the
@@ -146,10 +147,12 @@ export async function uploadFile(
 
   await putPart(partUrl(opened), content)
 
-  const completed = await client
-    .post(`/storages/${opened.storage.id}/complete`)
-    .cookies(session)
-    .json({})
+  const completed = await UploadEvents.around(() =>
+    client
+      .post(`/storages/${opened.storage.id}/complete`)
+      .cookies(session)
+      .json({}),
+  )
 
   completed.assertStatus(200)
 

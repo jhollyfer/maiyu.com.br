@@ -255,6 +255,33 @@ describe('E2eAccountsStore.parse', () => {
     )
   })
 
+  describe('named: the account a list written by hand points at (DECISIONS.md #1122)', () => {
+    it('takes a role of the map and an account of the project', async () => {
+      const store = await load(['councilorA'])
+
+      expect(store.named('staff')).toBe('staff')
+      expect(store.named('councilorA')).toBe('councilorA')
+    })
+
+    it('reads the names of the map in use, not the ones of the kit', async () => {
+      const store = await load([], 'administrator', [
+        'administrator',
+        'operator',
+      ])
+
+      expect(store.named('operator')).toBe('operator')
+      expect(() => store.named('staff')).toThrow(/staff/)
+    })
+
+    it('refuses a name no account has, listing the ones that exist', async () => {
+      const store = await load(['councilorA'])
+
+      expect(() => store.named('teacher')).toThrow(
+        /teacher.*platformOwner, platformAdministrator, staff, nonStaff, customer, councilorA/,
+      )
+    })
+  })
+
   it('types: a project name equal to a role of the kit is a compile error', () => {
     // @ts-expect-error `staff` is a role of the kit: the collision type is not empty
     const bad: Record<KitNameCollision<'staff' | 'councilorA'>, never> = {}

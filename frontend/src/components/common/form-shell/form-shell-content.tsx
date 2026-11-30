@@ -1,5 +1,6 @@
 import type * as React from 'react'
 
+import { FormRootError } from '#/components/common/form-root-error/form-root-error'
 import { PageShellContent } from '#/components/common/page-shell/page-shell'
 import { Card, CardContent } from '#/components/ui/card'
 import { cn } from '#/lib/cn'
@@ -25,26 +26,31 @@ export function FormShellContent({
   className,
   ...props
 }: FormShellContentProps): React.JSX.Element {
-  const { formId } = useFormShellContext('FormShellContent')
+  const { formId, rootError } = useFormShellContext('FormShellContent')
 
   return (
     <PageShellContent>
       {/* `method="post"`: a click before hydration becomes a native submit, and GET
           would put the fields - password included - in the URL and in the history. */}
-      {/* `max-w-3xl`: a text field stretched to 1200px makes the eye cross the
+      {/* `max-w-form`: a text field stretched to 1200px makes the eye cross the
           whole screen to read a name. */}
       {/* eslint-disable-next-line no-restricted-syntax -- the registry has no form element: this and PlainForm (sign-in, profile) are the kit's two real <form> */}
       <form
         data-slot="form-shell-content"
         method="post"
+        noValidate
         id={formId}
         className={cn(
-          // `max-sm:pb-24`: room for the fixed save bar (`FormShellActions`).
-          'mx-auto flex w-full max-w-3xl flex-col gap-4 max-sm:pb-24',
+          // `max-sm:in-data-[slot=panel-shell]:pb-[...]`: room for the fixed save bar
+          // (`FormShellActions`) below the last field, where the panel scrolls inside itself. On a page that
+          // scrolls the document the room is reserved on the body (`FormShellActions`), after the
+          // footer; here it would be a blank gap between the last field and the footer.
+          'mx-auto flex w-full max-w-form flex-col gap-4 max-sm:in-data-[slot=panel-shell]:pb-[calc(6rem+env(safe-area-inset-bottom))]',
           className,
         )}
         {...props}
       >
+        <FormRootError message={rootError} />
         {children}
       </form>
     </PageShellContent>

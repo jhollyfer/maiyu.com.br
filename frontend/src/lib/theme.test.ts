@@ -7,6 +7,7 @@ import {
   THEME_CLASS,
   THEME_COOKIE,
   applyTheme,
+  resolvedTheme,
   parseTheme,
   writeTheme,
 } from './theme'
@@ -31,7 +32,7 @@ describe('parseTheme', () => {
 })
 
 describe('THEME_CLASS', () => {
-  it('gives system no class: the script before hydration decides', () => {
+  it('gives system no class: the dark variant of styles.css follows the system', () => {
     expect(THEME_CLASS).toEqual({ light: 'light', dark: 'dark', system: '' })
   })
 })
@@ -45,11 +46,10 @@ describe('writeTheme', () => {
 })
 
 describe('applyTheme', () => {
-  it('writes the class and the color-scheme of the chosen theme', () => {
+  it('writes the class of the chosen theme', () => {
     applyTheme('dark')
 
     expect(document.documentElement.classList.contains('dark')).toBe(true)
-    expect(document.documentElement.style.colorScheme).toBe('dark')
   })
 
   it('swaps the previous class instead of adding to it', () => {
@@ -60,11 +60,40 @@ describe('applyTheme', () => {
     expect(document.documentElement.classList.contains('light')).toBe(true)
   })
 
-  it('makes system follow the system preference', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }))
-
+  it('leaves system with no class, so CSS follows the system preference', () => {
+    applyTheme('dark')
     applyTheme('system')
 
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(document.documentElement.className).toBe('')
+  })
+
+  it('clears an inline color-scheme: styles.css sets it with the class', () => {
+    document.documentElement.style.colorScheme = 'dark'
+
+    applyTheme('light')
+
+    expect(document.documentElement.style.colorScheme).toBe('')
+  })
+})
+
+describe('resolvedTheme', () => {
+  it('reads the chosen class first, whatever the system says', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+
+    applyTheme('light')
+    expect(resolvedTheme()).toBe('light')
+
+    applyTheme('dark')
+    expect(resolvedTheme()).toBe('dark')
+  })
+
+  it('with system, answers the system preference, which CSS also follows', () => {
+    applyTheme('system')
+
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    expect(resolvedTheme()).toBe('dark')
+
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    expect(resolvedTheme()).toBe('light')
   })
 })

@@ -7,26 +7,34 @@ import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { HTTPError } from '#/integrations/tanstack-query/http'
+import { TEST_RESOURCE } from '#/integrations/tanstack-query/invalidate.fixtures'
 import { m } from '#/paraglide/messages'
 
 import { writeFeedback } from './mutation-feedback'
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-const invalidateQueries = vi.fn()
+// `vi.mock` is hoisted above the imports, so what its factory reads is created with it.
+const { run } = vi.hoisted(() => ({
+  run: vi.fn<(client: unknown, resource: string) => Promise<void>>(),
+}))
 
-const CONTEXT = fromPartial<MutationFunctionContext>({
-  client: { invalidateQueries },
-})
+vi.mock('#/integrations/tanstack-query/invalidate', () => ({
+  ResourceInvalidation: { run },
+}))
+
+const client = {}
+
+const CONTEXT = fromPartial<MutationFunctionContext>({ client })
 
 beforeEach(() => {
   vi.clearAllMocks()
 })
 
 describe('writeFeedback', () => {
-  it('invalidates every family, then notifies, then calls onDone', async () => {
+  it('invalidates the named resource on the callback client, then notifies, then calls onDone', async () => {
     const order: Array<string> = []
-    invalidateQueries.mockImplementation(() => {
+    run.mockImplementation(() => {
       order.push('invalidate')
       return Promise.resolve()
     })
@@ -36,7 +44,7 @@ describe('writeFeedback', () => {
     })
 
     const options = writeFeedback<{ done: number }, string>({
-      invalidate: [['users'], ['stats']],
+      invalidate: TEST_RESOURCE,
       success: (data) => `${data.done} arquivados`,
       description: 'Estão na lixeira.',
       errorId: 'archive-error',
@@ -47,9 +55,8 @@ describe('writeFeedback', () => {
 
     await options.onSuccess?.({ done: 3 }, 'x', undefined, CONTEXT)
 
-    expect(order).toEqual(['invalidate', 'invalidate', 'toast', 'done'])
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['users'] })
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['stats'] })
+    expect(order).toEqual(['invalidate', 'toast', 'done'])
+    expect(run).toHaveBeenCalledWith(client, TEST_RESOURCE)
     expect(toast.success).toHaveBeenCalledWith('3 arquivados', {
       description: 'Estão na lixeira.',
     })
@@ -57,7 +64,6 @@ describe('writeFeedback', () => {
 
   it('words the API error in one place, with a fixed id', () => {
     const options = writeFeedback<void, string>({
-      invalidate: [],
       success: 'Feito.',
       errorId: 'remove-error',
     })
@@ -78,7 +84,6 @@ describe('writeFeedback', () => {
   it('offers "Tentar de novo" with the same payload, and only when the error is retry-safe', () => {
     const retry = vi.fn()
     const options = writeFeedback<void, string>({
-      invalidate: [],
       success: 'Feito.',
       errorId: 'e',
       retry,

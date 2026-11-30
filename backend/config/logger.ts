@@ -46,9 +46,11 @@ const loggerConfig = defineConfig({
        * why it goes three levels deep are in `LogRedact` (`app/core/log-redact.ts`).
        *
        * Today nothing here logs body, header or cookie: the use cases'
-       * `logger.error({ err })` carries only the error. This list does not fix an
-       * existing leak: it is the net for the first `logger.info({ payload })` that
-       * someone writes, which is when the leak is born silently.
+       * `logger.error({ err })` carries only the error, and the error's own fields
+       * that hold row values (`detail`, `where`, `parameters` of the database driver)
+       * are on the list too. Beyond those it is the net for the first
+       * `logger.info({ payload })` that someone writes, which is when the leak is
+       * born silently.
        */
       redact: {
         paths: LogRedact.paths(),

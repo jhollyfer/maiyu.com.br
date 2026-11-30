@@ -19,6 +19,73 @@ export const controllers = {
       },
     },
   },
+  administration: {
+    permissionGroups: {
+      archive: {
+        Archive: () => import('#features/administration/permission-groups/archive/archive.controller'),
+      },
+      bulkArchive: {
+        BulkArchive: () => import('#features/administration/permission-groups/bulk-archive/bulk-archive.controller'),
+      },
+      create: {
+        Create: () => import('#features/administration/permission-groups/create/create.controller'),
+      },
+      delete: {
+        Delete: () => import('#features/administration/permission-groups/delete/delete.controller'),
+      },
+      paginate: {
+        Paginate: () => import('#features/administration/permission-groups/paginate/paginate.controller'),
+      },
+      show: {
+        Show: () => import('#features/administration/permission-groups/show/show.controller'),
+      },
+      unarchive: {
+        Unarchive: () => import('#features/administration/permission-groups/unarchive/unarchive.controller'),
+      },
+      update: {
+        Update: () => import('#features/administration/permission-groups/update/update.controller'),
+      },
+    },
+    permissions: {
+      list: {
+        List: () => import('#features/administration/permissions/list/list.controller'),
+      },
+    },
+    userGroups: {
+      list: {
+        List: () => import('#features/administration/user-groups/list/list.controller'),
+      },
+      save: {
+        Save: () => import('#features/administration/user-groups/save/save.controller'),
+      },
+    },
+    users: {
+      archive: {
+        Archive: () => import('#features/administration/users/archive/archive.controller'),
+      },
+      bulkUpdate: {
+        BulkUpdate: () => import('#features/administration/users/bulk-update/bulk-update.controller'),
+      },
+      create: {
+        Create: () => import('#features/administration/users/create/create.controller'),
+      },
+      delete: {
+        Delete: () => import('#features/administration/users/delete/delete.controller'),
+      },
+      paginate: {
+        Paginate: () => import('#features/administration/users/paginate/paginate.controller'),
+      },
+      show: {
+        Show: () => import('#features/administration/users/show/show.controller'),
+      },
+      unarchive: {
+        Unarchive: () => import('#features/administration/users/unarchive/unarchive.controller'),
+      },
+      update: {
+        Update: () => import('#features/administration/users/update/update.controller'),
+      },
+    },
+  },
   administrator: {
     contacts: {
       answer: {
@@ -69,6 +136,18 @@ export const controllers = {
     },
   },
   HealthCheck: () => import('#features/health-check.controller'),
+  lookup: {
+    permissionGroups: {
+      paginate: {
+        Paginate: () => import('#features/lookup/permission-groups/paginate/paginate.controller'),
+      },
+    },
+    users: {
+      paginate: {
+        Paginate: () => import('#features/lookup/users/paginate/paginate.controller'),
+      },
+    },
+  },
   platform: {
     cities: {
       create: {
@@ -100,6 +179,13 @@ export const controllers = {
       },
       update: {
         Update: () => import('#features/platform/tenants/update/update.controller'),
+      },
+    },
+  },
+  public: {
+    instance: {
+      version: {
+        Version: () => import('#features/public/instance/version/version.controller'),
       },
     },
   },

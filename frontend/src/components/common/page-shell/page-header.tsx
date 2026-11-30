@@ -82,7 +82,7 @@ export function PageHeaderTitle({
     <h1
       data-slot="page-header-title"
       className={cn(
-        'col-start-2 row-start-1 flex flex-wrap items-center gap-3 text-2xl font-bold',
+        'col-start-2 row-start-1 flex flex-wrap items-center gap-3 text-title font-bold',
         className,
       )}
       {...props}
@@ -110,7 +110,7 @@ export function PageHeaderBadges({
     <span
       data-slot="page-header-badges"
       className={cn(
-        'flex flex-wrap items-center gap-3 text-base font-normal',
+        'flex flex-wrap items-center gap-3 text-body font-normal',
         className,
       )}
       {...props}
@@ -132,7 +132,7 @@ export function PageHeaderDescription({
     <div
       data-slot="page-header-description"
       className={cn(
-        'col-start-2 row-start-2 text-xs text-muted-foreground',
+        'col-start-2 row-start-2 text-caption text-muted-foreground',
         className,
       )}
       {...props}

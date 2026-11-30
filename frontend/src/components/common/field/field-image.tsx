@@ -7,6 +7,7 @@ import {
   ImageFieldUpload,
 } from '#/components/common/image-field/image-field-actions'
 import { ImageFieldPreview } from '#/components/common/image-field/image-field-preview'
+import { ImageFieldProgress } from '#/components/common/image-field/image-field-progress'
 import { Field, FieldError, FieldLabel } from '#/components/ui/field'
 import { useFieldValidation } from '#/integrations/react-hook-form/use-field-validation'
 import type { StorageMimetype } from '@maiyu/shared'
@@ -27,10 +28,14 @@ type FieldImageProps = {
   }
   readonly previewUrl?: string | null
   readonly accept?: ReadonlyArray<StorageMimetype>
-  /** I/O by prop (`KIT.md` §1, rule 7): usually `storageCreate.mutateAsync`. */
+  /**
+   * I/O by prop (`KIT.md` §1, rule 7): usually
+   * `(file, signal, onProgress) => upload(file, onProgress, signal)`, with `useMultipartUpload`.
+   */
   readonly upload: (
     file: File,
     signal: AbortSignal,
+    onProgress: (percent: number) => void,
   ) => Promise<{ readonly id: string; readonly url: string }>
   readonly discard?: (storageId: string) => Promise<unknown>
 }
@@ -88,13 +93,16 @@ export function FieldImage({
             <ImageFieldUpload
               ref={fieldRef}
               aria-invalid={isInvalid}
-              aria-required={required || undefined}
+              // No `aria-required` here: the button role does not support it (axe
+              // `aria-allowed-attr`, critical). The label points at this button
+              // (`htmlFor`), so its `FieldRequiredMark` says "obrigatório" in the name.
               aria-describedby={describedBy}
             >
               {uploadLabel}
             </ImageFieldUpload>
             <ImageFieldRemove />
           </ImageFieldActions>
+          <ImageFieldProgress />
           <ImageFieldDescription>{description}</ImageFieldDescription>
         </ImageFieldContent>
       </ImageField>

@@ -14,7 +14,11 @@ const ONE_YEAR = 60 * 60 * 24 * 365
 export const THEMES = ['light', 'dark', 'system'] as const
 export type Theme = (typeof THEMES)[number]
 
-/** The class the `<html>` carries. `system` has none: the script before hydration decides. */
+/**
+ * The class the `<html>` carries. `system` has none: the `dark` variant of `styles.css` reads
+ * `prefers-color-scheme` when `<html>` has neither `light` nor `dark`, so the server HTML already
+ * paints the system's theme with no script before paint (DECISIONS.md #915).
+ */
 export const THEME_CLASS = {
   light: 'light',
   dark: 'dark',
@@ -48,19 +52,28 @@ export function writeTheme(theme: Theme): void {
   document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${ONE_YEAR}; samesite=lax`
 }
 
-/** Writes the resolved class on `<html>` and the `color-scheme` the browser uses on controls. */
+/**
+ * Writes the class of the chosen theme on `<html>`, the one the server writes from the cookie.
+ * `system` leaves none, and CSS follows the system, also when it changes while the page is open.
+ * `color-scheme` comes from `styles.css` with the class, so an inline one left by an older version
+ * is cleared.
+ */
 export function applyTheme(theme: Theme): void {
   const root = document.documentElement
   root.classList.remove('light', 'dark')
-
-  let resolved: 'light' | 'dark' = 'light'
-  if (theme === 'dark') resolved = 'dark'
-  if (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-    resolved = 'dark'
-
-  root.classList.add(resolved)
-  root.style.colorScheme = resolved
+  if (THEME_CLASS[theme]) root.classList.add(THEME_CLASS[theme])
+  root.style.removeProperty('color-scheme')
 }
 
-/** The script that resolves `system` before hydration, to avoid flashing the wrong theme. */
-export const SYSTEM_THEME_SCRIPT = `(function(){try{var d=matchMedia('(prefers-color-scheme: dark)').matches;var r=d?'dark':'light';var e=document.documentElement;e.classList.add(r);e.style.colorScheme=r}catch(e){}})();`
+/**
+ * The theme on screen, `light` or `dark`, for code that must know it (a toggle with two states, a
+ * print that forces light). Browser only. Never `classList.contains('dark')` alone: with `system`
+ * `<html>` has no class and the system's dark comes from CSS (DECISIONS.md #915).
+ */
+export function resolvedTheme(): 'light' | 'dark' {
+  const root = document.documentElement
+  if (root.classList.contains('dark')) return 'dark'
+  if (root.classList.contains('light')) return 'light'
+  if (matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
+  return 'light'
+}

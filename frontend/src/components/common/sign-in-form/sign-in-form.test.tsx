@@ -54,8 +54,8 @@ async function fillAndSubmit(): Promise<void> {
   await user.click(screen.getByRole('button', { name: m.kit_sign_in_submit() }))
 }
 
-function failure(status: number, code: string): HTTPError {
-  return new HTTPError({ message: 'do servidor', status, code })
+function failure(status: number, code: string, retryAfter?: number): HTTPError {
+  return new HTTPError({ message: 'do servidor', status, code, retryAfter })
 }
 
 describe('SignInForm', () => {
@@ -94,13 +94,40 @@ describe('SignInForm', () => {
     expect(invalidate).not.toHaveBeenCalled()
   })
 
-  it('o limite de tentativas (429) tem mensagem própria', async () => {
-    send.mockRejectedValue(failure(HTTPStatus.TOO_MANY_REQUESTS, 'THROTTLED'))
+  // Cada falha do servidor aparece no formulário, com texto do kit na língua da tela (DECISIONS.md #851).
+  it.each([
+    {
+      title: 'o limite de tentativas (429) diz quando tentar de novo',
+      error: failure(HTTPStatus.TOO_MANY_REQUESTS, 'THROTTLED', 3599),
+      text: () => m.kit_error_rate_limited_in({ minutes: 60 }),
+    },
+    {
+      title: 'o limite sem Retry-After pede para esperar',
+      error: failure(HTTPStatus.TOO_MANY_REQUESTS, 'THROTTLED'),
+      text: () => m.kit_error_rate_limited(),
+    },
+    {
+      title: 'a recusa de permissão (403)',
+      error: failure(HTTPStatus.FORBIDDEN, HTTPErrorCode.ACCESS_DENIED),
+      text: () => m.kit_error_forbidden(),
+    },
+    {
+      title: 'o erro do servidor (500)',
+      error: failure(HTTPStatus.INTERNAL_SERVER_ERROR, 'INTERNAL'),
+      text: () => m.kit_error_server(),
+    },
+    {
+      title: 'a rede fora',
+      error: failure(HTTPStatus.NETWORK, HTTPErrorCode.NETWORK_ERROR),
+      text: () => m.kit_error_network(),
+    },
+  ])('$title', async ({ error, text }) => {
+    send.mockRejectedValue(error)
     renderForm()
 
     await fillAndSubmit()
 
     const alert = await screen.findByTestId('sign-in-error')
-    expect(alert.textContent).toContain(m.kit_sign_in_too_many_attempts())
+    expect(alert.textContent).toContain(text())
   })
 })

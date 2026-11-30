@@ -17,7 +17,10 @@ import { AuthzCheck } from '#scripts/authz-check'
  */
 const BASELINE = readBaseline()
 
-/** The kit's anonymous writes: signing in and renewing the session through the refresh cookie. */
+/**
+ * The kit's anonymous writes: signing in and renewing the session through the refresh cookie, and
+ * the payment gateway's webhook, proved by its token (DECISIONS.md #922).
+ */
 const KIT_ANONYMOUS_WRITES = [
   'POST /authentication/refresh',
   'POST /authentication/sign-in',

@@ -11,7 +11,8 @@ export default class AccountProfileShowController {
     summary: 'Ver a própria conta',
     description:
       'Devolve a conta da sessão: nome, e-mail, celular, foto, papel na plataforma e o vínculo ativo (`tenant`, ou `null`). O `id` vem da ' +
-      'sessão, nunca do caminho, e a senha não faz parte da resposta.',
+      'sessão, nunca do caminho, e a senha não faz parte da resposta. `capabilities` são as permissões da conta (a união dos grupos dela, ' +
+      'resolvida nesta requisição) e `isPlatformOwner` diz se ela é a dona da plataforma: o painel só lê os dois, nunca recalcula.',
   })
 
   constructor(private readonly useCase: AccountProfileShowUseCase) {}

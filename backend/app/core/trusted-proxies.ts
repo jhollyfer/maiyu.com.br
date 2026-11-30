@@ -25,6 +25,7 @@ export class TrustedProxies {
     '::/0',
   ])
   private static readonly ABSENT = 'loopback'
+  private static readonly HOP_COUNT = /^\d+$/
 
   /**
    * `cloudflare` in the list stands for Cloudflare's edge ranges.
@@ -105,6 +106,19 @@ export class TrustedProxies {
 
     if (everyone !== undefined) {
       throw new Error(`TRUSTED_PROXIES must not trust everyone (${everyone})`)
+    }
+
+    // A bare number is a hop count, the format of other stacks (`TRUST_PROXY=1`), and it trusts
+    // whoever is that many hops away whatever their address: a client that reaches the port
+    // directly prefixes `X-Forwarded-For` and picks its own IP (GHSA-3m5p-2c4r-xxw2, the
+    // reason lowcodejs refuses it at boot). Named here so the error says what the value means,
+    // instead of proxy-addr's "invalid IP address".
+    const hops = entries.find((entry) => TrustedProxies.HOP_COUNT.test(entry))
+
+    if (hops !== undefined) {
+      throw new Error(
+        `TRUSTED_PROXIES lists proxy addresses, not a hop count (${hops}): write the proxy subnet, or uniquelocal`,
+      )
     }
 
     return entries.flatMap((entry) => {

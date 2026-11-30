@@ -5,6 +5,8 @@ import { DateTime } from 'luxon'
 
 import { ErrorEnvelope } from '@maiyu/shared'
 
+import AuthenticationSessionRefreshUseCase from './refresh.use-case.ts'
+
 import { SESSION_TOKEN } from '#config/session-token'
 import { UserFactory } from '#database/factories/user.factory'
 import { ACCESS_TOKEN_TABLE } from '#models/user'
@@ -74,7 +76,7 @@ test.group('authentication > refresh', (group) => {
     response.assertStatus(401)
   })
 
-  test('replaying a consumed refresh revokes the family and responds 401', async ({
+  test('replaying a consumed refresh past the grace revokes the family and responds 401', async ({
     client,
     assert,
   }) => {
@@ -83,6 +85,14 @@ test.group('authentication > refresh', (group) => {
       .post('/authentication/refresh')
       .cookies(session)
     rotated.assertStatus(204)
+    // The copy comes back later than the other tab of the same renewal could.
+    await db.from('consumed_refresh_tokens').update({
+      created_at: DateTime.now()
+        .minus({
+          seconds: AuthenticationSessionRefreshUseCase.REUSE_GRACE_SECONDS + 1,
+        })
+        .toJSDate(),
+    })
 
     const replay = await client.post('/authentication/refresh').cookies(session)
 
@@ -95,6 +105,26 @@ test.group('authentication > refresh', (group) => {
     after.assertStatus(401)
   })
 
+  test('the spent refresh coming back inside the grace (the other tab) responds 401 and keeps the family', async ({
+    client,
+    assert,
+  }) => {
+    const session = await authenticateAsAdministrator(client)
+    const rotated = await client
+      .post('/authentication/refresh')
+      .cookies(session)
+    rotated.assertStatus(204)
+
+    const late = await client.post('/authentication/refresh').cookies(session)
+
+    late.assertStatus(401)
+    assert.equal(body(late, ErrorEnvelope).code, 'AUTHENTICATION_REQUIRED')
+    // The winner's pair still renews: the race dropped no session.
+    const after = await client.post('/authentication/refresh').cookies({
+      [SESSION_TOKEN.REFRESH]: cookieValue(rotated, SESSION_TOKEN.REFRESH),
+    })
+    after.assertStatus(204)
+  })
   test('an expired refresh responds 401 and issues nothing', async ({
     client,
     assert,

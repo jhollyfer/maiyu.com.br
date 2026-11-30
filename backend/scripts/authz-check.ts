@@ -1,12 +1,14 @@
 /**
  * Fails on any change to the authorization chain of any route.
  *
- * What we want to catch here is the route that opened by accident: a `role()` that left
- * the group, an `auth()` forgotten on a new endpoint, an extra role in a list.
+ * What we want to catch here is the route that opened by accident: a `can()` or a `role()` that
+ * left the group, an `owner()` that became a `can()`, an `auth()` forgotten on a new endpoint, an
+ * extra role in a list.
  * None of these changes breaks a test - the route keeps answering, just
  * to more people -, and none stands out in a big diff.
  *
- * The source is `openapi.json`, which already carries `security` and `x-roles` collected from
+ * The source is `openapi.json`, which already carries `security`, `x-permissions`, `x-owner` and
+ * `x-roles` (`_standards/backend.md` §4.14, DECISIONS.md #1235) collected from
  * the middleware chain itself by `scripts/openapi/emit.ts`. Reading from there, and
  * not the router again, avoids a second implementation of the same reading - which
  * is how the two come to disagree.
@@ -28,6 +30,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { PlainObject } from '@maiyu/shared'
+
 /** The fields are those of `_standards/backend.md` §10, in Portuguese by definition. */
 type Finding = {
   file: string
@@ -40,6 +44,8 @@ type Finding = {
 type Operation = {
   readonly security?: ReadonlyArray<Readonly<Record<string, unknown>>>
   readonly 'x-roles'?: ReadonlyArray<string>
+  readonly 'x-permissions'?: ReadonlyArray<string>
+  readonly 'x-owner'?: boolean
 }
 
 type Protection = Readonly<Record<string, string>>
@@ -62,6 +68,8 @@ export class AuthzCheck {
    * (`silentAuth`, no `auth`): in OpenAPI, `security` with an empty alternative.
    */
   static readonly OPTIONAL = 'optional'
+  /** Protection of a route only the platform owner calls (`owner()`). */
+  static readonly OWNER = 'owner'
 
   async run(flags: ReadonlySet<string>): Promise<void> {
     const current = await this.#readCurrent()
@@ -84,14 +92,14 @@ export class AuthzCheck {
   }
 
   /**
-   * `anonymous`, `optional`, `authenticated`, or the roles in order. Precedence: roles, then
-   * a session that is required, then a session that is optional, then none. `security` lists
+   * `anonymous`, `optional`, `authenticated`, or the guards of the chain. Precedence: the guards,
+   * then a session that is required, then a session that is optional, then none. `security` lists
    * alternatives, so one empty alternative (`{}`) makes the session optional; the emitter
    * already drops it when `auth` is also on the route.
    */
   protectionOf(operation: Operation): string {
-    const roles = operation['x-roles'] ?? []
-    if (roles.length > 0) return [...roles].sort().join(', ')
+    const guards = this.#guardsOf(operation)
+    if (guards.length > 0) return guards.join(' & ')
 
     const security = operation.security ?? []
     if (security.length === 0) return AuthzCheck.ANONYMOUS
@@ -102,20 +110,37 @@ export class AuthzCheck {
     return AuthzCheck.AUTHENTICATED
   }
 
+  /**
+   * What the chain requires besides the session, all of it at once (a chain of access middleware is
+   * an intersection): `owner`, one `can(<slug>)` per permission in order, and the roles in order
+   * (any one of the list), so a route by role alone keeps the label it always had.
+   */
+  #guardsOf(operation: Operation): Array<string> {
+    const guards: Array<string> = []
+    if (operation['x-owner'] === true) guards.push(AuthzCheck.OWNER)
+    for (const permission of [...(operation['x-permissions'] ?? [])].sort())
+      guards.push(`can(${permission})`)
+
+    const roles = operation['x-roles'] ?? []
+    if (roles.length > 0) guards.push([...roles].sort().join(', '))
+
+    return guards
+  }
+
   #isEmpty(alternative: Readonly<Record<string, unknown>>): boolean {
     return Object.keys(alternative).length === 0
   }
 
   async #readCurrent(): Promise<Protection> {
     const parsed: unknown = JSON.parse(await readFile(DOCUMENT, 'utf8'))
-    const paths = this.#field(parsed, 'paths')
+    const paths = PlainObject.field(parsed, 'paths')
     const byKey: Record<string, string> = {}
 
-    if (!this.#isRecord(paths))
+    if (!PlainObject.is(paths))
       throw new TypeError('openapi.json without `paths`')
 
     for (const [path, methods] of Object.entries(paths)) {
-      if (!this.#isRecord(methods)) continue
+      if (!PlainObject.is(methods)) continue
 
       for (const [method, operation] of Object.entries(methods)) {
         if (!this.#isOperation(operation)) continue
@@ -208,36 +233,33 @@ export class AuthzCheck {
     }
   }
 
-  #isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-  }
-
-  #field(value: unknown, key: string): unknown {
-    if (!this.#isRecord(value)) return undefined
-    return value[key]
-  }
-
   #isOperation(value: unknown): value is Operation {
-    if (!this.#isRecord(value)) return false
+    if (!PlainObject.is(value)) return false
 
-    const roles = value['x-roles']
     const security = value.security
+    const owner = value['x-owner']
 
-    if (
-      roles !== undefined &&
-      !(Array.isArray(roles) && roles.every((role) => typeof role === 'string'))
-    )
-      return false
+    if (!this.#isTexts(value['x-roles'])) return false
+    if (!this.#isTexts(value['x-permissions'])) return false
+    if (owner !== undefined && typeof owner !== 'boolean') return false
 
     return (
       security === undefined ||
       (Array.isArray(security) &&
-        security.every((entry) => this.#isRecord(entry)))
+        security.every((entry) => PlainObject.is(entry)))
+    )
+  }
+
+  #isTexts(value: unknown): boolean {
+    if (value === undefined) return true
+
+    return (
+      Array.isArray(value) && value.every((each) => typeof each === 'string')
     )
   }
 
   #isProtection(value: unknown): value is Protection {
-    if (!this.#isRecord(value)) return false
+    if (!PlainObject.is(value)) return false
 
     return Object.values(value).every(
       (protection) => typeof protection === 'string',

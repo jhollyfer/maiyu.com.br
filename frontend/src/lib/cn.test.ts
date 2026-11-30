@@ -9,5 +9,9 @@ describe('cn', () => {
     )
     expect(cn('text-body', 'text-lead')).toBe('text-lead')
     expect(cn('text-caption', 'text-title')).toBe('text-title')
+    expect(cn('text-foreground', 'text-display')).toBe(
+      'text-foreground text-display',
+    )
+    expect(cn('text-heading', 'text-display-xl')).toBe('text-display-xl')
   })
 })

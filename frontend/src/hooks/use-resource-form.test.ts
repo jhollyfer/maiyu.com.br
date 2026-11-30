@@ -4,13 +4,14 @@ import type {
   MutationFunctionContext,
   UseMutationResult,
 } from '@tanstack/react-query'
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { fromPartial } from '@total-typescript/shoehorn'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { HTTPError } from '#/integrations/tanstack-query/http'
 import type { MutationProps } from '#/integrations/tanstack-query/http'
+import { TEST_RESOURCE } from '#/integrations/tanstack-query/invalidate.fixtures'
 import { applyMutationError } from '#/lib/form-errors'
 import { z } from '@maiyu/shared'
 
@@ -30,7 +31,7 @@ import { useResourceForm } from './use-resource-form'
  */
 
 const navigate = vi.fn()
-const invalidateQueries = vi.fn()
+const invalidate = vi.fn<(resource: string) => Promise<void>>()
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('#/lib/form-errors', () => ({ applyMutationError: vi.fn() }))
@@ -39,8 +40,8 @@ vi.mock('@tanstack/react-router', () => ({
   // Navigation blocking is not the subject: it needs a mounted router.
   useBlocker: vi.fn(),
 }))
-vi.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({ invalidateQueries }),
+vi.mock('#/integrations/tanstack-query/invalidate', () => ({
+  useInvalidate: () => invalidate,
 }))
 vi.mock('@hookform/resolvers/zod', () => ({
   // The resolver is not the subject: it accepts whatever comes and returns no error.
@@ -61,6 +62,7 @@ const CONTEXT = fromPartial<MutationFunctionContext>({})
 /** The resource's mutation, reduced to what the hook uses of it. */
 function mutationStub() {
   const mutate = vi.fn()
+  const mutateAsync = vi.fn(() => Promise.resolve(undefined))
   type Options = MutationProps<Record_, Payload>
 
   let captured: Options | undefined
@@ -70,12 +72,14 @@ function mutationStub() {
 
     return fromPartial<UseMutationResult<Record_, HTTPError, Payload>>({
       mutate,
+      mutateAsync,
       isPending: false,
     })
   }
 
   return {
     mutate,
+    mutateAsync,
     useStub,
     options: () => captured,
   }
@@ -91,7 +95,7 @@ function setup(overrides: Record<string, unknown> = {}) {
       defaults: { name: '' },
       fields: FIELDS,
       mutation: stub.useStub,
-      invalidate: ['testimonials'],
+      invalidate: TEST_RESOURCE,
       backTo: '/health-check',
       success: (created) => `Depoimento de ${created.name} criado.`,
       payload: (values) => values,
@@ -126,24 +130,28 @@ describe('useResourceForm', () => {
     })
   })
 
-  it('clears the previous attempt footer error before resending', () => {
+  it('clears the previous attempt footer error before resending', async () => {
     const { result, stub } = setup()
 
     result.current.form.setError('root', { message: 'já existe' })
-    result.current.onValid({ name: 'Ana' })
+    await act(async () => {
+      await result.current.onValid({ name: 'Ana' })
+    })
 
     expect(result.current.form.formState.errors.root).toBeUndefined()
-    expect(stub.mutate).toHaveBeenCalledWith({ name: 'Ana' })
+    expect(stub.mutateAsync).toHaveBeenCalledWith({ name: 'Ana' })
   })
 
-  it('sends the transformed payload when the edit adds the id', () => {
+  it('sends the transformed payload when the edit adds the id', async () => {
     const { result, stub } = setup({
       payload: (values: Values) => ({ ...values, id: '7' }),
     })
 
-    result.current.onValid({ name: 'Ana' })
+    await act(async () => {
+      await result.current.onValid({ name: 'Ana' })
+    })
 
-    expect(stub.mutate).toHaveBeenCalledWith({ name: 'Ana', id: '7' })
+    expect(stub.mutateAsync).toHaveBeenCalledWith({ name: 'Ana', id: '7' })
   })
 
   it('on success, invalidates, notifies and goes back, in that order', async () => {
@@ -158,9 +166,7 @@ describe('useResourceForm', () => {
         CONTEXT,
       )
 
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['testimonials'],
-    })
+    expect(invalidate).toHaveBeenCalledWith(TEST_RESOURCE)
     expect(toast.success).toHaveBeenCalledWith('Depoimento de Ana criado.')
     expect(navigate).toHaveBeenCalledWith({
       to: '/health-check',
@@ -197,9 +203,7 @@ describe('useResourceForm', () => {
         CONTEXT,
       )
 
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ['testimonials'],
-    })
+    expect(invalidate).toHaveBeenCalledWith(TEST_RESOURCE)
     expect(onSuccess).toHaveBeenCalledWith(
       { id: '7', name: 'Ana' },
       { name: 'Ana' },
@@ -217,7 +221,8 @@ describe('useResourceForm', () => {
     expect(call?.retry?.id).toBe('testimonial-update-error')
 
     call?.retry?.onClick()
-    expect(stub.mutate).toHaveBeenCalledWith(sent)
+    expect(stub.mutateAsync).toHaveBeenCalledWith(sent)
+    expect(stub.mutate).not.toHaveBeenCalled()
   })
 
   it('does not offer a resend when the create inserts directly', () => {

@@ -10,6 +10,7 @@ import {
 import { PageShellHeader } from '#/components/common/page-shell/page-shell'
 import { SubmitButton } from '#/components/common/submit-button/submit-button'
 import { buttonVariants } from '#/components/ui/button'
+import { useBodyClass } from '#/hooks/use-body-class'
 import { cn } from '#/lib/cn'
 import { m } from '#/paraglide/messages'
 import type { Merge } from '@maiyu/shared'
@@ -26,7 +27,7 @@ export function FormShellHeader({
     <PageShellHeader>
       {/* Same width and same center as the form: "Salvar" sits over the
           field, and not 1000px away from it on a wide screen. */}
-      <PageHeader data-slot="form-shell-header" className="mx-auto max-w-3xl">
+      <PageHeader data-slot="form-shell-header" className="mx-auto max-w-form">
         {children}
       </PageHeader>
     </PageShellHeader>
@@ -53,6 +54,14 @@ export function FormShellTitle(
 }
 
 /**
+ * The room the fixed bar takes at the end of the document, written whole so Tailwind finds it. Not in the
+ * panel (`panel-shell` scrolls inside itself, `h-svh`, and a padding on the body would make the page
+ * scroll): there `FormShellContent` reserves the room below the last field.
+ */
+const BAR_RESERVE =
+  'max-sm:not-has-[[data-slot=panel-shell]]:pb-[calc(5rem+env(safe-area-inset-bottom))]'
+
+/**
  * The actions on the right. Usually `FormShellDiscard` + `FormShellSubmit`, but a
  * screen that needs one more button writes the button in here.
  */
@@ -60,15 +69,23 @@ export function FormShellActions({
   className,
   ...props
 }: React.ComponentProps<typeof PageHeaderActions>): React.JSX.Element | null {
+  useBodyClass(BAR_RESERVE)
+
   // On a phone the bar sits fixed at the foot, where the thumb is, and each button takes an
   // equal share; from `sm` up it is the right side of the header as before. The form
-  // reserves the room below its last field (`FormShellContent`).
+  // reserves the room below its last field (`FormShellContent`). `max-sm:w-full` is what makes
+  // `inset-x-0` count: `ButtonGroup` is `w-fit`, and a fixed box with a width ignores
+  // `left`/`right`, so the bar (border and background) stopped at the middle of the screen.
+  // The bottom padding adds the safe area, so the buttons clear the home indicator.
+  // The room it takes is reserved by whoever scrolls: the form below its last field when the panel scrolls
+  // inside itself (`FormShellContent`), the end of the document everywhere else (`BAR_RESERVE` on the
+  // body), so the footer after the form is never under the bar (`DECISIONS.md` #842).
   return (
     <PageHeaderActions
       data-slot="form-shell-actions"
       {...props}
       className={cn(
-        'max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-sticky max-sm:mt-0 max-sm:flex-nowrap max-sm:border-t max-sm:bg-background max-sm:p-3 max-sm:*:flex-1',
+        'max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:w-full max-sm:z-sticky max-sm:mt-0 max-sm:flex-nowrap max-sm:border-t max-sm:bg-background max-sm:p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:*:flex-1',
         className,
       )}
     />

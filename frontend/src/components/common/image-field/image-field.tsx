@@ -26,11 +26,14 @@ type ImageFieldProps = Readonly<{
   /**
    * Sends the file and returns the stored record. I/O comes in by prop: the piece
    * never imports the project's mutation (`KIT.md` §1, rule 7). Usually
-   * `(file, signal) => storageCreate.mutateAsync({ file, signal })`.
+   * `(file, signal, onProgress) => upload(file, onProgress, signal)`, with the `upload` of
+   * `useMultipartUpload`. `onProgress` is the third argument so that a caller written before it
+   * (`(file, signal) => ...`) keeps working: it only shows no bar.
    */
   upload: (
     file: File,
     signal: AbortSignal,
+    onProgress: (percent: number) => void,
   ) => Promise<{ readonly id: string; readonly url: string }>
   /**
    * Deletes a file this field uploaded and nobody references yet (the orphan of a
@@ -80,6 +83,25 @@ export function ImageField({
   const [preview, setPreview] = React.useState<string | null>(null)
 
   /**
+   * The chosen file as a local object URL, on screen from the choice and not from the end of the
+   * upload (`_standards/frontend.md` §4). It stays after the upload ends: swapping it for the
+   * signed URL would download again the image the person already sees.
+   */
+  const [local, setLocal] = React.useState<string | null>(null)
+
+  // An object URL holds the file in memory until revoked: the cleanup runs when another file
+  // takes its place, when the field is cleared, when the upload fails and when the screen leaves.
+  React.useEffect(() => {
+    if (!local) return undefined
+
+    return () => {
+      URL.revokeObjectURL(local)
+    }
+  }, [local])
+
+  const [progress, setProgress] = React.useState<number | null>(null)
+
+  /**
    * The file that **this field** uploaded and that has not yet been saved anywhere.
    *
    * Only it can be deleted. The `value` that arrived by prop is the attachment already
@@ -100,11 +122,19 @@ export function ImageField({
 
   const nextSignal = useAbortOnUnmount()
 
+  /** Only an image has something to show; an audio file gets no object URL. */
+  function localPreviewOf(file: File): string | null {
+    if (!file.type.startsWith('image/')) return null
+
+    return URL.createObjectURL(file)
+  }
+
   async function send(file: File): Promise<void> {
     setIsPending(true)
+    setLocal(localPreviewOf(file))
 
     try {
-      const storage = await upload(file, nextSignal())
+      const storage = await upload(file, nextSignal(), setProgress)
 
       // Replacing the image twice in a row must not leave the first one
       // behind: the one leaving here was never referenced by anyone.
@@ -114,6 +144,9 @@ export function ImageField({
       onValueChange(storage.id)
       setPreview(storage.url)
     } catch (error) {
+      // The file is not attached: back to what was there before the choice.
+      setLocal(null)
+
       // Type and size are refused by the server **before** saving - the
       // cap is its `UPLOAD_MAX_SIZE` -, so the message that comes back is the one that says
       // the real limit; repeating the number here would guarantee that the two
@@ -122,6 +155,7 @@ export function ImageField({
         notifyError(error, { id: 'storage-create-error' })
     } finally {
       setIsPending(false)
+      setProgress(null)
     }
   }
 
@@ -155,6 +189,7 @@ export function ImageField({
 
     onValueChange(null)
     setPreview(null)
+    setLocal(null)
   }
 
   function openPicker(): void {
@@ -165,7 +200,7 @@ export function ImageField({
   // `id`, and the record is born without an image.
   useRegisterUpload(isPending)
 
-  const shown = preview ?? previewUrl
+  const shown = local ?? preview ?? previewUrl
   const hasImage = Boolean(value ?? shown)
 
   // No `useMemo`: the React Compiler memoizes the object by what it reads.
@@ -173,6 +208,7 @@ export function ImageField({
     shown,
     hasImage,
     isPending,
+    progress,
     openPicker,
     clear,
     controlId: id,

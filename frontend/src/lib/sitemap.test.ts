@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import { env } from '#/env'
 
-import { robotsTxt, sitemapXml } from './sitemap'
+import {
+  SEO_CACHE_CONTROL,
+  SEO_DEGRADED_CACHE_CONTROL,
+  robotsTxt,
+  sitemapResponse,
+  sitemapXml,
+} from './sitemap'
 
 describe('sitemapXml', () => {
   const xml = sitemapXml([
@@ -39,8 +45,74 @@ describe('sitemapXml', () => {
     expect(withPriority.match(/<priority>/g)).toHaveLength(3)
   })
 
+  it('when a pathname would change the host, drops the entry', () => {
+    const foreign = sitemapXml([
+      { pathname: 'https://evil.example/x' },
+      { pathname: '//host/y' },
+      { pathname: '/about' },
+    ])
+
+    expect(foreign.match(/<url>/g)).toHaveLength(3)
+    expect(foreign).not.toContain('evil.example')
+    expect(foreign).not.toContain('//host/')
+  })
+
   it('when only one page has updatedAt, writes lastmod only for it', () => {
     expect(xml.match(/<lastmod>/g)).toHaveLength(3)
+  })
+})
+
+describe('sitemapResponse', () => {
+  const home = () => [{ pathname: '/' }]
+
+  it('when indexable, lists every source as XML with the public cache', async () => {
+    const response = await sitemapResponse({
+      indexable: true,
+      sources: [home, async () => [{ pathname: '/items/abc' }]],
+    })
+    const body = await response.text()
+
+    expect(response.headers.get('Content-Type')).toBe(
+      'application/xml; charset=utf-8',
+    )
+    expect(response.headers.get('Cache-Control')).toBe(SEO_CACHE_CONTROL)
+    expect(body.match(/<url>/g)).toHaveLength(6)
+  })
+
+  it('when one source fails, keeps the others and shortens the cache', async () => {
+    const response = await sitemapResponse({
+      indexable: true,
+      sources: [
+        home,
+        () => Promise.reject(new Error('api down')),
+        () => {
+          throw new Error('sync failure')
+        },
+      ],
+    })
+    const body = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Cache-Control')).toBe(
+      SEO_DEGRADED_CACHE_CONTROL,
+    )
+    expect(body.match(/<url>/g)).toHaveLength(3)
+  })
+
+  it('when not indexable, answers an empty urlset without calling any source', async () => {
+    let called = false
+    const response = await sitemapResponse({
+      indexable: false,
+      sources: [
+        () => {
+          called = true
+          return []
+        },
+      ],
+    })
+
+    expect(called).toBe(false)
+    expect(await response.text()).not.toContain('<url>')
   })
 })
 

@@ -55,32 +55,41 @@ qualquer decisão ou implementação com vite-plugin-pwa ou fake-indexeddb: proj
 `_standards/` que contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página
 de onde saiu.
 
+```doclib
+{
+  "packages": ["vite-plugin-pwa"],
+  "rules": [
+    {"id":"vite-pwa#3","kind":"pattern-banned","files":"**/*.{ts,tsx}","inStrings":true,"flags":"m","regex":"^[ \\t]*import\\b[^'\"\\n;(]*['\"]virtual:pwa-register","fix":"await import('virtual:pwa-register/react') no cliente, depois de conferir window","bad":"import { useRegisterSW } from 'virtual:pwa-register/react'","good":"if (typeof window !== 'undefined') {\n  const { registerSW } = await import('virtual:pwa-register')\n  registerSW()\n}","severity":"warn"}
+  ]
+}
+```
+
 ### Instalação e registro
 
-- **Instale `vite-plugin-pwa` como devDependency.** É plugin de build; a página de início manda `pnpm add -D`. [`#guide`](https://vite-pwa-org.netlify.app/guide/)
-- **Com `virtual:pwa-register/react`, `workbox-window` entra como devDependency.** O módulo virtual do React depende dele. [`#frameworks/react`](https://vite-pwa-org.netlify.app/frameworks/react)
-- **Em SSR, o registro só roda no cliente: o módulo virtual entra por `import()` dinâmico depois de conferir que há `window`, ou o registro é manual (`injectRegister: null`/`false`).** No build SSR o código também roda no servidor, onde `navigator` e `window` não existem. No Start, o lugar é efeito do `__root.tsx`, não o corpo do componente (`frontend.md` §9.2). [`#guide/prompt-for-update`](https://vite-pwa-org.netlify.app/guide/prompt-for-update), [`#guide/faq`](https://vite-pwa-org.netlify.app/guide/faq)
-- **Escolha `prompt` ou `autoUpdate` antes de publicar, e prefira `prompt` em app com formulário.** O `autoUpdate` força `clientsClaim` e `skipWaiting` e recarrega as abas, o que pode perder o formulário em preenchimento; trocar de `autoUpdate` para `prompt` depois é penoso. [`#guide/auto-update`](https://vite-pwa-org.netlify.app/guide/auto-update)
+- **Instale `vite-plugin-pwa` como devDependency.** É plugin de build; a página de início manda `pnpm add -D`. [`#guide`](https://vite-pwa-org.netlify.app/guide/) `vite-pwa#1`
+- **Com `virtual:pwa-register/react`, `workbox-window` entra como devDependency.** O módulo virtual do React depende dele. [`#frameworks/react`](https://vite-pwa-org.netlify.app/frameworks/react) `vite-pwa#2`
+- **Em SSR, o registro só roda no cliente: o módulo virtual entra por `import()` dinâmico depois de conferir que há `window`, ou o registro é manual (`injectRegister: null`/`false`).** No build SSR o código também roda no servidor, onde `navigator` e `window` não existem. No Start, o lugar é efeito do `__root.tsx`, não o corpo do componente (`frontend.md` §9.2). [`#guide/prompt-for-update`](https://vite-pwa-org.netlify.app/guide/prompt-for-update), [`#guide/faq`](https://vite-pwa-org.netlify.app/guide/faq) `vite-pwa#3`
+- **Escolha `prompt` ou `autoUpdate` antes de publicar, e prefira `prompt` em app com formulário.** O `autoUpdate` força `clientsClaim` e `skipWaiting` e recarrega as abas, o que pode perder o formulário em preenchimento; trocar de `autoUpdate` para `prompt` depois é penoso. [`#guide/auto-update`](https://vite-pwa-org.netlify.app/guide/auto-update) `vite-pwa#4`
 
 ### Precache e cache em tempo de execução
 
-- **Tipo de arquivo além de `css`, `js` e `html` entra no precache por `globPatterns` dentro de `workbox` (estratégia `generateSW`).** O `workbox-build` só inclui esses três por padrão e varre a pasta de saída do build. [`#guide/service-worker-precache`](https://vite-pwa-org.netlify.app/guide/service-worker-precache)
-- **Rota que o service worker não pode responder com o fallback de navegação vai em `navigateFallbackDenylist`, e o app trata o offline dela.** Página excluída e pedida sem rede dá "sem conexão". [`#workbox/generate-sw`](https://vite-pwa-org.netlify.app/workbox/generate-sw)
-- **Antes de `injectManifest`, confira se o `generateSW` com `runtimeCaching` resolve.** A página manda procurar o que o Workbox já gera antes de escrever service worker próprio. [`#workbox/inject-manifest`](https://vite-pwa-org.netlify.app/workbox/inject-manifest)
-- **Service worker em `vite dev` só com `devOptions.enabled: true`, e o PWA não é registrado ali.** Em desenvolvimento só a lógica do worker roda, e só se ligada. [`#guide/development`](https://vite-pwa-org.netlify.app/guide/development)
+- **Tipo de arquivo além de `css`, `js` e `html` entra no precache por `globPatterns` dentro de `workbox` (estratégia `generateSW`).** O `workbox-build` só inclui esses três por padrão e varre a pasta de saída do build. [`#guide/service-worker-precache`](https://vite-pwa-org.netlify.app/guide/service-worker-precache) `vite-pwa#5`
+- **Rota que o service worker não pode responder com o fallback de navegação vai em `navigateFallbackDenylist`, e o app trata o offline dela.** Página excluída e pedida sem rede dá "sem conexão". [`#workbox/generate-sw`](https://vite-pwa-org.netlify.app/workbox/generate-sw) `vite-pwa#6`
+- **Antes de `injectManifest`, confira se o `generateSW` com `runtimeCaching` resolve.** A página manda procurar o que o Workbox já gera antes de escrever service worker próprio. [`#workbox/inject-manifest`](https://vite-pwa-org.netlify.app/workbox/inject-manifest) `vite-pwa#7`
+- **Service worker em `vite dev` só com `devOptions.enabled: true`, e o PWA não é registrado ali.** Em desenvolvimento só a lógica do worker roda, e só se ligada. [`#guide/development`](https://vite-pwa-org.netlify.app/guide/development) `vite-pwa#8`
 
 ### Publicação
 
-- **Sirva por HTTPS, com redirect de HTTP, e `manifest.webmanifest` com `application/manifest+json`.** São requisitos mínimos do servidor para o app ser instalável. [`#deployment`](https://vite-pwa-org.netlify.app/deployment/)
-- **Nenhum cache longo (nem `immutable`) em `/`, `/sw.js`, `/index.html` e `/manifest.webmanifest`.** Cache nesses arquivos prende o cliente na versão velha por muito tempo. [`#deployment`](https://vite-pwa-org.netlify.app/deployment/)
-- **Manifesto com `name`, `short_name`, `description`, `theme_color` igual ao `<meta name="theme-color">` e ícones 192x192 e 512x512; `<head>` com viewport, título, descrição, favicon e `apple-touch-icon`.** É o mínimo para o app ser instalável e passar no Lighthouse. [`#guide/pwa-minimal-requirements`](https://vite-pwa-org.netlify.app/guide/pwa-minimal-requirements)
-- **Para remover o service worker publicado, `selfDestroying: true` sem mudar nada mais, nem o nome do arquivo.** O worker especial precisa ocupar o lugar do antigo, com o mesmo nome, e apaga o cache dele. [`#guide/unregister-service-worker`](https://vite-pwa-org.netlify.app/guide/unregister-service-worker)
+- **Sirva por HTTPS, com redirect de HTTP, e `manifest.webmanifest` com `application/manifest+json`.** São requisitos mínimos do servidor para o app ser instalável. [`#deployment`](https://vite-pwa-org.netlify.app/deployment/) `vite-pwa#9`
+- **Nenhum cache longo (nem `immutable`) em `/`, `/sw.js`, `/index.html` e `/manifest.webmanifest`.** Cache nesses arquivos prende o cliente na versão velha por muito tempo. [`#deployment`](https://vite-pwa-org.netlify.app/deployment/) `vite-pwa#10`
+- **Manifesto com `name`, `short_name`, `description`, `theme_color` igual ao `<meta name="theme-color">` e ícones 192x192 e 512x512; `<head>` com viewport, título, descrição, favicon e `apple-touch-icon`.** É o mínimo para o app ser instalável e passar no Lighthouse. [`#guide/pwa-minimal-requirements`](https://vite-pwa-org.netlify.app/guide/pwa-minimal-requirements) `vite-pwa#11`
+- **Para remover o service worker publicado, `selfDestroying: true` sem mudar nada mais, nem o nome do arquivo.** O worker especial precisa ocupar o lugar do antigo, com o mesmo nome, e apaga o cache dele. [`#guide/unregister-service-worker`](https://vite-pwa-org.netlify.app/guide/unregister-service-worker) `vite-pwa#12`
 
 ### fake-indexeddb
 
-- **Instale como devDependency e importe `fake-indexeddb/auto` no topo do arquivo de teste, antes do código (ou do wrapper, como Dexie e idb) que usa IndexedDB.** O `auto` põe `indexedDB` e as classes `IDB*` no escopo global; os dados não vão para o disco. [`#README/use`](https://github.com/dumbmatter/fakeIndexedDB/blob/master/README.md#use)
-- **Teste isolado começa com `indexedDB = new IDBFactory()`.** Uma fábrica nova é um banco totalmente limpo. [`#README/wipingresetting-the-indexeddb-for-a-fresh-state`](https://github.com/dumbmatter/fakeIndexedDB/blob/master/README.md#wipingresetting-the-indexeddb-for-a-fresh-state)
-- **Em ambiente jsdom, garanta `structuredClone` antes de importar o `fake-indexeddb`.** Desde a v5 o pacote não traz o polyfill, e o jsdom não o expõe. [`#README/jsdom-often-used-with-jest`](https://github.com/dumbmatter/fakeIndexedDB/blob/master/README.md#jsdom-often-used-with-jest)
+- **Instale como devDependency e importe `fake-indexeddb/auto` no topo do arquivo de teste, antes do código (ou do wrapper, como Dexie e idb) que usa IndexedDB.** O `auto` põe `indexedDB` e as classes `IDB*` no escopo global; os dados não vão para o disco. [`#README/use`](https://github.com/dumbmatter/fakeIndexedDB/blob/master/README.md#use) `vite-pwa#13`
+- **Teste isolado começa com `indexedDB = new IDBFactory()`.** Uma fábrica nova é um banco totalmente limpo. [`#README/wipingresetting-the-indexeddb-for-a-fresh-state`](https://github.com/dumbmatter/fakeIndexedDB/blob/master/README.md#wipingresetting-the-indexeddb-for-a-fresh-state) `vite-pwa#14`
+- **Em ambiente jsdom, garanta `structuredClone` antes de importar o `fake-indexeddb`.** Desde a v5 o pacote não traz o polyfill, e o jsdom não o expõe. [`#README/jsdom-often-used-with-jest`](https://github.com/dumbmatter/fakeIndexedDB/blob/master/README.md#jsdom-often-used-with-jest) `vite-pwa#15`
 
 ---
 

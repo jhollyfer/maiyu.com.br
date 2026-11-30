@@ -399,7 +399,7 @@ export function AsyncComboboxChips({
                   aria-label={m.kit_async_combobox_more_selected({
                     count: hiddenCount,
                   })}
-                  className="text-xs text-muted-foreground"
+                  className="text-caption text-muted-foreground"
                 >
                   +{hiddenCount}
                 </span>

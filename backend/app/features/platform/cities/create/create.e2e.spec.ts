@@ -1,6 +1,6 @@
 import { test } from '@japa/runner'
 
-import { CityResponse, ErrorEnvelope } from '@maiyu/shared'
+import { CitiesListResponse, CityResponse, ErrorEnvelope } from '@maiyu/shared'
 
 import {
   authenticateAsAdministrator,
@@ -8,6 +8,7 @@ import {
   body,
   resetDatabase,
 } from '#tests/http-fixtures'
+import { Tenants } from '#tests/tenants-fixtures'
 
 const CITY = {
   name: 'São Paulo de Olivença',
@@ -37,6 +38,33 @@ test.group('platform/cities > create', (group) => {
     assert.equal(body(response, CityResponse).slug, CITY.slug)
   })
 
+  test('a new default city takes the flag from the old one, and the public list shows one', async ({
+    client,
+    assert,
+  }) => {
+    const session = await authenticateAsPlatformOwner(client)
+
+    const first = await client
+      .post('/platform/cities')
+      .cookies(session)
+      .json({ ...CITY, isDefault: true })
+    const second = await client
+      .post('/platform/cities')
+      .cookies(session)
+      .json({ ...CITY, slug: 'outra-cidade', isDefault: true })
+    const list = await client.get('/storefront/cities')
+
+    first.assertStatus(201)
+    second.assertStatus(201)
+    const defaults = body(list, CitiesListResponse).filter(
+      (city) => city.isDefault,
+    )
+    assert.deepEqual(
+      defaults.map((city) => city.slug),
+      ['outra-cidade'],
+    )
+  })
+
   test("a tenant's administrator is 403", async ({ client }) => {
     const session = await authenticateAsAdministrator(client)
 
@@ -53,6 +81,8 @@ test.group('platform/cities > create', (group) => {
     assert,
   }) => {
     const session = await authenticateAsPlatformOwner(client)
+    // the project seeds its own cities: the spec makes sure `tabatinga` exists instead of assuming it
+    await Tenants.city('tabatinga')
 
     const reserved = await client
       .post('/platform/cities')

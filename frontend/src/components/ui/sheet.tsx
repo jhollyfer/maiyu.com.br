@@ -2,6 +2,8 @@
 
 import * as React from 'react'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
+// casa: Tab stays inside the popup
+import { PopupKeys } from '#/lib/popup-keys'
 import { cn } from '#/lib/cn'
 // casa: translated labels, the registry ships English
 import { m } from '#/paraglide/messages'
@@ -52,6 +54,10 @@ function SheetContent({
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Popup
+        // casa: a key from a dnd-kit sortable handle skips the Base UI handler, which stops the arrows before the dnd-kit sensor on the window; a caller's own `onKeyDown` composes with `PopupKeys.keyDown(own)` (lib/popup-keys.ts, DECISIONS.md #991)
+        onKeyDown={PopupKeys.keyDown()}
+        // casa: Tab stays inside the modal popup, also in a burst: the Base UI guard sends focus back a frame late and a fast Tab reached the page behind (lib/popup-keys.ts, DECISIONS.md #991)
+        onKeyDownCapture={PopupKeys.trapTab}
         data-slot="sheet-content"
         data-side={side}
         className={cn(

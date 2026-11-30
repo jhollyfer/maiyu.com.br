@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 import { SubmitButton } from '#/components/common/submit-button/submit-button'
 import {
@@ -16,6 +16,23 @@ function Uploading(): null {
 }
 
 describe('SubmitButton', () => {
+  it('on pointer down, the field being edited gets its blur before the submit', () => {
+    const onBlur = vi.fn()
+    const onPointerDown = vi.fn()
+    render(
+      <form>
+        <input aria-label="Nome" onBlur={onBlur} />
+        <SubmitButton onPointerDown={onPointerDown}>Salvar</SubmitButton>
+      </form>,
+    )
+    screen.getByLabelText('Nome').focus()
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(onBlur).toHaveBeenCalledTimes(1)
+    expect(onPointerDown).toHaveBeenCalledTimes(1)
+  })
+
   it('when idle, it is an enabled submit button', () => {
     render(<SubmitButton>Salvar</SubmitButton>)
 

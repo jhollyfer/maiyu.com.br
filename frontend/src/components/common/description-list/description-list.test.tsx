@@ -3,7 +3,10 @@ import { render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 
+import { Button } from '#/components/ui/button'
+
 import {
+  DescriptionCard,
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
@@ -75,4 +78,30 @@ describe('DescriptionList', () => {
       expect((await axe.run(container)).violations).toEqual([])
     },
   )
+})
+
+describe('DescriptionCard', () => {
+  it('is a section with a heading the screen reader finds, the action and the content', () => {
+    render(
+      <DescriptionCard
+        title="Dados da loja"
+        description="O que o comprador vê."
+        action={<Button>Editar</Button>}
+      >
+        <DescriptionList>
+          <DescriptionItem>
+            <DescriptionTerm>Nome</DescriptionTerm>
+            <DescriptionDetails>Loja Centro</DescriptionDetails>
+          </DescriptionItem>
+        </DescriptionList>
+      </DescriptionCard>,
+    )
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Dados da loja' }),
+    ).toBeTruthy()
+    expect(screen.getByText('O que o comprador vê.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeTruthy()
+    expect(screen.getByText('Loja Centro')).toBeTruthy()
+  })
 })

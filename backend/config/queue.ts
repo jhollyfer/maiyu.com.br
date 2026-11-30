@@ -1,5 +1,6 @@
 import { defineConfig } from '@adonisjs/queue'
 
+import { mailSmtpHost } from '#config/mail'
 import QueueMode from '#core/queue-mode'
 import env from '#start/env'
 
@@ -11,13 +12,14 @@ import env from '#start/env'
  *
  * Which adapter runs is `QueueMode`'s decision, shared with `start/mail.ts`.
  */
-/** Exported for `start/mail.ts`, which makes the same decision: ENV is read only in `config/`. */
-export const redisUrl = env.get('REDIS_URL')
-
-const { default: defaultAdapter, adapters } = QueueMode.adapters(redisUrl)
+const { default: queueAdapter, adapters } = QueueMode.adapters(
+  env.get('REDIS_URL'),
+  mailSmtpHost,
+)
+export { queueAdapter }
 
 export default defineConfig({
-  default: defaultAdapter,
+  default: queueAdapter,
   adapters,
 
   worker: {

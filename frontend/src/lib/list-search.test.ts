@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { createRootRoute, createRoute } from '@tanstack/react-router'
-import { describe, expect, expectTypeOf, it } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 
 import {
   PAGINATION,
@@ -11,10 +12,13 @@ import {
 
 import {
   compactQuery,
+  dateRangeFilter,
   hasActiveFilter,
   LIST_SEARCH_DEFAULTS,
   listValidateSearch,
   queryString,
+  rememberedListHref,
+  rememberListSearch,
   type ListRouteFits,
   type ListSearch,
 } from './list-search'
@@ -245,5 +249,66 @@ describe('listValidateSearch, in a real route', () => {
     expect(entry.validate({ page: 3, sort: 'createdAt' })).toEqual({
       value: { page: 3, sort: 'createdAt' },
     })
+  })
+})
+
+describe('dateRangeFilter', () => {
+  it('covers the first and the last day whole, in the local time zone', () => {
+    const { from, to } = dateRangeFilter('2026-03-01', '2026-03-31')
+
+    const start = new Date(from ?? '')
+    const end = new Date(to ?? '')
+    expect([start.getDate(), start.getHours(), start.getMinutes()]).toEqual([
+      1, 0, 0,
+    ])
+    expect([end.getDate(), end.getHours(), end.getMilliseconds()]).toEqual([
+      31, 23, 999,
+    ])
+  })
+
+  it('leaves a blank end out', () => {
+    expect(dateRangeFilter(undefined, '')).toEqual({})
+    expect(Object.keys(dateRangeFilter('2026-03-01', undefined))).toEqual([
+      'from',
+    ])
+  })
+})
+
+describe('rememberListSearch', () => {
+  afterEach(() => {
+    window.sessionStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('reopens the listing with the search it was left with', () => {
+    rememberListSearch('/administrator/posts', '?page=3&status=PENDING')
+
+    expect(rememberedListHref('/administrator/posts')).toBe(
+      '/administrator/posts?page=3&status=PENDING',
+    )
+  })
+
+  it('falls on the bare listing when nothing was kept, or for another listing', () => {
+    rememberListSearch('/administrator/posts', '?page=2')
+
+    expect(rememberedListHref('/administrator/users')).toBe(
+      '/administrator/users',
+    )
+  })
+
+  it('only loses the convenience when the storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+
+    expect(() =>
+      rememberListSearch('/administrator/posts', '?page=2'),
+    ).not.toThrow()
+    expect(rememberedListHref('/administrator/posts')).toBe(
+      '/administrator/posts',
+    )
   })
 })

@@ -120,25 +120,35 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com Tuyau: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["@tuyau/core"],
+  "rules": [
+    {"id":"tuyau#3","kind":"json","file":"tsconfig.json","path":"compilerOptions.experimentalDecorators","equals":true,"required":true,"bad":{"compilerOptions":{"strict":true}},"good":{"compilerOptions":{"strict":true,"experimentalDecorators":true}},"severity":"warn"},
+    {"id":"tuyau#4","kind":"pattern-banned","files":"**/*.{ts,tsx}","ignore":["**/*.{test,spec}.{ts,tsx}","e2e/**","tests/**"],"regex":"\\bcreateTuyau\\(\\s*\\{[^{}]*\\bbaseUrl\\s*:\\s*['\"`]","fix":"variável de ambiente (import.meta.env / process.env)","bad":"createTuyau({ registry, baseUrl: 'http://localhost:3333' })","good":"createTuyau({ registry, baseUrl: import.meta.env.VITE_API_URL })","severity":"warn"}
+  ]
+}
+```
+
 ### Instalação e tipos compartilhados
 
-- **Frontend e backend usam a mesma versão de `@tuyau/core`.** Desde a 1.2.3 o registry codifica os tokens de rota num formato que cliente antigo não lê. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **O nome do pacote importado pelo frontend é o `name` do `package.json` do backend.** É por esse nome que o frontend acha o registry gerado. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **O `tsconfig.json` do frontend inclui o código do backend e liga `experimentalDecorators`.** O registry referencia controllers, validators e transformers do backend, que usam decorator. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **`baseUrl` do cliente vem de variável de ambiente.** Assim desenvolvimento e produção apontam para APIs diferentes. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
+- **Frontend e backend usam a mesma versão de `@tuyau/core`.** Desde a 1.2.3 o registry codifica os tokens de rota num formato que cliente antigo não lê. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#1`
+- **O nome do pacote importado pelo frontend é o `name` do `package.json` do backend.** É por esse nome que o frontend acha o registry gerado. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#2`
+- **O `tsconfig.json` do frontend inclui o código do backend e liga `experimentalDecorators`.** O registry referencia controllers, validators e transformers do backend, que usam decorator. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#3`
+- **`baseUrl` do cliente vem de variável de ambiente.** Assim desenvolvimento e produção apontam para APIs diferentes. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#4`
 
 ### Chamadas e tipos
 
-- **Chamada por nome de rota com a sintaxe de proxy é o caminho recomendado.** É a forma que a doc recomenda sobre as funções por método HTTP. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **Com `get`/`post`/... o padrão é idêntico ao do registry, com barra inicial e placeholders.** O Tuyau substitui os `params` no padrão exato. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **Controller valida com `request.validateUsing()`.** Sem isso o Tuyau não infere o corpo e o tipo do frontend cai em `any`. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **O tipo de resposta reflete a serialização JSON: `Date` chega como string.** Tipo rico só sobrevive com `@tuyau/superjson`, cujas receitas ficam num arquivo compartilhado importado pelos dois lados. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **Erro do cliente é sempre `TuyauError`; `.safe()` devolve tupla em vez de lançar.** Um só formato cobre falha HTTP e de rede. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
+- **Chamada por nome de rota com a sintaxe de proxy é o caminho recomendado.** É a forma que a doc recomenda sobre as funções por método HTTP. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#5`
+- **Com `get`/`post`/... o padrão é idêntico ao do registry, com barra inicial e placeholders.** O Tuyau substitui os `params` no padrão exato. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#6`
+- **Controller valida com `request.validateUsing()`.** Sem isso o Tuyau não infere o corpo e o tipo do frontend cai em `any`. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#7`
+- **O tipo de resposta reflete a serialização JSON: `Date` chega como string.** Tipo rico só sobrevive com `@tuyau/superjson`, cujas receitas ficam num arquivo compartilhado importado pelos dois lados. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#8`
+- **Erro do cliente é sempre `TuyauError`; `.safe()` devolve tupla em vez de lançar.** Um só formato cobre falha HTTP e de rede. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#9`
 
 ### Upload
 
-- **Chave do `body` com arquivo é igual à chave do validator VineJS.** Ela vira o nome do campo do FormData. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
-- **Campo de arquivo opcional é omitido, nunca enviado como `undefined` ou `null`.** No FormData esses valores podem virar string literal. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client)
+- **Chave do `body` com arquivo é igual à chave do validator VineJS.** Ela vira o nome do campo do FormData. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#10`
+- **Campo de arquivo opcional é omitido, nunca enviado como `undefined` ou `null`.** No FormData esses valores podem virar string literal. [`#guides/frontend/api-client`](https://docs.adonisjs.com/guides/frontend/api-client) `tuyau#11`
 
 ---
 

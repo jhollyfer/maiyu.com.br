@@ -1,6 +1,7 @@
 import type { LinkProps } from '@tanstack/react-router'
 import * as React from 'react'
 
+import { useRequiredContext } from '#/hooks/use-required-context'
 import type { PanelMenuGroup } from '#/lib/panel-menu'
 import type { AccountProfileShowResponse } from '@maiyu/shared'
 
@@ -28,10 +29,5 @@ export const PanelShellContext =
 
 /** O contrato do painel, para quem está dentro do `PanelShell`. */
 export function usePanelShellContext(consumer: string): PanelShellContextValue {
-  const context = React.use(PanelShellContext)
-
-  if (!context)
-    throw new Error(`<${consumer}> must be rendered inside <PanelShell>`)
-
-  return context
+  return useRequiredContext(PanelShellContext, consumer, 'PanelShell')
 }

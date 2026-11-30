@@ -10,18 +10,24 @@
 
 import router from '@adonisjs/core/services/router'
 
-import { STAFF_USER_ROLES } from '@maiyu/shared'
+import {
+  KIT_PERMISSION,
+  PLATFORM_STAFF_ROLES,
+  STAFF_USER_ROLES,
+} from '@maiyu/shared'
 
 import { controllers } from '#generated/controllers'
 import { middleware } from '#start/kernel'
 import { contactThrottle } from '#start/limiter'
 import {
-  accountThrottle,
   refreshThrottle,
   signInAccountThrottle,
   signInThrottle,
   uploadThrottle,
 } from '#start/limiter.base'
+// --- optional: mail ---
+import { accountThrottle } from '#start/limiter.base'
+// --- end optional ---
 
 /**
  * Routes are grouped by who may enter, and the group carries the middleware: a new route is
@@ -29,8 +35,21 @@ import {
  * so moving a file breaks the build here instead of a path string failing in production.
  */
 
-/** Liveness probe: no session, no query (`architecture.md` §7). */
-router.get('/health-check', [controllers.HealthCheck])
+/**
+ * Liveness probe: no session, no query (`architecture.md` §7). `public()` is the mark of every
+ * route that answers without a session: a route with no `auth()`, `silentAuth()` or `public()` on
+ * its chain is 401 (`session-required.middleware.ts`, DECISIONS.md #1112).
+ */
+router.get('/health-check', [controllers.HealthCheck]).use(middleware.public())
+
+/**
+ * Which build is up (DECISIONS.md #963): commit, build time and environment, no session and no query.
+ * The proof that a merge became the deploy (`tooling.md` §10.1).
+ */
+router
+  .get('/version', [controllers.public.instance.version.Version])
+  .as('public.instance.version')
+  .use(middleware.public())
 
 /** The document does not document itself: both routes stay outside every authenticated group. */
 router
@@ -52,7 +71,7 @@ router
     router
       .post('sign-in', [controllers.authentication.sessions.signIn.SignIn])
       .as('authentication.sessions.sign-in')
-      .use([signInThrottle, signInAccountThrottle])
+      .use([middleware.public(), signInThrottle, signInAccountThrottle])
     // Signing out deletes *this* session's tokens, so it is the only one that needs it.
     router
       .post('sign-out', [controllers.authentication.sessions.signOut.SignOut])
@@ -63,13 +82,15 @@ router
     router
       .post('refresh', [controllers.authentication.sessions.refresh.Refresh])
       .as('authentication.sessions.refresh')
-      .use(refreshThrottle)
+      .use([middleware.public(), refreshThrottle])
   })
   .prefix('authentication')
 
 /**
  * The owner's own account (DECISIONS.md #413): who is signed in reads and edits it, and no other.
- * The edit checks the current password, hence the ceiling per user.
+ * The edit checks the current password, and each wrong one spends the sign-in budget of the account
+ * in the controller (`PasswordAttempts`, DECISIONS.md #989): guessing here or at the sign-in drains
+ * one counter, and a right password spends nothing.
  */
 router
   .group(() => {
@@ -79,10 +100,25 @@ router
     router
       .put('/', [controllers.account.profile.update.Update])
       .as('account.profile.update')
-      .use(accountThrottle)
   })
   .prefix('account/profile')
   .use(middleware.auth())
+
+// --- optional: mail ---
+/**
+ * The e-mail change of the owner's own account (DECISIONS.md #442): `PUT /account/profile` asks
+ * for it and the token sent to the new address confirms it here. Part of the e-mail block.
+ */
+router
+  .group(() => {
+    router
+      .post('confirm', [controllers.account.email.confirm.Confirm])
+      .as('account.email.confirm')
+      .use(accountThrottle)
+  })
+  .prefix('account/email')
+  .use(middleware.auth())
+// --- end optional ---
 
 /**
  * The tenant the session works in (DECISIONS.md #390): the account's memberships and the pick
@@ -115,8 +151,13 @@ router
       .use(middleware.publicTenant())
   })
   .prefix('storefront')
+  .use(middleware.public())
 
-/** The platform owner's area: the city catalog, the tenants and their members, and the counts. */
+/**
+ * The platform owner's area: the city catalog, the tenants and their members, and the counts.
+ * `owner()` and not a permission (`_standards/backend.md` §4.14, DECISIONS.md #1237): the
+ * installation's own settings are what no group may grant.
+ */
 router
   .group(() => {
     router
@@ -146,7 +187,154 @@ router
       .as('platform.members.delete')
   })
   .prefix('platform')
-  .use([middleware.auth(), middleware.platform()])
+  .use([middleware.auth(), middleware.owner()])
+
+/**
+ * The platform's accounts (DECISIONS.md #953), managed by its staff: the owner and the platform's
+ * administrator. Which account and which role each one reaches is `UserPolicy`, per record; `delete`
+ * takes only an archived account. Static paths before `:id`.
+ */
+router
+  .group(() => {
+    router
+      .get('/', [controllers.administration.users.paginate.Paginate])
+      .as('administration.users.paginate')
+    router
+      .post('/', [controllers.administration.users.create.Create])
+      .as('administration.users.create')
+    router
+      .patch('bulk-update', [
+        controllers.administration.users.bulkUpdate.BulkUpdate,
+      ])
+      .as('administration.users.bulk-update')
+    router
+      .get(':id', [controllers.administration.users.show.Show])
+      .as('administration.users.show')
+    router
+      .put(':id', [controllers.administration.users.update.Update])
+      .as('administration.users.update')
+    router
+      .patch(':id/archive', [controllers.administration.users.archive.Archive])
+      .as('administration.users.archive')
+    router
+      .patch(':id/unarchive', [
+        controllers.administration.users.unarchive.Unarchive,
+      ])
+      .as('administration.users.unarchive')
+    router
+      .delete(':id', [controllers.administration.users.delete.Delete])
+      .as('administration.users.delete')
+  })
+  .prefix('administration/users')
+  .use([
+    middleware.auth(),
+    middleware.platform({ roles: PLATFORM_STAFF_ROLES }),
+  ])
+
+/**
+ * The groups of one account (DECISIONS.md #1165), by who holds `USERS_MANAGE`: read them and replace
+ * the set. Which group the session may give or take is the entity's (`PermissionGroup.assignableBy`:
+ * the grant ceiling and the self-lock), asked by the use case. Apart from the group above because
+ * the guard is the permission (`can()`), which the accounts' routes take in the batch that moves
+ * every kit route to it.
+ */
+router
+  .group(() => {
+    router
+      .get(':id/groups', [controllers.administration.userGroups.list.List])
+      .as('administration.user-groups.list')
+    router
+      .put(':id/groups', [controllers.administration.userGroups.save.Save])
+      .as('administration.user-groups.save')
+  })
+  .prefix('administration/users')
+  .use([middleware.auth(), middleware.can(KIT_PERMISSION.USERS_MANAGE)])
+
+/**
+ * The permission groups (DECISIONS.md #1165), managed by who holds `GROUPS_MANAGE`. Which group and
+ * which permission each session reaches is `PermissionGroupPolicy`, per record: nobody grants a
+ * permission it does not hold nor takes the management from its own account, and a system group is
+ * never archived. `delete` takes only an archived group. Static paths before `:id`.
+ */
+router
+  .group(() => {
+    router
+      .get('/', [controllers.administration.permissionGroups.paginate.Paginate])
+      .as('administration.permission-groups.paginate')
+    router
+      .post('/', [controllers.administration.permissionGroups.create.Create])
+      .as('administration.permission-groups.create')
+    router
+      .patch('bulk-archive', [
+        controllers.administration.permissionGroups.bulkArchive.BulkArchive,
+      ])
+      .as('administration.permission-groups.bulk-archive')
+    router
+      .get(':id', [controllers.administration.permissionGroups.show.Show])
+      .as('administration.permission-groups.show')
+    router
+      .put(':id', [controllers.administration.permissionGroups.update.Update])
+      .as('administration.permission-groups.update')
+    router
+      .patch(':id/archive', [
+        controllers.administration.permissionGroups.archive.Archive,
+      ])
+      .as('administration.permission-groups.archive')
+    router
+      .patch(':id/unarchive', [
+        controllers.administration.permissionGroups.unarchive.Unarchive,
+      ])
+      .as('administration.permission-groups.unarchive')
+    router
+      .delete(':id', [
+        controllers.administration.permissionGroups.delete.Delete,
+      ])
+      .as('administration.permission-groups.delete')
+  })
+  .prefix('administration/permission-groups')
+  .use([middleware.auth(), middleware.can(KIT_PERMISSION.GROUPS_MANAGE)])
+
+/**
+ * The catalog of permissions for the groups form (DECISIONS.md #1165): the areas in the screen's
+ * order and whether the session may grant each permission.
+ */
+router
+  .group(() => {
+    router
+      .get('/', [controllers.administration.permissions.list.List])
+      .as('administration.permissions.list')
+  })
+  .prefix('administration/permissions')
+  .use([middleware.auth(), middleware.can(KIT_PERMISSION.GROUPS_MANAGE)])
+
+/**
+ * The account picker of the forms (DECISIONS.md #954): a session and no management permission; the
+ * use case reads only the members of the session's tenant.
+ */
+router
+  .group(() => {
+    router
+      .get('users', [controllers.lookup.users.paginate.Paginate])
+      .as('lookup.users.paginate')
+  })
+  .prefix('lookup')
+  .use(middleware.auth())
+
+/**
+ * The group picker of the accounts screen (DECISIONS.md #1225), by who holds `USERS_MANAGE`: the
+ * groups listing asks for `GROUPS_MANAGE`, and who only hands groups to accounts reads the names
+ * here, each with whether the session may assign it.
+ */
+router
+  .group(() => {
+    router
+      .get('permission-groups', [
+        controllers.lookup.permissionGroups.paginate.Paginate,
+      ])
+      .as('lookup.permission-groups.paginate')
+  })
+  .prefix('lookup')
+  .use([middleware.auth(), middleware.can(KIT_PERMISSION.USERS_MANAGE)])
 
 /**
  * Attachments, for every signed-in role. The binary never passes through the API: `POST`
@@ -192,22 +380,6 @@ router
   .prefix('storages')
   .use(middleware.auth())
 
-// --- optional: mail ---
-/**
- * The e-mail change of the owner's own account (DECISIONS.md #442): `PUT /account/profile` asks
- * for it and the token sent to the new address confirms it here. Part of the e-mail block.
- */
-router
-  .group(() => {
-    router
-      .post('confirm', [controllers.account.email.confirm.Confirm])
-      .as('account.email.confirm')
-      .use(accountThrottle)
-  })
-  .prefix('account/email')
-  .use(middleware.auth())
-// --- end optional ---
-
 /**
  * The public area: no session, so every write here is declared in
  * `core/openapi/public-routes.ts` and carries its own limiter.
@@ -224,6 +396,7 @@ router
       .prefix('contacts')
   })
   .prefix('storefront')
+  .use(middleware.public())
 
 /**
  * The panel: the group carries `auth` and `role`, so a route added here is born protected.

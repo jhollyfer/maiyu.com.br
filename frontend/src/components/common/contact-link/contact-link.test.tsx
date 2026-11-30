@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { buttonVariants } from '#/components/ui/button'
+import { cn } from '#/lib/cn'
 
 import { ContactLink } from './contact-link'
 
@@ -31,10 +32,20 @@ describe('ContactLink', () => {
 
     const link = screen.getByRole('link', { name: 'Ligar' })
     expect(link.className).toBe(
-      buttonVariants({ variant: 'outline', size: 'sm' }),
+      cn(buttonVariants({ variant: 'outline', size: 'sm' })),
     )
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe(
       'true',
     )
+  })
+
+  it('a cor do projeto (className) vence o text-primary da variante link', () => {
+    render(
+      <ContactLink kind="email" value="oi@loja.com" className="text-white" />,
+    )
+
+    const link = screen.getByRole('link', { name: 'oi@loja.com' })
+    expect(link.classList.contains('text-white')).toBe(true)
+    expect(link.classList.contains('text-primary')).toBe(false)
   })
 })

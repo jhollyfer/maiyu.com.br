@@ -1,7 +1,16 @@
+import type { Icon } from '@phosphor-icons/react'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import * as React from 'react'
 
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '#/components/ui/card'
 import { cn } from '#/lib/cn'
 
 /**
@@ -82,7 +91,7 @@ export function DescriptionTerm({
     <dt
       data-slot="description-term"
       className={cn(
-        'text-sm font-medium group-data-[layout=rows]/description-list:text-muted-foreground',
+        'text-supporting font-medium group-data-[layout=rows]/description-list:text-muted-foreground',
         className,
       )}
       {...props}
@@ -97,8 +106,58 @@ export function DescriptionDetails({
   return (
     <dd
       data-slot="description-details"
-      className={cn('min-w-0 text-sm break-words', className)}
+      className={cn('min-w-0 text-supporting break-words', className)}
       {...props}
     />
+  )
+}
+
+type DescriptionCardProps = {
+  readonly icon?: Icon
+  readonly title: React.ReactNode
+  readonly description?: React.ReactNode
+  /** O canto do cabeçalho: um "Editar", um menu da seção. */
+  readonly action?: React.ReactNode
+  readonly contentClassName?: string
+  /** Normalmente uma `DescriptionList`. */
+  readonly children: React.ReactNode
+}
+
+/**
+ * O card de uma seção da tela de detalhe (DECISIONS.md #897): título com o ícone, descrição, o canto
+ * de ação e o conteúdo. Era o mesmo bloco escrito à mão em cada detalhe. O título é um `h2`, para o
+ * leitor de tela achar a seção (`CardTitle` com nível, DECISIONS.md #861); o ícone vai cru, na cor
+ * apagada, sem o quadrado tingido em volta, que era enfeite (`frontend.md` §10.8). Desenho do lowcodejs
+ * (`components/common/description-list`, `DescriptionCard`).
+ */
+export function DescriptionCard({
+  icon: SectionIcon,
+  title,
+  description,
+  action,
+  contentClassName,
+  children,
+}: DescriptionCardProps): React.JSX.Element {
+  return (
+    <Card data-slot="description-card">
+      <CardHeader>
+        <CardTitle
+          // eslint-disable-next-line jsx-a11y/heading-has-content -- Base UI's `render` fills the `h2` with the title below (DECISIONS.md #861)
+          render={<h2 />}
+          className="flex items-center gap-2"
+        >
+          {SectionIcon && (
+            <SectionIcon
+              aria-hidden
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+          )}
+          {title}
+        </CardTitle>
+        {description && <CardDescription>{description}</CardDescription>}
+        {action && <CardAction>{action}</CardAction>}
+      </CardHeader>
+      <CardContent className={contentClassName}>{children}</CardContent>
+    </Card>
   )
 }

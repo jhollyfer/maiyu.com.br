@@ -8,5 +8,10 @@
   "too_many_requests": "Demasiados intentos. Inténtalo de nuevo más tarde",
   "bad_request": "Solicitud inválida",
   "payload_too_large": "El contenido supera el tamaño permitido",
-  "unsupported_media_type": "Formato de contenido no admitido"
+  "unsupported_media_type": "Formato de contenido no admitido",
+  "export_limit": "La exportación supera las {limit} filas. Filtra la lista e inténtalo de nuevo",
+  "ordering": "Orden inválido",
+  "ordering_repeated_field": "La lista repite: {ids}. Cada elemento entra una vez.",
+  "ordering_foreign_field": "Estos elementos no pertenecen a esta lista: {ids}.",
+  "ordering_missing_field": "La lista debe traer todos los elementos; faltan: {ids}."
 }

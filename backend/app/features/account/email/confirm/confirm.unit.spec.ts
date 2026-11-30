@@ -1,9 +1,11 @@
+import hash from '@adonisjs/core/services/hash'
 import { test } from '@japa/runner'
 
-import { PLATFORM_ROLE, type Actor } from '@maiyu/shared'
+import { PLATFORM_ROLE, type Actor, type Either } from '@maiyu/shared'
 
 import AccountEmailConfirmUseCase from './confirm.use-case.ts'
 
+import { TokenDigest } from '#core/token-digest'
 import { EmailChangeMemoryRepository } from '#repositories/email-change/email-change.memory.repository'
 import { EmailChangeRepository } from '#repositories/email-change/email-change.repository'
 import { SessionRepository } from '#repositories/session/session.repository'
@@ -12,7 +14,6 @@ import { MemoryUnitOfWork } from '#repositories/unit-of-work/unit-of-work.memory
 import { UserRepository } from '#repositories/user/user.repository'
 import { ClockContract } from '#services/clock/clock.contract'
 import { ClockFake } from '#services/clock/clock.fake'
-import EmailToken from '#services/email-change/email-token'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
 import { insideHttpContext } from '#tests/http-context-fixtures'
@@ -21,6 +22,7 @@ import {
   seedUser,
   USER_ID,
 } from '#tests/identity-unit-fixtures'
+import { SecurityEventFixtures } from '#tests/security-event-fixtures'
 
 const ACTOR: Actor = {
   id: USER_ID,
@@ -34,7 +36,22 @@ const ACTOR: Actor = {
 const TOKEN = 'a'.repeat(64)
 const OTHER_ID = 'ffffffff-ffff-4fff-8fff-ffffffffffff'
 
-async function setup() {
+class CredentialUpdateBeforeWork extends MemoryUnitOfWork {
+  constructor(private readonly before: () => Promise<void>) {
+    super()
+  }
+
+  override async run<L, R>(
+    work: () => Promise<Either<L, R>>,
+  ): Promise<Either<L, R>> {
+    await this.before()
+    return super.run(work)
+  }
+}
+
+async function setup(
+  makeWork?: (users: UserRepository, clock: ClockFake) => UnitOfWork,
+) {
   const doubles = identityDoubles()
   const changes = new EmailChangeMemoryRepository()
   const clock = new ClockFake()
@@ -42,14 +59,14 @@ async function setup() {
     [UserRepository, doubles.users],
     [SessionRepository, doubles.sessions],
     [EmailChangeRepository, changes],
-    [UnitOfWork, new MemoryUnitOfWork()],
+    [UnitOfWork, makeWork?.(doubles.users, clock) ?? new MemoryUnitOfWork()],
     [ClockContract, clock],
   ])
   await seedUser(doubles.users)
   await changes.replace({
     userId: USER_ID,
     email: 'nova@mail.com',
-    tokenHash: EmailToken.hash(TOKEN),
+    tokenHash: TokenDigest.of(TOKEN),
     expiresAt: clock.now().plus({ minutes: 60 }).toJSDate(),
   })
 
@@ -58,6 +75,7 @@ async function setup() {
 
 test.group('account/email > confirm (unit)', (group) => {
   insideHttpContext(group)
+  const events = SecurityEventFixtures.capture(group)
 
   test('the right token changes the e-mail, ends the old sessions and issues a new pair', async ({
     assert,
@@ -71,10 +89,38 @@ test.group('account/email > confirm (unit)', (group) => {
     assert.isString(tokens.accessToken)
     assert.deepEqual(sessions.revokedAll, [USER_ID])
     assert.deepEqual(sessions.issued, [USER_ID])
+    assert.deepEqual(events(), [
+      { event: 'email_changed', userId: USER_ID },
+      { event: 'sessions_revoked', userId: USER_ID, reasons: 'email_changed' },
+    ])
     assert.equal(
       (await users.findById(USER_ID))?.snapshot().email,
       'nova@mail.com',
     )
+  })
+
+  test('confirmation preserves a password written before the credential transaction', async ({
+    assert,
+  }) => {
+    const password = 'NewStrongPassword123!'
+    const { users, useCase } = await setup(
+      (repository, clock) =>
+        new CredentialUpdateBeforeWork(async () => {
+          const account = await repository.findById(USER_ID)
+          if (!account) throw new Error('missing test account')
+
+          account.update({ password }, clock.now().toJSDate())
+          rightOf(await repository.save(account))
+        }),
+    )
+
+    rightOf(await useCase.execute({ actor: ACTOR, token: TOKEN }))
+
+    const account = await users.findById(USER_ID)
+    if (!account) throw new Error('missing test account')
+
+    assert.equal(account.snapshot().email, 'nova@mail.com')
+    assert.isTrue(await hash.verify(account.snapshot().password, password))
   })
 
   test('the token works once: the second try is 422 EMAIL_TOKEN_INVALID on token', async ({
@@ -105,6 +151,7 @@ test.group('account/email > confirm (unit)', (group) => {
 
     assert.deepInclude(wrong.value, { code: 'EMAIL_TOKEN_INVALID' })
     assert.deepEqual(sessions.revokedAll, [])
+    assert.deepEqual(events(), [])
     assert.equal(
       (await users.findById(USER_ID))?.snapshot().email,
       'ana@mail.com',

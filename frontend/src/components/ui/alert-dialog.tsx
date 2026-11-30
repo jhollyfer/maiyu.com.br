@@ -2,6 +2,8 @@
 
 import * as React from 'react'
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
+// casa: Tab stays inside the popup
+import { PopupKeys } from '#/lib/popup-keys'
 import { cn } from '#/lib/cn'
 
 import { Button } from '#/components/ui/button.tsx'
@@ -49,10 +51,13 @@ function AlertDialogContent({
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
+        // casa: Tab stays inside the modal popup, also in a burst: the Base UI guard sends focus back a frame late and a fast Tab reached the page behind (lib/popup-keys.ts, DECISIONS.md #991)
+        onKeyDownCapture={PopupKeys.trapTab}
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
-          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+          // casa: a long dialog (7 opening-hours rows, a 500-character description) scrolls inside the popup instead of overflowing the viewport: the Save button stays reachable on a phone (frontend.md §6.2, DECISIONS.md #851)
+          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden overscroll-contain gap-4 rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
           className,
         )}
         {...props}

@@ -26,6 +26,11 @@ export type FormShellContextValue = {
   backParams: LinkProps['params']
   /** Is the mutation in flight? Locks `Salvar` and shows the spinner. */
   isPending: boolean
+  /**
+   * The error that belongs to no field (`form.formState.errors.root?.message`): `FormShellContent`
+   * draws it, so no screen has to remember to read `errors.root` (DECISIONS.md #851).
+   */
+  rootError: string | undefined
 }
 
 const FormShellContext = React.createContext<FormShellContextValue | null>(null)

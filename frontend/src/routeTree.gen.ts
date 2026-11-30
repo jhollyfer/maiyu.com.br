@@ -13,6 +13,7 @@ import { Route as AuthenticationLayoutRouteImport } from './routes/_authenticati
 import { Route as PrivateLayoutRouteImport } from './routes/_private/layout'
 import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
 import { Route as HealthCheckRouteImport } from './routes/health-check'
+import { Route as RevisionDottxtRouteImport } from './routes/revision[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DotwellKnownSecurityDottxtRouteImport } from './routes/[.]well-known/security[.]txt'
@@ -20,6 +21,7 @@ import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicSplatRouteImport } from './routes/_public/$'
 import { Route as AuthenticationSignInIndexRouteImport } from './routes/_authentication/sign-in/index'
 import { Route as PrivateProfileIndexRouteImport } from './routes/_private/profile/index'
+import { Route as PrivateProfileSplatRouteImport } from './routes/_private/profile/$'
 import { Route as PublicBlogIndexRouteImport } from './routes/_public/blog/index'
 import { Route as PublicBlogSlugRouteImport } from './routes/_public/blog/$slug'
 import { Route as PublicCareerIndexRouteImport } from './routes/_public/career/index'
@@ -41,6 +43,11 @@ const PublicLayoutRoute = PublicLayoutRouteImport.update({
 const HealthCheckRoute = HealthCheckRouteImport.update({
   id: '/health-check',
   path: '/health-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevisionDottxtRoute = RevisionDottxtRouteImport.update({
+  id: '/revision.txt',
+  path: '/revision.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -84,6 +91,11 @@ const PrivateProfileIndexRoute = PrivateProfileIndexRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_private/profile/index.lazy').then((d) => d.Route),
 )
+const PrivateProfileSplatRoute = PrivateProfileSplatRouteImport.update({
+  id: '/profile/$',
+  path: '/profile/$',
+  getParentRoute: () => PrivateLayoutRoute,
+} as any)
 const PublicBlogIndexRoute = PublicBlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -123,10 +135,12 @@ const PublicPortfolioIndexRoute = PublicPortfolioIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/health-check': typeof HealthCheckRoute
+  '/revision.txt': typeof RevisionDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/$': typeof PublicSplatRoute
+  '/profile/$': typeof PrivateProfileSplatRoute
   '/blog/$slug': typeof PublicBlogSlugRoute
   '/sign-in/': typeof AuthenticationSignInIndexRoute
   '/profile/': typeof PrivateProfileIndexRoute
@@ -138,10 +152,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
   '/health-check': typeof HealthCheckRoute
+  '/revision.txt': typeof RevisionDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/$': typeof PublicSplatRoute
+  '/profile/$': typeof PrivateProfileSplatRoute
   '/blog/$slug': typeof PublicBlogSlugRoute
   '/sign-in': typeof AuthenticationSignInIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
@@ -156,11 +172,13 @@ export interface FileRoutesById {
   '/_private': typeof PrivateLayoutRouteWithChildren
   '/_public': typeof PublicLayoutRouteWithChildren
   '/health-check': typeof HealthCheckRoute
+  '/revision.txt': typeof RevisionDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/_public/$': typeof PublicSplatRoute
   '/_public/': typeof PublicIndexRoute
+  '/_private/profile/$': typeof PrivateProfileSplatRoute
   '/_public/blog/$slug': typeof PublicBlogSlugRoute
   '/_authentication/sign-in/': typeof AuthenticationSignInIndexRoute
   '/_private/profile/': typeof PrivateProfileIndexRoute
@@ -174,10 +192,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/health-check'
+    | '/revision.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/.well-known/security.txt'
     | '/$'
+    | '/profile/$'
     | '/blog/$slug'
     | '/sign-in/'
     | '/profile/'
@@ -189,10 +209,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/health-check'
+    | '/revision.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/.well-known/security.txt'
     | '/$'
+    | '/profile/$'
     | '/blog/$slug'
     | '/sign-in'
     | '/profile'
@@ -206,11 +228,13 @@ export interface FileRouteTypes {
     | '/_private'
     | '/_public'
     | '/health-check'
+    | '/revision.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/.well-known/security.txt'
     | '/_public/$'
     | '/_public/'
+    | '/_private/profile/$'
     | '/_public/blog/$slug'
     | '/_authentication/sign-in/'
     | '/_private/profile/'
@@ -225,6 +249,7 @@ export interface RootRouteChildren {
   PrivateLayoutRoute: typeof PrivateLayoutRouteWithChildren
   PublicLayoutRoute: typeof PublicLayoutRouteWithChildren
   HealthCheckRoute: typeof HealthCheckRoute
+  RevisionDottxtRoute: typeof RevisionDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DotwellKnownSecurityDottxtRoute: typeof DotwellKnownSecurityDottxtRoute
@@ -258,6 +283,13 @@ declare module '@tanstack/react-router' {
       path: '/health-check'
       fullPath: '/health-check'
       preLoaderRoute: typeof HealthCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revision.txt': {
+      id: '/revision.txt'
+      path: '/revision.txt'
+      fullPath: '/revision.txt'
+      preLoaderRoute: typeof RevisionDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -307,6 +339,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile/'
       preLoaderRoute: typeof PrivateProfileIndexRouteImport
+      parentRoute: typeof PrivateLayoutRoute
+    }
+    '/_private/profile/$': {
+      id: '/_private/profile/$'
+      path: '/profile/$'
+      fullPath: '/profile/$'
+      preLoaderRoute: typeof PrivateProfileSplatRouteImport
       parentRoute: typeof PrivateLayoutRoute
     }
     '/_public/blog/': {
@@ -359,10 +398,12 @@ const AuthenticationLayoutRouteWithChildren =
   AuthenticationLayoutRoute._addFileChildren(AuthenticationLayoutRouteChildren)
 
 interface PrivateLayoutRouteChildren {
+  PrivateProfileSplatRoute: typeof PrivateProfileSplatRoute
   PrivateProfileIndexRoute: typeof PrivateProfileIndexRoute
 }
 
 const PrivateLayoutRouteChildren: PrivateLayoutRouteChildren = {
+  PrivateProfileSplatRoute: PrivateProfileSplatRoute,
   PrivateProfileIndexRoute: PrivateProfileIndexRoute,
 }
 
@@ -399,6 +440,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivateLayoutRoute: PrivateLayoutRouteWithChildren,
   PublicLayoutRoute: PublicLayoutRouteWithChildren,
   HealthCheckRoute: HealthCheckRoute,
+  RevisionDottxtRoute: RevisionDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   DotwellKnownSecurityDottxtRoute: DotwellKnownSecurityDottxtRoute,

@@ -1,5 +1,6 @@
-# The commit gate, per app and filtered by folder (`_standards/tooling.md` §6): `check` and the
-# unit suite only for the app the commit touches. Touching `shared/` tests both consumers, because
+# The commit gate, per app and filtered by folder (`_standards/tooling.md` §6): `check` only for the
+# app the commit touches. The `check` formula already ends in `test:unit` (tooling.md §7), so the hook
+# never runs the unit suite a second time. Touching `shared/` tests both consumers, because
 # it is their contract. Functional and E2E bring up database and browser and run in the session,
 # before the PR (DECISIONS.md #298): in the hook they would make the commit slow enough for
 # `--no-verify`.
@@ -10,6 +11,13 @@ staged=$(git diff --cached --name-only)
 # were the app's. Holds in a worktree too (DECISIONS.md #311).
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
+# The decisions of `_doc-lib/` a text rule can check, once for the whole commit and only on the staged
+# content (`_standards/tooling.md` §11, DECISIONS.md #1080). Plain text, no install: it runs before the
+# per-app `check`, which does not call it again.
+if [ -f scripts/doclib-check.mjs ]; then
+  node scripts/doclib-check.mjs --staged || exit 1
+fi
+
 touches() {
   printf '%s\n' "$staged" | grep -q "^$1/"
 }
@@ -19,11 +27,20 @@ has() {
   [ -f "$1/package.json" ]
 }
 
+# The unit suite runs once per app: inside `check` when the app's formula ends in it (tooling.md §7),
+# and by itself only when an app's `check` still lacks it, so a project that has not migrated the
+# script keeps its unit gate instead of losing it (DECISIONS.md #1060).
+gate() {
+  pnpm --filter "./$1" check || return 1
+  node -e "process.exit(/\btest:unit\b/.test(require('./$1/package.json').scripts?.check ?? '') ? 0 : 1)" ||
+    pnpm --filter "./$1" test:unit
+}
+
 if has shared && touches shared; then
-  pnpm --filter ./shared check && pnpm --filter ./shared test:unit || exit 1
+  gate shared || exit 1
 fi
 if has backend && { touches backend || touches shared; }; then
-  pnpm --filter ./backend check && pnpm --filter ./backend test:unit || exit 1
+  gate backend || exit 1
 fi
 # A frontend still on the legacy app (migration by phases, DECISIONS.md #786) is declared in the manifest
 # the sync writes (`"frontend": "legado"`, set by `sync --frontend=legado`): its `check` is not the kit's
@@ -39,6 +56,6 @@ if has frontend && { touches frontend || touches shared || touches backend; }; t
   if legacy_frontend; then
     echo "pre-commit: frontend ainda legado (manifesto .maiyu): check do frontend pulado"
   else
-    pnpm --filter ./frontend check && pnpm --filter ./frontend test:unit || exit 1
+    gate frontend || exit 1
   fi
 fi

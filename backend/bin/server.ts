@@ -9,6 +9,8 @@
 
 await import('reflect-metadata')
 const { Ignitor, prettyPrintError } = await import('@adonisjs/core')
+// The client's `X-Request-Id` stands only from a trusted proxy and with a fixed shape (`core/request-id.ts`).
+const { RequestId } = await import('#core/request-id')
 
 const APP_ROOT = new URL('../', import.meta.url)
 
@@ -36,7 +38,7 @@ try {
       })
     })
     .httpServer()
-    .start()
+    .start((handler) => RequestId.server(handler))
 } catch (error) {
   process.exitCode = 1
   await prettyPrintError(error)

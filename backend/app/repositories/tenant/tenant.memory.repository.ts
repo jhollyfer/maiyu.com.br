@@ -298,6 +298,17 @@ export class TenantMemoryRepository extends TenantRepository {
     )
   }
 
+  async slugsStartingWith(
+    cityId: string,
+    prefix: string,
+  ): Promise<ReadonlyArray<string>> {
+    return [...this.tenants.values()]
+      .filter(
+        (tenant) => tenant.cityId === cityId && tenant.slug.startsWith(prefix),
+      )
+      .map((tenant) => tenant.slug)
+  }
+
   async save(tenant: Tenant): Promise<void> {
     const { createdAt, updatedAt, ...row } = tenant.snapshot()
     // The snapshot has no `demo`: a save never turns a tenant into a demo one or back, as in Lucid.

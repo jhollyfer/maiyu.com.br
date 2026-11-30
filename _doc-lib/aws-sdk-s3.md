@@ -57,32 +57,42 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com o SDK S3: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["@aws-sdk/client-s3"],
+  "rules": [
+    {"id":"aws-sdk-s3#1","kind":"import-banned","module":"@aws-sdk/client-s3","names":["S3"],"fix":"S3Client e os comandos usados (client.send(new PutObjectCommand(...)))","bad":"import { S3 } from '@aws-sdk/client-s3'","good":"import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'","severity":"warn"},
+    {"id":"aws-sdk-s3#7","kind":"pattern-banned","files":"**/*.ts","when":"from ['\"]@aws-sdk/s3-request-presigner['\"]","regex":"\\bgetSignedUrl\\((?![\\s\\S]{0,400}?\\bexpiresIn\\b)","fix":"getSignedUrl(client, command, { expiresIn: <segundos> })","bad":"import { getSignedUrl } from '@aws-sdk/s3-request-presigner'\nconst url = await getSignedUrl(client, command)\nreturn url","good":"import { getSignedUrl } from '@aws-sdk/s3-request-presigner'\nconst url = await getSignedUrl(client, command, { expiresIn: 300 })\nreturn url","severity":"warn"}
+  ]
+}
+```
+
 ### Cliente
 
-- **Importe `S3Client` e só os comandos usados; o cliente agregado `S3` fica fora do código empacotado.** O SDK é modular por cliente e comando, e a doc recomenda o cliente enxuto quando há bundle. [`#clients/client-s3`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/clients/client-s3/README.md)
-- **Crie um `S3Client` por conjunto de credencial e região e reutilize em todo comando.** Cliente novo a cada chamada refaz credencial e endpoint a cada requisição. [`#supplemental-docs/EFFECTIVE_PRACTICES`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/EFFECTIVE_PRACTICES.md)
-- **Não leia nem altere `client.config` depois de criar o cliente.** A doc trata leitura e escrita da config depois da criação como uso incompatível. [`#supplemental-docs/EFFECTIVE_PRACTICES`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/EFFECTIVE_PRACTICES.md)
-- **Storage fora da AWS entra pela opção `endpoint` do construtor.** Ela substitui toda a resolução de endpoint por regra do SDK. [`#supplemental-docs/CLIENTS`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/CLIENTS.md)
-- **No R2, `region: 'auto'`, `endpoint` `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` e a credencial S3 gerada no token de API do R2.** A região é exigida pelo SDK e ignorada pelo R2. [`#r2/examples/aws/aws-sdk-js-v3`](https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/examples/aws/aws-sdk-js-v3.mdx)
+- **Importe `S3Client` e só os comandos usados; o cliente agregado `S3` fica fora do código empacotado.** O SDK é modular por cliente e comando, e a doc recomenda o cliente enxuto quando há bundle. [`#clients/client-s3`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/clients/client-s3/README.md) `aws-sdk-s3#1`
+- **Crie um `S3Client` por conjunto de credencial e região e reutilize em todo comando.** Cliente novo a cada chamada refaz credencial e endpoint a cada requisição. [`#supplemental-docs/EFFECTIVE_PRACTICES`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/EFFECTIVE_PRACTICES.md) `aws-sdk-s3#2`
+- **Não leia nem altere `client.config` depois de criar o cliente.** A doc trata leitura e escrita da config depois da criação como uso incompatível. [`#supplemental-docs/EFFECTIVE_PRACTICES`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/EFFECTIVE_PRACTICES.md) `aws-sdk-s3#3`
+- **Storage fora da AWS entra pela opção `endpoint` do construtor.** Ela substitui toda a resolução de endpoint por regra do SDK. [`#supplemental-docs/CLIENTS`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/CLIENTS.md) `aws-sdk-s3#4`
+- **No R2, `region: 'auto'`, `endpoint` `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` e a credencial S3 gerada no token de API do R2.** A região é exigida pelo SDK e ignorada pelo R2. [`#r2/examples/aws/aws-sdk-js-v3`](https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/examples/aws/aws-sdk-js-v3.mdx) `aws-sdk-s3#5`
 
 ### Leitura
 
-- **Todo `GetObject` tem o `Body` lido até o fim (`transformToByteArray`, `transformToString`, pipe) ou descartado.** Corpo não consumido prende o socket e, no Node.js, leva à exaustão de sockets, vazamento e travamento. [`#supplemental-docs/EFFECTIVE_PRACTICES`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/EFFECTIVE_PRACTICES.md)
+- **Todo `GetObject` tem o `Body` lido até o fim (`transformToByteArray`, `transformToString`, pipe) ou descartado.** Corpo não consumido prende o socket e, no Node.js, leva à exaustão de sockets, vazamento e travamento. [`#supplemental-docs/EFFECTIVE_PRACTICES`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/EFFECTIVE_PRACTICES.md) `aws-sdk-s3#6`
 
 ### URL pré-assinada
 
-- **Dê `expiresIn` explícito em toda URL assinada.** Sem ele a URL vale 900 segundos. [`#packages/s3-request-presigner`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/packages/s3-request-presigner/README.md)
-- **Para prender o tipo, `ContentType` no comando e `signableHeaders` com `content-type` no `getSignedUrl`.** Header que não começa com `x-amz-` só entra na assinatura por `signableHeaders` (o fonte do assinador põe `content-type` na lista de não assinados por padrão). [`#packages/s3-request-presigner`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/packages/s3-request-presigner/README.md)
-- **Header `x-amz-*` que precisa ser assinado (checksum, por exemplo) vai em `unhoistableHeaders`.** Assim ele é exigido na requisição em vez de subir para a query string. [`#packages/s3-request-presigner`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/packages/s3-request-presigner/README.md)
-- **Quem usa URL assinada com `ContentType` manda o mesmo `Content-Type` no `PUT`.** Header diferente do assinado faz o upload falhar. [`#r2/examples/aws/aws-sdk-js-v3`](https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/examples/aws/aws-sdk-js-v3.mdx)
+- **Dê `expiresIn` explícito em toda URL assinada.** Sem ele a URL vale 900 segundos. [`#packages/s3-request-presigner`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/packages/s3-request-presigner/README.md) `aws-sdk-s3#7`
+- **Para prender o tipo, `ContentType` no comando e `signableHeaders` com `content-type` no `getSignedUrl`.** Header que não começa com `x-amz-` só entra na assinatura por `signableHeaders` (o fonte do assinador põe `content-type` na lista de não assinados por padrão). [`#packages/s3-request-presigner`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/packages/s3-request-presigner/README.md) `aws-sdk-s3#8`
+- **Header `x-amz-*` que precisa ser assinado (checksum, por exemplo) vai em `unhoistableHeaders`.** Assim ele é exigido na requisição em vez de subir para a query string. [`#packages/s3-request-presigner`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/packages/s3-request-presigner/README.md) `aws-sdk-s3#9`
+- **Quem usa URL assinada com `ContentType` manda o mesmo `Content-Type` no `PUT`.** Header diferente do assinado faz o upload falhar. [`#r2/examples/aws/aws-sdk-js-v3`](https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/examples/aws/aws-sdk-js-v3.mdx) `aws-sdk-s3#10`
 
 ### CORS do bucket
 
-- **Upload do navegador para URL assinada exige regra CORS no bucket com a origem do app, o método `PUT` e `ExposeHeaders: ["ETag"]`.** O CORS limita quem sobe arquivo, e sem o `ETag` exposto o navegador não lê o identificador do que gravou. [`#r2/examples/aws/aws-sdk-js-v3`](https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/examples/aws/aws-sdk-js-v3.mdx), [`#javascriptv3/example_code/s3`](https://raw.githubusercontent.com/awsdocs/aws-doc-sdk-examples/main/javascriptv3/example_code/s3/README.md)
+- **Upload do navegador para URL assinada exige regra CORS no bucket com a origem do app, o método `PUT` e `ExposeHeaders: ["ETag"]`.** O CORS limita quem sobe arquivo, e sem o `ETag` exposto o navegador não lê o identificador do que gravou. [`#r2/examples/aws/aws-sdk-js-v3`](https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/r2/examples/aws/aws-sdk-js-v3.mdx), [`#javascriptv3/example_code/s3`](https://raw.githubusercontent.com/awsdocs/aws-doc-sdk-examples/main/javascriptv3/example_code/s3/README.md) `aws-sdk-s3#11`
 
 ### Erros
 
-- **Erro do serviço sai como exceção; trate a partir de `unknown`, por `name`, por `instanceof` da `S3ServiceException` base ou por `$metadata.httpStatusCode`.** Erro modelado e não modelado estendem a mesma exceção base, que tem `instanceof` seguro entre pacotes. [`#supplemental-docs/ERROR_HANDLING`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/ERROR_HANDLING.md)
+- **Erro do serviço sai como exceção; trate a partir de `unknown`, por `name`, por `instanceof` da `S3ServiceException` base ou por `$metadata.httpStatusCode`.** Erro modelado e não modelado estendem a mesma exceção base, que tem `instanceof` seguro entre pacotes. [`#supplemental-docs/ERROR_HANDLING`](https://raw.githubusercontent.com/aws/aws-sdk-js-v3/main/supplemental-docs/ERROR_HANDLING.md) `aws-sdk-s3#12`
 
 ---
 

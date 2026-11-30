@@ -1,4 +1,3 @@
-import testUtils from '@adonisjs/core/services/test_utils'
 import type { ApiClient, ApiResponse } from '@japa/api-client'
 
 import type { z } from '@maiyu/shared'
@@ -102,21 +101,4 @@ export async function authenticate(
     [SESSION_TOKEN.ACCESS]: cookieValue(response, SESSION_TOKEN.ACCESS),
     [SESSION_TOKEN.REFRESH]: cookieValue(response, SESSION_TOKEN.REFRESH),
   }
-}
-
-/**
- * Empties the database and runs the seeders again; returns the teardown Japa registers.
- * `resetDatabase` (`tests/http-skeleton-fixtures.ts`) wraps it with what the project arranges
- * around the run.
- *
- * `truncate()` does NOT truncate: it runs the migrations and **returns** the function
- * that truncates, which Japa registers as the test teardown. Discarding that return
- * means the database is never cleaned, and a test sees the previous one's data.
- */
-export async function truncateAndSeed() {
-  const teardown = await testUtils.db().truncate()
-
-  await testUtils.db().seed()
-
-  return teardown
 }

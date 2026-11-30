@@ -6,6 +6,7 @@ import { accountQueryOptions } from '#/integrations/tanstack-query/queries/accou
 import { AreaCapability } from '#/lib/area-capability'
 import type { AreaAccount, AreaRule } from '#/lib/area-capability'
 import { homeOf } from '#/lib/areas'
+import { HomeBinding } from '#/lib/home-binding'
 import type { RedirectSearch } from '#/lib/redirect-search'
 import type { AccountProfileShowResponse } from '@maiyu/shared'
 
@@ -20,6 +21,13 @@ type RequireOptions = GuardContext & {
    * É também o que `router.history.push` espera depois do login.
    */
   readonly location: { readonly publicHref: string }
+}
+
+type AreaOptions = {
+  readonly context: {
+    readonly queryClient: QueryClient
+    readonly account: AreaAccount
+  }
 }
 
 type LeaveOptions = GuardContext & {
@@ -94,7 +102,10 @@ export class SessionGuard {
     // um login que aceita a senha e não sai da tela.
     if (search.redirect) redirect({ href: search.redirect, throw: true })
 
-    redirect({ ...homeOf(account), throw: true })
+    redirect({
+      ...homeOf(await HomeBinding.resolve(context.queryClient, account)),
+      throw: true,
+    })
   }
 
   /**
@@ -104,17 +115,31 @@ export class SessionGuard {
    * dado. Sem isso um comprador abria a tela de categorias do administrador e só o 403 da API, tela a
    * tela, o barrava. O backend continua sendo quem autoriza; aqui só se redireciona.
    *
+   * A regra é permissão (DECISIONS.md #1050, #1201): `AREAS.<área> = { permission: PERMISSION.X }`, lida
+   * de `capabilities` da conta que o portão pôs no contexto, nunca do papel, com o bypass só da dona.
+   *
    * Mora aqui e não em `AreaCapability`: o redirect depende de `homeOf`, e o `homeOf` do projeto pode
    * usar `AreaCapability.allows`; a regra pura num arquivo e o redirect no outro não fecham ciclo.
    *
+   * Assíncrona: a casa pode depender de um vínculo de domínio lido de um recurso (`HomeBinding`,
+   * DECISIONS.md #855); o `beforeLoad` aceita a Promise. Quem passa não paga a leitura.
+   *
    * ```ts
    * beforeLoad: ({ context }) =>
-   *   SessionGuard.requireArea(context.account, AREAS.administrator)
+   *   SessionGuard.requireArea({ context }, AREAS.groups)
    * ```
    */
-  static requireArea(account: AreaAccount, rule: AreaRule): void {
-    if (AreaCapability.allows(account, rule)) return
+  static async requireArea(
+    { context }: AreaOptions,
+    rule: AreaRule,
+  ): Promise<void> {
+    if (AreaCapability.allows(context.account, rule)) return
 
-    redirect({ ...homeOf(account), throw: true })
+    redirect({
+      ...homeOf(
+        await HomeBinding.resolve(context.queryClient, context.account),
+      ),
+      throw: true,
+    })
   }
 }

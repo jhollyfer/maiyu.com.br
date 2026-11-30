@@ -48,16 +48,25 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com swc-node: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["@swc-node/register"],
+  "rules": [
+    {"id":"swc-node#1","kind":"pattern-banned","files":["package.json","Dockerfile*","*.config.{ts,mts,js,mjs}","**/*.{yml,yaml}"],"inStrings":true,"regex":"--(?:experimental-)?loader(?:=|\\s+|[\"']\\s*,\\s*[\"'])@swc-node/register","fix":"--import @swc-node/register/esm-register --enable-source-maps","bad":"{ \"scripts\": { \"dev\": \"node --loader @swc-node/register/esm bin/server.ts\" } }","good":"{ \"scripts\": { \"dev\": \"node --enable-source-maps --import @swc-node/register/esm-register bin/server.ts\" } }","severity":"warn"}
+  ]
+}
+```
+
 ### Registro
 
-- **Projeto ESM em Node 24 registra por `--import @swc-node/register/esm-register` com `--enable-source-maps`; `--loader @swc-node/register/esm` não entra.** O `--loader` é o caminho de Node 20.5 ou menor e está marcado como depreciado, e o README manda passar `--enable-source-maps` em projeto ESM. [`#README/usage`](https://github.com/swc-project/swc-node/blob/master/README.md#usage)
-- **Checagem de tipo fica com o `tsc`; o register só transpila.** O README o descreve como execução "without compilation or typechecking". [`#README/usage`](https://github.com/swc-project/swc-node/blob/master/README.md#usage)
+- **Projeto ESM em Node 24 registra por `--import @swc-node/register/esm-register` com `--enable-source-maps`; `--loader @swc-node/register/esm` não entra.** O `--loader` é o caminho de Node 20.5 ou menor e está marcado como depreciado, e o README manda passar `--enable-source-maps` em projeto ESM. [`#README/usage`](https://github.com/swc-project/swc-node/blob/master/README.md#usage) `swc-node#1`
+- **Checagem de tipo fica com o `tsc`; o register só transpila.** O README o descreve como execução "without compilation or typechecking". [`#README/usage`](https://github.com/swc-project/swc-node/blob/master/README.md#usage) `swc-node#2`
 
 ### tsconfig
 
-- **O tsconfig que o register lê tem `experimentalDecorators` e `emitDecoratorMetadata` ligados quando o código usa decorator com injeção.** O register respeita o valor booleano do tsconfig e não liga nada por conta própria. [`#packages/register/README/read-tsconfigjson`](https://github.com/swc-project/swc-node/blob/master/packages/register/README.md#read-tsconfigjson)
-- **tsconfig diferente do padrão se aponta por `SWC_NODE_PROJECT` (ou `TS_NODE_PROJECT`), e o aviso de falha ao ler o tsconfig quer dizer que as opções dele não valeram.** Sem tsconfig legível o register transforma todo arquivo exigido e só imprime um aviso com o motivo. [`#packages/register/README/read-tsconfigjson`](https://github.com/swc-project/swc-node/blob/master/packages/register/README.md#read-tsconfigjson)
-- **Alias por import dinâmico fica em `.ts`/`.mts` ou vira import estático.** Arquivo `.js` que o Node já executa passa sem transformação, e o alias de `paths` dentro de `import()` nele não é reescrito. [`#packages/register/README/performance-tuning`](https://github.com/swc-project/swc-node/blob/master/packages/register/README.md#performance-tuning)
+- **O tsconfig que o register lê tem `experimentalDecorators` e `emitDecoratorMetadata` ligados quando o código usa decorator com injeção.** O register respeita o valor booleano do tsconfig e não liga nada por conta própria. [`#packages/register/README/read-tsconfigjson`](https://github.com/swc-project/swc-node/blob/master/packages/register/README.md#read-tsconfigjson) `swc-node#3`
+- **tsconfig diferente do padrão se aponta por `SWC_NODE_PROJECT` (ou `TS_NODE_PROJECT`), e o aviso de falha ao ler o tsconfig quer dizer que as opções dele não valeram.** Sem tsconfig legível o register transforma todo arquivo exigido e só imprime um aviso com o motivo. [`#packages/register/README/read-tsconfigjson`](https://github.com/swc-project/swc-node/blob/master/packages/register/README.md#read-tsconfigjson) `swc-node#4`
+- **Alias por import dinâmico fica em `.ts`/`.mts` ou vira import estático.** Arquivo `.js` que o Node já executa passa sem transformação, e o alias de `paths` dentro de `import()` nele não é reescrito. [`#packages/register/README/performance-tuning`](https://github.com/swc-project/swc-node/blob/master/packages/register/README.md#performance-tuning) `swc-node#5`
 
 ---
 

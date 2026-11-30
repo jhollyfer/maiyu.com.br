@@ -3,6 +3,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type * as React from 'react'
 
 import { buttonVariants } from '#/components/ui/button'
+import { cn } from '#/lib/cn'
 import { ContactHref } from '#/lib/contact-href'
 
 /** O que cada canal muda: o ícone e o `href`. Lookup e não `if`: o canal novo é uma linha aqui. */
@@ -50,7 +51,7 @@ export function ContactLink({
     <a
       data-slot="contact-link"
       href={href(value)}
-      className={buttonVariants({ variant, size, className })}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...rest}
     >
       <Icon data-icon="inline-start" aria-hidden="true" />

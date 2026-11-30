@@ -1,18 +1,22 @@
 import { createHash, randomUUID } from 'node:crypto'
 
+import { inject } from '@adonisjs/core'
 import drive from '@adonisjs/drive/services/main'
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
 import {
-  STORAGE_EXTENSIONS,
   STORAGE_SIGNATURE_BYTES,
+  StorageTypeCatalog,
   type StorageMimetype,
 } from '@maiyu/shared'
 
-import { URL_TTL } from '#config/drive'
+import { bucket, URL_TTL } from '#config/drive'
 import {
   StorageContract,
   type StorageDownload,
   type StorageMetadata,
+  type StorageTenant,
 } from '#services/storage/storage.contract'
 
 /**
@@ -22,8 +26,17 @@ import {
  *
  * The binary does **not** pass through here: it goes from the browser straight to the
  * bucket by signed URL. What crosses this layer is metadata.
+ *
+ * The S3 client comes from the container (`providers/storage.provider.ts`), the same one the
+ * `MultipartService` uses: the read URL needs the presigner's `signingDate`, which FlyDrive's
+ * `getSignedUrl` does not pass on (it forwards only `expiresIn`).
  */
+@inject()
 export default class StorageService extends StorageContract {
+  constructor(private readonly client: S3Client) {
+    super()
+  }
+
   /**
    * The key under which the object will live in the bucket.
    *
@@ -37,10 +50,21 @@ export default class StorageService extends StorageContract {
    * the URL is signed with, so what the bucket accepts and what the key says
    * cannot diverge.
    */
-  key(mimetype: StorageMimetype, tenantId: string | null): string {
-    const prefix = tenantId ?? 'platform'
+  key(mimetype: StorageMimetype, tenant: StorageTenant | null): string {
+    return `${this.prefix(tenant)}/${this.freshName()}.${StorageTypeCatalog.extension(mimetype)}`
+  }
 
-    return `${prefix}/${randomUUID()}.${STORAGE_EXTENSIONS[mimetype]}`
+  protected freshName(): string {
+    return randomUUID()
+  }
+
+  /**
+   * `CopyObject` inside the bucket: the bytes never cross this application. It
+   * throws when the source is missing and overwrites the destination
+   * (_doc-lib/flydrive.md#disk_api, https://flydrive.dev/docs/disk_api).
+   */
+  async copy(source: string, destination: string): Promise<void> {
+    await drive.use().copy(source, destination)
   }
 
   /**
@@ -100,12 +124,56 @@ export default class StorageService extends StorageContract {
 
   /**
    * The signed read URL, with a deadline: the disk is private, so no
-   * record address authorizes anything on its own. It costs no network: FlyDrive signs through
-   * `@aws-sdk/s3-request-presigner`, which computes SigV4 locally. It expires at
-   * `URL_TTL`, and whoever keeps it gets 403 after that.
+   * record address authorizes anything on its own. It costs no network: the presigner
+   * computes SigV4 locally.
+   *
+   * Stable inside the window (`_standards/backend.md` §5.4): it signs with the date rounded down
+   * to a multiple of `URL_TTL` (`signingDate`) and lives until the end of the next window
+   * (`expiresIn` counts from the signing date). Two reads of the same gallery inside the
+   * window get the same URL, so the browser and the CDN serve the cached image instead of
+   * downloading it again; the URL always has between one and two windows of life, which keeps
+   * the client's `staleTime` below `URL_TTL` safe. The option is in the installed type
+   * (`@smithy/types` `SigningArguments.signingDate`); the presigner's README
+   * (_doc-lib/aws-sdk-s3.md#packages/s3-request-presigner,
+   * https://github.com/aws/aws-sdk-js-v3/blob/main/packages/s3-request-presigner/README.md)
+   * documents only `expiresIn` and the headers.
    */
   async signedUrl(path: string): Promise<string> {
-    return drive.use().getSignedUrl(path, { expiresIn: URL_TTL })
+    return getSignedUrl(
+      this.client,
+      new GetObjectCommand({ Bucket: bucket, Key: path }),
+      { signingDate: this.windowStart(), expiresIn: 2 * URL_TTL },
+    )
+  }
+
+  /** The start of the current signing window: `now()` rounded down to a multiple of `URL_TTL`. */
+  private windowStart(): Date {
+    const window = URL_TTL * 1000
+    const now = this.now().getTime()
+
+    return new Date(now - (now % window))
+  }
+
+  /** The clock of the window; a test stops it by overriding this method. */
+  protected now(): Date {
+    return new Date()
+  }
+
+  /** The whole object (_doc-lib/flydrive.md#disk_api, https://flydrive.dev/docs/disk_api, `getBytes`). */
+  async read(path: string): Promise<Uint8Array> {
+    return drive.use().getBytes(path)
+  }
+
+  /**
+   * A new object with its type: the bucket serves it back with this `Content-Type`
+   * (_doc-lib/flydrive.md#disk_api, `put` with `contentType`).
+   */
+  async write(
+    path: string,
+    bytes: Uint8Array,
+    mimetype: string,
+  ): Promise<void> {
+    await drive.use().put(path, bytes, { contentType: mimetype })
   }
 
   /** Deletes the binary from the bucket. */

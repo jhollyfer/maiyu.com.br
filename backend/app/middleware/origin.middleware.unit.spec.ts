@@ -5,13 +5,15 @@ import {
   HttpContextFactory,
   RequestFactory,
 } from '@adonisjs/core/factories/http'
+import { Route } from '@adonisjs/core/http'
+import { Logger } from '@adonisjs/core/logger'
 import app from '@adonisjs/core/services/app'
 import i18nManager from '@adonisjs/i18n/services/main'
 import { test } from '@japa/runner'
 
 import { BASE_LOCALE } from '@maiyu/shared'
 
-import { corsOrigins } from '#config/cors'
+import { OriginConfig, corsOrigins } from '#config/cors'
 import HTTPException from '#exceptions/http.exception'
 import OriginMiddleware from '#middleware/origin.middleware'
 
@@ -22,13 +24,55 @@ import OriginMiddleware from '#middleware/origin.middleware'
 const [ALLOWED] = corsOrigins
 if (!ALLOWED) throw new Error('CORS_ORIGINS of .env.test lists no origin')
 
-async function run(method: string, headers: Record<string, string>) {
+/** The webhook route of the signed-route cases, named as a project names it in `start/routes.ts`. */
+const SIGNED = 'webhooks.provider.receive'
+
+/** The log lines of the last `run`: the refusal writes its `origin_refused` event there. */
+const LOGGED: Array<string> = []
+
+type RunOptions = {
+  /** The name of the matched route; without it, no route (as in the other cases). */
+  readonly route?: string
+  /** `CORS_PROJECT.signedRoutes` for this run. */
+  readonly signedRoutes?: ReadonlyArray<string>
+}
+
+async function run(
+  method: string,
+  headers: Record<string, string>,
+  options: RunOptions = {},
+) {
+  app.container.swap(
+    OriginConfig,
+    () => new OriginConfig(options.signedRoutes ?? []),
+  )
   const middleware = await app.container.make(OriginMiddleware)
+  app.container.restore(OriginConfig)
   const req = new IncomingMessage(new Socket())
   req.headers = headers
   const request = new RequestFactory().merge({ method, req }).create()
   const context = new HttpContextFactory().merge({ request }).create()
   context.i18n = i18nManager.locale(BASE_LOCALE)
+  LOGGED.length = 0
+  context.logger = new Logger({
+    enabled: true,
+    name: 'origin-spec',
+    level: 'info',
+    destination: {
+      write: (line: string) => {
+        LOGGED.push(line)
+      },
+    },
+  })
+  if (options.route !== undefined)
+    context.route = new Route(app, [], {
+      pattern: '/webhooks/provider',
+      methods: [method],
+      handler: () => undefined,
+      globalMatchers: {},
+    })
+      .as(options.route)
+      .toJSON()
 
   let reached = false
   const next = async () => {
@@ -77,6 +121,23 @@ test.group('middleware > origin (CSRF, unit)', () => {
     assert.equal(result.code, 'ORIGIN_NOT_ALLOWED')
   })
 
+  test('a refused write is one origin_refused line, with the reason and the origin', async ({
+    assert,
+  }) => {
+    await run('POST', { origin: 'http://intruso.example' })
+
+    assert.lengthOf(LOGGED, 1)
+    assert.include(LOGGED[0], '[security > origin_refused]')
+    assert.include(LOGGED[0], '"reason":"origin_not_listed"')
+    assert.include(LOGGED[0], 'http://intruso.example')
+  })
+
+  test('a write that passes writes no security line', async ({ assert }) => {
+    await run('POST', { origin: ALLOWED })
+
+    assert.lengthOf(LOGGED, 0)
+  })
+
   test('text/plain from another site is refused', async ({ assert }) => {
     const result = await run('POST', {
       origin: 'http://intruso.example',
@@ -102,12 +163,81 @@ test.group('middleware > origin (CSRF, unit)', () => {
     assert.equal(result.code, 'ORIGIN_NOT_ALLOWED')
   })
 
+  test('without Origin, Sec-Fetch-Site none passes', async ({ assert }) => {
+    const result = await run('POST', { 'sec-fetch-site': 'none' })
+
+    assert.isTrue(result.reached)
+  })
+
+  test('without Origin, a same-site Sec-Fetch-Site is refused', async ({
+    assert,
+  }) => {
+    const result = await run('PATCH', { 'sec-fetch-site': 'same-site' })
+
+    assert.isFalse(result.reached)
+    assert.equal(result.code, 'ORIGIN_NOT_ALLOWED')
+  })
+
+  test('an allowlisted Origin passes whatever Sec-Fetch-Site says', async ({
+    assert,
+  }) => {
+    const result = await run('DELETE', {
+      origin: ALLOWED,
+      'sec-fetch-site': 'cross-site',
+    })
+
+    assert.isTrue(result.reached)
+  })
+
   test('a write without Origin and without Sec-Fetch-Site is refused', async ({
     assert,
   }) => {
     const result = await run('PUT', {})
 
     assert.isFalse(result.reached)
+    assert.equal(result.code, 'ORIGIN_NOT_ALLOWED')
+  })
+
+  test('a signed route without any browser trace passes (webhook, CORS_PROJECT.signedRoutes)', async ({
+    assert,
+  }) => {
+    const result = await run(
+      'POST',
+      { 'content-type': 'application/json' },
+      { route: SIGNED, signedRoutes: [SIGNED] },
+    )
+
+    assert.isTrue(result.reached)
+  })
+
+  test('a signed route with an Origin, a cookie or Authorization goes through the barrier', async ({
+    assert,
+  }) => {
+    const traces: ReadonlyArray<Record<string, string>> = [
+      { origin: 'http://intruso.example' },
+      { 'sec-fetch-site': 'cross-site' },
+      { cookie: 'adonis-session=x' },
+      { authorization: 'Bearer x' },
+    ]
+    for (const headers of traces) {
+      const result = await run('POST', headers, {
+        route: SIGNED,
+        signedRoutes: [SIGNED],
+      })
+
+      assert.equal(result.code, 'ORIGIN_NOT_ALLOWED', JSON.stringify(headers))
+    }
+  })
+
+  test('a route outside signedRoutes without any header is still refused', async ({
+    assert,
+  }) => {
+    const result = await run(
+      'POST',
+      {},
+      { route: 'orders.store', signedRoutes: [SIGNED] },
+    )
+
     assert.equal(result.code, 'ORIGIN_NOT_ALLOWED')
   })
 })

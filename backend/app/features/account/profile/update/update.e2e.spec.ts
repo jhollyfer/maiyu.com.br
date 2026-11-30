@@ -9,11 +9,11 @@ import {
 } from '@maiyu/shared'
 
 import { SESSION_TOKEN } from '#config/session-token'
+import { TokenDigest } from '#core/token-digest'
 import { FACTORY_PASSWORD, UserFactory } from '#database/factories/user.factory'
 import { EmailChangeRepository } from '#repositories/email-change/email-change.repository'
 import { EmailChangeContract } from '#services/email-change/email-change.contract'
 import { EmailChangeFake } from '#services/email-change/email-change.fake'
-import EmailToken from '#services/email-change/email-token'
 import {
   authenticate,
   body,
@@ -370,19 +370,19 @@ test.group('account/profile > update', (group) => {
       ])
       assert.lengthOf(rows, 1)
       assert.equal(rows[0]?.new_email, 'nova@mail.com')
-      assert.equal(rows[0]?.token_hash, EmailToken.hash(token))
+      assert.equal(rows[0]?.token_hash, TokenDigest.of(token))
       assert.notEqual(rows[0]?.token_hash, token)
 
       // The container's own binding of the repository (not a double) is what the confirmation reads.
       const changes = await app.container.make(EmailChangeRepository)
       const claimed = await changes.claim(
         user.id,
-        EmailToken.hash(token),
+        TokenDigest.of(token),
         new Date(),
       )
       assert.equal(claimed?.email, 'nova@mail.com')
       assert.isNull(
-        await changes.claim(user.id, EmailToken.hash(token), new Date()),
+        await changes.claim(user.id, TokenDigest.of(token), new Date()),
       )
     } finally {
       app.container.restore(EmailChangeContract)

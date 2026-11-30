@@ -86,7 +86,11 @@ export class CookieAccessTokensGuard implements GuardContract<GuardUser> {
       // `tokenableId` is typed `string | number | BigInt` by the auth
       // package, and the query builder does not accept `BigInt`. Here the key is always a uuid.
       .where('id', String(accessToken.tokenableId))
-      .withScopes((scopes) => scopes.notDeleted())
+      .withScopes((scopes: { notDeleted(): void; withAvatar?(): void }) => {
+        scopes.notDeleted()
+        // An extension with a separate avatar table can load it in this query.
+        if ('withAvatar' in User) scopes.withAvatar?.()
+      })
       .where('status', ACTIVE_STATUS.ACTIVE)
       .first()
 

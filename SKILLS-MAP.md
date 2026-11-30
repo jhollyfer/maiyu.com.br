@@ -46,7 +46,7 @@ repositório, uma vez por sessão: `code-review-graph build` na raiz do projeto.
 - **code-pattern**: estilo TS/React e commit da casa (sem ternário, `any`, `as`, `!`, `interface`;
   `Merge`; lookup `satisfies Record`; função com casa e sem verificação de tipo; inglês; commit pt-BR
   com autor único). Vale para toda linha de TS/TSX e todo commit.
-- **`.claude/agents/`** (`search`, `grep`, `docs`, `audit`): Haiku só-leitura para busca, chamadores, doc e auditoria de diff; implementar, corrigir e verificar segue em Sonnet (`tooling.md` §10.5, `DECISIONS.md` #787).
+- **`.claude/agents/`** (`search`, `grep`, `docs`, `audit`): Haiku só-leitura para busca, chamadores, doc e auditoria de diff; implementar, corrigir e verificar segue em Sonnet (`tooling.md` §10.5, `DECISIONS.md` #787, #853).
 - **maiyu-standards**: ordem de consulta (`_standards/`, `_doc-lib` + página oficial, tipo instalado,
   código vizinho) antes de qualquer decisão. É o roteiro que `maiyu-backend`, `maiyu-frontend` e
   `maiyu-docs` pressupõem.
@@ -79,7 +79,7 @@ tarefa").
 | antes de deploy (8) | `engineering:deploy-checklist` | migration testada, rollback e gatilho decididos antes |
 | fim da branch (8) | `superpowers:finishing-a-development-branch` | `resolving-merge-conflicts` em conflito |
 | prosa para humano (8) | `humanizer` | `docs-writer` para estrutura; regra de escrita do `CLAUDE.md` do projeto vence |
-| tela nova, LP ou mudança visual (1, 3, 4, 7) | **pipeline obrigatório** (`frontend.md` §10.11, `DECISIONS.md` #820): `hallmark` → `design-taste-frontend` (audit-first) → `frontend-design` + `ui-ux-pro-max` (`docs/DESIGN.md`) → `impeccable` → revisão (`web-design-guidelines` + `make-interfaces-feel-better` + `emil-design-eng`) → `stageshow` só em ilustração de vitrine | prints desktop e 375 px antes e depois e o relatório da revisão no PR; slop proibido em `frontend.md` §10.8 |
+| tela nova, LP ou mudança visual (1, 3, 4, 7) | **fluxo `craft`** (`frontend.md` §10.11, `DECISIONS.md` #828, revê a #820): `craft-setup` (brief em `docs/DESIGN.md`) → `craft` (a tela) → `craft-states` → `craft-explore` (3 propostas, só se a direção estiver aberta) → `impeccable` constrói → `craft-system`/`craft-sync` (só token ou peça de kit, no upstream) → `craft-critique` no fim; `using-craft` roteia | apoio dentro das etapas: `hallmark`, `design-taste-frontend` (audit-first), `ui-ux-pro-max` (paleta e fonte); checklist da crítica: `web-design-guidelines` + `make-interfaces-feel-better` + `emil-design-eng`; `stageshow` só em ilustração de vitrine; prints 1280 e 375 px antes e depois e o relatório da crítica no PR; slop proibido em `frontend.md` §10.8 |
 | UI: criar, polir | `impeccable` | `design-taste-frontend` (direção visual), `ui-ux-pro-max` (catálogo de estilo, paleta e fonte, só para propor no `docs/DESIGN.md`), `hallmark` (página nova e vitrine, piso anti-genérico), `design:ux-copy` (microcopy de erro e botão) |
 | polir interação e microdetalhe de UI pronta (4) | `make-interfaces-feel-better` (checklist: superfície, tipografia, ícone, animação, performance) | apoio: `emil-design-eng` quando a dúvida é de movimento e de gesto (origem do popover, tempo de tooltip, `clip-path`); `impeccable` continua sendo quem cria e critica, estas só afinam; Base UI, Phosphor e `LazyMotion` strict valem sobre os exemplos |
 | peça visual estática avulsa: cartaz, arte de divulgação (1, 4) | `canvas-design` | só fora do código do produto; tela do produto é `impeccable`; saída fora do repositório; apoio: `algorithmic-art` (arte generativa em p5.js, fora do repositório salvo pedido; em página só como asset do tema) |
@@ -120,7 +120,7 @@ tarefa").
 | Performance web | `core-web-vitals` | `react-best-practices` (ignore Next/RSC/server actions), `perf-web-optimization`, `react-render-optimization` |
 | Acessibilidade | `web-accessibility` | `design:accessibility-review` |
 | Segurança | `security-best-practices` | `security-threat-model`, `security-ownership-map`, `security-audit` |
-| Design de UI | `impeccable` | `design-taste-frontend`, `web-design-guidelines` |
+| Design de UI | `craft` (porta de entrada; roteia por `using-craft`) | `impeccable` (constrói e corrige), `design-taste-frontend`, `web-design-guidelines` |
 | Arquitetura e decomposição | `codebase-design` | `tactical-ddd`, `domain-modeling` (linguagem do domínio em `docs/ARCHITECTURE.md` §4.1), `modular-decomposition`, `coupling-analysis` |
 | Design doc de feature | `create-technical-design-doc` | só rollback e segurança entram; o resto é `.specs/features/<f>/design.md` |
 | Decisão (registro) | `the-jury` | `the-fool`, `create-rfc`; ADR é linha em `docs/DECISIONS.md`, nunca `docs/adr/` |
@@ -228,7 +228,7 @@ Também duplicadas entre `.claude/skills` e `~/.claude/skills` (mesma skill vis�
   do `genjutsu` (`gsap`, `threejs-r3f`) seguem a regra de GSAP abaixo; o `framer-motion` vale com
   `_doc-lib/motion.md`; o
   `ui-ux-pro-max` embutido nele é o mesmo da seção UI/UX.
-- **UI/UX**: `impeccable` corrige, `design-taste-frontend` dá a direção; `ui-ux-pro-max` (vendorizada
+- **UI/UX**: `craft` é a porta de entrada (`DECISIONS.md` #828) e as outras entram como apoio nas etapas dele (`frontend.md` §10.11); `impeccable` corrige, `design-taste-frontend` dá a direção; `ui-ux-pro-max` (vendorizada
   em 2026-11-19) só como consulta de estilo, paleta, par de fontes e regra de UX para escrever o
   `docs/DESIGN.md` do projeto; `hallmark` só em página nova e vitrine, como piso contra o genérico.
 
@@ -349,7 +349,9 @@ a régua vence (origem e commit na tabela do fim da página):
 | `emil-design-eng` | `emilkowalski/skills` (o diretório não se chama `emil-design-engineering`) | apoio da anterior; as outras 19 do repositório (`animate`, `gestures`, `write-swift`, `mobile-native`...) ficam fora |
 | `copywriting`, `seo-audit`, `cro`, `emails`, `social` | `coreyhaines31/marketingskills` | nomes reais: não há `email` nem `social-media` e `cro` já cobre `page-cro` e `form-cro` (`references/form.md`) |
 | `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` (`.claude/skills/ui-ux-pro-max`, com `LICENSE` MIT) | apoio de `design-taste-frontend` e `impeccable` na direção visual; catálogo para `docs/DESIGN.md`; Base UI no lugar de Radix. As outras skills do repositório (`ui-styling`, `design-system`, `brand`, `slides`, `banner-design`) ficam fora |
+| `craft`, `craft-setup`, `craft-states`, `craft-explore`, `craft-system`, `craft-sync`, `craft-critique`, `using-craft` | `diego3g/craft` (MIT, v0.7.0, `LICENSE` em `craft/`) | porta de entrada do design (#828); `diego3g/design-skills`, a versão anterior do mesmo autor (renomeada para craft na v0.4), fica só registrada como coberta por ele, sem cópia |
 | `hallmark` | `Nutlope/hallmark` | página nova e vitrine, apoio de `impeccable`; `LICENSE` MIT na pasta |
+| `diego3g/craft` | `0732e8c` | MIT | 2026-11-23: as 8 skills de `skills/` (`using-craft`, `craft`, `craft-setup`, `craft-states`, `craft-explore`, `craft-system`, `craft-sync`, `craft-critique`) com `references/` e o `LICENSE` em `craft/`; sem o hook de sessão, o check de privacidade, os testes nem os exemplos do autor. `diego3g/design-skills` não entra (versão anterior, renomeada) |
 | `stageshow` | `benjitaylor/skills` | ilustração de vitrine; MIT, com `NOTICE.md` e licenças de marca de terceiros |
 | `algorithmic-art` | `anthropics/skills` | apoio de `canvas-design`; `LICENSE.txt` Apache-2.0 |
 | `subagent-driven-development` | `obra/superpowers` | não copiada: vem do plugin, como `writing-plans` |

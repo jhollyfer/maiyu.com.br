@@ -13,12 +13,13 @@ import type { ApiCall } from '#/integrations/tanstack-query/http'
 import type { PanelMenuGroup } from '#/lib/panel-menu'
 import { renderWithRouter } from '#/lib/render-with-router'
 import { m } from '#/paraglide/messages'
-import { PLATFORM_ROLE, STAFF_USER_ROLES } from '@maiyu/shared'
+import { KIT_PERMISSION, PLATFORM_ROLE, STAFF_USER_ROLES } from '@maiyu/shared'
 import type { AccountProfileShowResponse } from '@maiyu/shared'
 
 import { PanelShell, PanelShellContent, PanelShellInset } from './panel-shell'
 import { PanelShellHeader } from './panel-shell-header'
 import { PanelShellSidebar } from './panel-shell-sidebar'
+import { PanelShellSidebarSignOut } from './panel-shell-sidebar-sign-out'
 
 const send = vi.fn<(call: ApiCall) => Promise<void>>()
 
@@ -44,6 +45,8 @@ const ACCOUNT: AccountProfileShowResponse = {
   platformRole: PLATFORM_ROLE.USER,
   avatar: null,
   tenant: { id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d', role: staff },
+  capabilities: [],
+  isPlatformOwner: false,
 }
 
 const item = (
@@ -55,7 +58,14 @@ const MENU: ReadonlyArray<PanelMenuGroup> = [
   {
     label: 'Operação',
     // Os dois destinos são o `/profile` que o router de teste tem: só o filtro por área está em jogo.
-    items: [item('Meu perfil'), item('Só da plataforma', { platform: [] })],
+    items: [
+      item('Meu perfil'),
+      item('Só da plataforma', { platform: [] }),
+      // Por permissão (DECISIONS.md #1050): a conta do teste não está em grupo que a dê.
+      item('Só de quem gere contas', {
+        permission: KIT_PERMISSION.USERS_MANAGE,
+      }),
+    ],
   },
 ]
 
@@ -76,10 +86,14 @@ function Shell({
   badges,
   profilePending,
   profileTo,
+  contentFooter,
+  content = 'o conteúdo da tela',
 }: Readonly<{
   badges?: Record<string, number>
   profilePending?: ReadonlyArray<string>
   profileTo?: '/'
+  contentFooter?: React.ReactNode
+  content?: React.ReactNode
 }>): React.JSX.Element {
   return (
     <QueryClientProvider client={QUERY_CLIENT}>
@@ -92,10 +106,12 @@ function Shell({
             profilePending={profilePending}
             profileTo={profileTo}
           >
-            <PanelShellSidebar />
+            <PanelShellSidebar footer={<PanelShellSidebarSignOut />} />
             <PanelShellInset>
               <PanelShellHeader />
-              <PanelShellContent>o conteúdo da tela</PanelShellContent>
+              <PanelShellContent footer={contentFooter}>
+                {content}
+              </PanelShellContent>
             </PanelShellInset>
           </PanelShell>
         </TooltipProvider>
@@ -139,6 +155,45 @@ describe('PanelShell', () => {
     const main = screen.getByRole('main')
     expect(main.id).toBe('main-content')
     expect(within(main).getByText('o conteúdo da tela')).toBeTruthy()
+    expect(within(main).getByRole('link', { name: 'Maiyu' })).toBeTruthy()
+  })
+
+  it('o rodapé do conteúdo pode ser composto pela rota', async () => {
+    renderWithRouter(
+      [
+        {
+          path: '/profile',
+          component: () => <Shell contentFooter={<p>Rodapé da rota</p>} />,
+        },
+      ],
+      '/profile',
+    )
+
+    const footer = await screen.findByText('Rodapé da rota')
+    expect(footer.closest('[data-slot="panel-shell-content"]')).toBeTruthy()
+    expect(
+      within(screen.getByRole('main')).queryByRole('link', { name: 'Maiyu' }),
+    ).toBeNull()
+  })
+
+  it('a tela que quebra cai no QueryBoundary do kit, dentro da casca', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    function Broken(): React.JSX.Element {
+      throw new Error('500 no refetch')
+    }
+    renderWithRouter(
+      [{ path: '/profile', component: () => <Shell content={<Broken />} /> }],
+      '/profile',
+    )
+
+    const main = await screen.findByRole('main')
+    expect(
+      await within(main).findByText(m.kit_server_error_title()),
+    ).toBeTruthy()
+    // A casca continua de pé: a sidebar e o link de pular seguem na tela.
+    expect(
+      screen.getByRole('link', { name: m.kit_panel_skip_to_content() }),
+    ).toBeTruthy()
   })
 
   it('o menu é filtrado pela conta: o item de área que ela não tem não aparece', async () => {
@@ -150,6 +205,7 @@ describe('PanelShell', () => {
 
     expect(within(navigation).getByText('Meu perfil')).toBeTruthy()
     expect(within(navigation).queryByText('Só da plataforma')).toBeNull()
+    expect(within(navigation).queryByText('Só de quem gere contas')).toBeNull()
   })
 
   it('o item da rota aberta é anunciado como a página atual', async () => {
@@ -277,5 +333,27 @@ describe('PanelShell', () => {
 
     expect(send).not.toHaveBeenCalled()
     expect(pathname()).toBe('/profile')
+  })
+
+  it('sair pelo rodapé da barra lateral usa a mesma confirmação', async () => {
+    send.mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    const pathname = mount()
+
+    const navigation = await screen.findByRole('navigation', {
+      name: m.kit_panel_navigation(),
+    })
+    await user.click(
+      within(navigation).getByRole('button', { name: m.kit_sign_out() }),
+    )
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(send).not.toHaveBeenCalled()
+    await user.click(
+      within(dialog).getByRole('button', { name: m.kit_sign_out() }),
+    )
+
+    await waitFor(() => expect(pathname()).toBe('/sign-in'))
+    expect(send).toHaveBeenCalledTimes(1)
   })
 })

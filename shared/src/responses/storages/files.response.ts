@@ -26,6 +26,21 @@ export const StoragesFileShowResponse = z.object({
 })
 
 /**
+ * The file as a visitor receives it (a cover, a photo, a gallery item of a public route): an
+ * allowlist, never the staff record. No `path` (the key in the bucket), no `filename` (the object
+ * name), no status and no multipart data: none of them is needed to show the image, and each one
+ * says something about the bucket (`_standards/backend.md` §5.4). The backend builds it with
+ * `FilePresenter.public`.
+ */
+export const StoragesFilePublicResponse = z.object({
+  id: z.uuid(),
+  originalName: z.string(),
+  mimetype: z.string(),
+  size: z.number(),
+  url: z.string(),
+})
+
+/**
  * The upload plan of `POST /storages` and `GET /storages/:id/parts`: where to upload
  * the file. The record's `url` only exists once it has been read.
  */
@@ -41,6 +56,10 @@ export const StoragesFileUploadResponse = z.object({
 })
 
 export type StoragesFileShowResponse = z.infer<typeof StoragesFileShowResponse>
+
+export type StoragesFilePublicResponse = z.infer<
+  typeof StoragesFilePublicResponse
+>
 
 export type StoragesFileUploadResponse = z.infer<
   typeof StoragesFileUploadResponse

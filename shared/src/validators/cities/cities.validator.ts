@@ -9,12 +9,7 @@ import { Rule, z } from '../../validator.js'
  */
 const cityFields = {
   name: z.string().trim().min(1).max(120),
-  state: z
-    .string()
-    .trim()
-    .min(2)
-    .max(2)
-    .regex(/^[A-Z]{2}$/),
+  state: Rule.uf(),
   slug: Rule.slug(),
   timeZone: Rule.timeZone(),
   latitude: z.number().min(-90).max(90),
@@ -23,6 +18,8 @@ const cityFields = {
   west: z.number().min(-180).max(180),
   north: z.number().min(-90).max(90),
   east: z.number().min(-180).max(180),
+  /** The city a visitor lands on without choosing; omitted means `false`, which the use-case applies (DECISIONS.md #845). */
+  isDefault: z.boolean().optional(),
 }
 
 export const CitiesCreateValidator = z.object(cityFields)

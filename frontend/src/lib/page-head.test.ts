@@ -1,16 +1,77 @@
 import { describe, expect, it } from 'vitest'
 
 import { env } from '#/env'
+import { THEME_COLOR } from '#/lib/theme-color'
 import { m } from '#/paraglide/messages'
 
 import {
   breadcrumbJsonLd,
+  isNotFoundHead,
   jsonLd,
   noindexMeta,
   organizationJsonLd,
   pageHead,
   sportsEventJsonLd,
+  themeColorMeta,
 } from './page-head'
+
+describe('isNotFoundHead', () => {
+  it('is true when a route threw `notFound()` or the root draws the unknown address', () => {
+    expect(
+      isNotFoundHead([{ status: 'success' }, { status: 'notFound' }]),
+    ).toBe(true)
+    expect(isNotFoundHead([{ status: 'success', _notFound: true }])).toBe(true)
+  })
+
+  it('is false for a page that loaded, and when there is nothing to read', () => {
+    expect(isNotFoundHead([{ status: 'success' }, { status: 'pending' }])).toBe(
+      false,
+    )
+    expect(isNotFoundHead([])).toBe(false)
+  })
+})
+
+describe('pageHead on a not found', () => {
+  const head = pageHead({
+    title: 'Notícia',
+    pathname: '/news/does-not-exist',
+    structuredData: ['{}'],
+    matches: [{ status: 'success' }, { status: 'notFound' }],
+  })
+
+  it('has no canonical, no hreflang and no og:url: the address does not exist', () => {
+    expect(head.links).toEqual([])
+    expect(
+      head.meta.some(
+        (item) => 'property' in item && item.property === 'og:url',
+      ),
+    ).toBe(false)
+  })
+
+  it('stays out of the index', () => {
+    expect(head.meta).toContainEqual({
+      name: 'robots',
+      content: 'noindex, nofollow',
+    })
+  })
+
+  it('names the screen that is shown, not the route that was asked', () => {
+    expect(head.meta).toContainEqual({
+      title: `${m.kit_not_found_title()} | ${m.site_title()}`,
+    })
+    expect(head.scripts).toEqual([])
+  })
+
+  it('with the matches of a page that exists, nothing changes', () => {
+    const found = pageHead({
+      title: 'Notícia',
+      pathname: '/news/a',
+      matches: [{ status: 'success' }],
+    })
+
+    expect(found).toEqual(pageHead({ title: 'Notícia', pathname: '/news/a' }))
+  })
+})
 
 describe('pageHead', () => {
   const head = pageHead({ title: 'Jogos', pathname: '/matches' })
@@ -129,6 +190,28 @@ describe('noindexMeta', () => {
     ])
     expect(noindexMeta(true)).toEqual([])
     expect(noindexMeta(undefined)).toEqual([])
+  })
+})
+
+describe('themeColorMeta', () => {
+  it('is two metas, one per system theme, with the background of each', () => {
+    expect(themeColorMeta()).toEqual([
+      {
+        name: 'theme-color',
+        media: '(prefers-color-scheme: light)',
+        content: THEME_COLOR.light,
+      },
+      {
+        name: 'theme-color',
+        media: '(prefers-color-scheme: dark)',
+        content: THEME_COLOR.dark,
+      },
+    ])
+  })
+
+  it('carries a concrete color, never a var(): a meta resolves no custom property', () => {
+    for (const each of themeColorMeta())
+      expect(each.content).toMatch(/^#[\da-f]{6}$/)
   })
 })
 

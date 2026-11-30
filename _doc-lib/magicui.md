@@ -32,15 +32,15 @@ linhas está errada.
 
 ### Instalação e licença
 
-- **A instalação é a do shadcn/ui: `npx shadcn@latest init` e depois `npx shadcn@latest add @magicui/<nome>`.** O namespace `@magicui` já resolve no CLI. [`#docs/installation`](https://magicui.design/docs/installation.md)
-- **O componente declara as dependências npm na própria página** (o `globe` pede `cobe` e `motion`). Dependência fora de `motion` (Motion) só entra com `_doc-lib/<lib>.md` e linha em `docs/DECISIONS.md`; sem isso, o componente não entra. [`#docs/components/globe`](https://magicui.design/docs/components/globe.md)
-- **Licença MIT** ("Copyright (c) Magic UI"), com a nota de copyright no `LICENSE.md` do repositório; anote no topo do arquivo copiado. [`#license`](https://raw.githubusercontent.com/magicuidesign/magicui/main/LICENSE.md)
+- **A instalação é a do shadcn/ui: `npx shadcn@latest init` e depois `npx shadcn@latest add @magicui/<nome>`.** O namespace `@magicui` já resolve no CLI. [`#docs/installation`](https://magicui.design/docs/installation.md) `magicui#1`
+- **O componente declara as dependências npm na própria página** (o `globe` pede `cobe` e `motion`). Dependência fora de `motion` (Motion) só entra com `_doc-lib/<lib>.md` e linha em `docs/DECISIONS.md`; sem isso, o componente não entra. [`#docs/components/globe`](https://magicui.design/docs/components/globe.md) `magicui#2`
+- **Licença MIT** ("Copyright (c) Magic UI"), com a nota de copyright no `LICENSE.md` do repositório; anote no topo do arquivo copiado. [`#license`](https://raw.githubusercontent.com/magicuidesign/magicui/main/LICENSE.md) `magicui#3`
 
 ### Conflito com a régua
 
-- **`motion` sem `LazyMotion`**: o código copiado importa `motion/react` direto; envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192).
-- **Ícone**: se o componente importar `lucide-react`, troca por Phosphor (`DECISIONS.md` #195). Confira cada componente; a página dele não é a lista completa.
-- **Primitivo de Radix** no código copiado vira Base UI ou o bloco não entra.
+- **`motion` sem `LazyMotion`**: o código copiado importa `motion/react` direto; envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192). `magicui#4`
+- **Ícone**: se o componente importar `lucide-react`, troca por Phosphor (`DECISIONS.md` #195). Confira cada componente; a página dele não é a lista completa. `magicui#5`
+- **Primitivo de Radix** no código copiado vira Base UI ou o bloco não entra. `magicui#6`
 
 ---
 

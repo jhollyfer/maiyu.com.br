@@ -1,12 +1,16 @@
-import type { QueryKey } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import type { MutationProps } from '#/integrations/tanstack-query/http'
+import { ResourceInvalidation } from '#/integrations/tanstack-query/invalidate'
+import type { Resource } from '#/integrations/tanstack-query/invalidate'
 import { notifyError } from '#/lib/form-errors'
 
 export type WriteFeedbackOptions<TData, TPayload> = Readonly<{
-  /** The key families the write makes stale, refetched before `isPending` goes false. */
-  invalidate: ReadonlyArray<QueryKey>
+  /**
+   * The resource the write changes, by name (`'administrator.users'`): it and its dependents are
+   * refetched before `isPending` goes false (`invalidate.ts`). Absent, nothing is invalidated.
+   */
+  invalidate?: Resource
   /** The success notice. A function when it cites the result ("3 arquivados"). */
   success: string | ((data: TData) => string)
   /** The sentence under the success title, when the notice needs one. */
@@ -46,9 +50,8 @@ export function writeFeedback<TData, TPayload>({
 }: WriteFeedbackOptions<TData, TPayload>): MutationProps<TData, TPayload> {
   return {
     async onSuccess(data, _payload, _onMutateResult, { client }) {
-      await Promise.all(
-        invalidate.map((queryKey) => client.invalidateQueries({ queryKey })),
-      )
+      if (invalidate !== undefined)
+        await ResourceInvalidation.run(client, invalidate)
 
       let title: string
       if (typeof success === 'string') title = success

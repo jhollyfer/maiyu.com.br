@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { faviconSvg, ico, innerOf } from './generate-icons.mjs'
+import {
+  faviconSvg,
+  ico,
+  innerOf,
+  themeColorModule,
+} from './generate-icons.mjs'
 
 describe('innerOf', () => {
   it('keeps the paths and drops the wrapper', () => {
@@ -22,6 +27,26 @@ describe('faviconSvg', () => {
 
     expect(svg).toContain('<circle cx="16" cy="16" r="16" fill="#112233"/>')
     expect(svg).toContain('fill="#ffffff"><path d="M0"/>')
+  })
+})
+
+describe('themeColorModule', () => {
+  it('rewrites only the constant and keeps the comment of the file', () => {
+    const current = [
+      '/** The header. */',
+      "export const THEME_COLOR = { light: '#ffffff', dark: '#0b0b0b' } as const",
+      '',
+    ].join('\n')
+
+    expect(
+      themeColorModule(current, { light: '#fafafa', dark: '#101010' }),
+    ).toBe(
+      [
+        '/** The header. */',
+        "export const THEME_COLOR = { light: '#fafafa', dark: '#101010' } as const",
+        '',
+      ].join('\n'),
+    )
   })
 })
 

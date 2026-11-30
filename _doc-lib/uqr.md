@@ -29,11 +29,15 @@ const svg = renderSVG(brCode, { ecc: 'M', border: 2 })
 
 O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` #313).
 
-- **`renderSVG` devolve a string do SVG, sem DOM.** Serve no SSR e no navegador igual, então o QR sai
-  na primeira renderização, sem efeito nem `useEffect`. [`#README`](https://raw.githubusercontent.com/unjs/uqr/main/README.md)
-- **O nível de correção é opção (`ecc`), e a borda também (`border`).** O padrão do pacote é o que o
-  README mostra; o kit fixa `ecc: 'M'` porque o QR é lido de tela, sem sujeira nem dobra, e o
-  BR Code com valor já é longo. [`#README`](https://raw.githubusercontent.com/unjs/uqr/main/README.md)
+```doclib
+{
+  "packages": ["uqr"],
+  "rules": []
+}
+```
+
+- **`renderSVG` devolve a string do SVG, sem DOM.** Serve no SSR e no navegador igual, então o QR sai na primeira renderização, sem efeito nem `useEffect`. [`#README`](https://raw.githubusercontent.com/unjs/uqr/main/README.md) `uqr#1`
+- **O nível de correção é opção (`ecc`), e a borda também (`border`).** O padrão do pacote é o que o README mostra; o kit fixa `ecc: 'M'` porque o QR é lido de tela, sem sujeira nem dobra, e o BR Code com valor já é longo. [`#README`](https://raw.githubusercontent.com/unjs/uqr/main/README.md) `uqr#2`
 
 ---
 

@@ -12,6 +12,7 @@ import {
   PageShellContent,
   PageShellHeader,
 } from '#/components/common/page-shell/page-shell'
+import { useMultipartUpload } from '#/hooks/use-multipart-upload'
 import { m } from '#/paraglide/messages'
 
 import { ProfileExtra } from './-profile-extra'
@@ -26,6 +27,10 @@ export const Route = createLazyFileRoute('/_private/profile/')({
 
 function RouteComponent(): React.JSX.Element {
   const { account } = route.useRouteContext()
+  // A foto do perfil: o envio é o do kit (`POST /storages` e as partes direto no bucket), e sair da
+  // tela no meio dele avisa o servidor (`useMultipartUpload`). Sem `discard`: a foto trocada antes
+  // de salvar fica para o `storages:prune` do backend.
+  const { upload } = useMultipartUpload()
 
   return (
     <PageShell>
@@ -38,7 +43,12 @@ function RouteComponent(): React.JSX.Element {
         </PageHeader>
       </PageShellHeader>
       <PageShellContent>
-        <AccountProfileForm account={account} />
+        <AccountProfileForm
+          account={account}
+          upload={(file, signal, onProgress) =>
+            upload(file, onProgress, signal)
+          }
+        />
         <ProfileExtra account={account} />
       </PageShellContent>
     </PageShell>

@@ -35,12 +35,19 @@ function sources(dir: string): Array<string> {
 }
 
 function literals(file: string): Array<Array<string>> {
-  return readFileSync(file, 'utf8')
-    .split('\n')
-    .filter((line) => !/^\s*(\/\/|\/?\*)/.test(line))
-    .flatMap((line) => [...line.matchAll(STRING)])
-    .map((match) => (match[2] ?? '').split(/\s+/).filter(Boolean))
-    .filter((words) => words.length > 0 && words.every((w) => WORD.test(w)))
+  return (
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|\/?\*)/.test(line))
+      // A `data-*` value names a part, not a class (`data-slot="text-list-field"`).
+      .flatMap((line) =>
+        [...line.matchAll(STRING)].filter(
+          (match) => !/data-[\w-]+=$/.test(line.slice(0, match.index)),
+        ),
+      )
+      .map((match) => (match[2] ?? '').split(/\s+/).filter(Boolean))
+      .filter((words) => words.length > 0 && words.every((w) => WORD.test(w)))
+  )
 }
 
 describe('theme tokens', () => {

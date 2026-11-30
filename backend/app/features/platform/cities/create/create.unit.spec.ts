@@ -30,6 +30,36 @@ test.group('platform/cities > create (unit)', (group) => {
     assert.lengthOf(await cities.list(), 1)
   })
 
+  test('a new default takes the place of the old one', async ({ assert }) => {
+    const { cities, useCase } = await setup()
+    await cities.save(savedCity({ isDefault: true }))
+
+    const city = rightOf(
+      await useCase.execute({
+        ...CITY_FIELDS,
+        slug: 'tabatinga',
+        isDefault: true,
+      }),
+    )
+
+    assert.isTrue(city.isDefault)
+    assert.isFalse(
+      (await cities.findBySlug('benjamin-constant'))?.snapshot().isDefault,
+    )
+  })
+
+  test('a city created without the flag is not the default', async ({
+    assert,
+  }) => {
+    const { useCase } = await setup()
+
+    const city = rightOf(
+      await useCase.execute({ ...CITY_FIELDS, isDefault: undefined }),
+    )
+
+    assert.isFalse(city.isDefault)
+  })
+
   test('a slug another city holds is 409 CITY_SLUG_TAKEN', async ({
     assert,
   }) => {

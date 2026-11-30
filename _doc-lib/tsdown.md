@@ -54,33 +54,45 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com tsdown: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["tsdown"],
+  "rules": [
+    {"id":"tsdown#3","kind":"config-pattern","file":"tsdown.config.{ts,mts,cts,js,mjs,cjs}","regex":"\\bbundle\\s*:\\s*false\\b|\\b(?:esbuildPlugins|entryPoints|outExtension|publicDir|skipNodeModulesBundle)\\s*:","fix":"unbundle, plugins, entry, outExtensions, copy, deps.neverBundle","bad":"export default defineConfig({ entryPoints: ['src/index.ts'], bundle: false })","good":"export default defineConfig({ entry: ['src/index.ts'], unbundle: true })","severity":"warn"},
+    {"id":"tsdown#4","kind":"config-pattern","file":"tsdown.config.{ts,mts,cts,js,mjs,cjs}","regex":"\\b(?:external|noExternal)\\s*:","fix":"deps.neverBundle / deps.alwaysBundle","bad":"export default defineConfig({ external: ['pg'] })","good":"export default defineConfig({ deps: { neverBundle: ['pg'] } })","severity":"warn"},
+    {"id":"tsdown#6","kind":"config-pattern","file":"tsdown.config.{ts,mts,cts,js,mjs,cjs}","regex":"\\b(?:splitting|metafile|swc|legacyOutput)\\s*:","fix":"tire: não existem no tsdown (análise é devtools: true)","bad":"export default defineConfig({ splitting: false, metafile: true })","good":"export default defineConfig({ devtools: true })","severity":"warn"},
+    {"id":"tsdown#10","kind":"config-pattern","file":"tsdown.config.{ts,mts,cts,js,mjs,cjs}","regex":"\\bformat\\s*:\\s*(?:\\[[^\\]\\n:]*)?['\"](?:cjs|commonjs)['\"]","fix":"format: 'esm' (o padrão)","bad":"export default defineConfig({ format: ['esm', 'cjs'] })","good":"export default defineConfig({ format: 'esm' })","severity":"warn"}
+  ]
+}
+```
+
 ### Migração a partir do tsup
 
-- **Migre com `npx tsdown-migrate`, com o trabalho commitado antes.** O comando reescreve a configuração e instala dependências; em CI, `--yes --no-install`. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup)
-- **Migre em dois estágios: build na `tsdown@0.22.14` até zerar os avisos de depreciação, e só então suba para a latest.** As versões a partir da 0.23 não aceitam mais os nomes do tsup: falham no typecheck e são ignorados em runtime, calados. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup)
-- **Renomeie as opções do tsup: `bundle: false` vira `unbundle: true`, `esbuildPlugins` vira `plugins` (Rolldown), `entryPoints` vira `entry`, `outExtension` vira `outExtensions`, `publicDir` vira `copy`, `skipNodeModulesBundle` vira `deps: { neverBundle: true }`.** O nome antigo não funciona na latest. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup)
-- **Troque `external` e `noExternal` por `deps.neverBundle` e `deps.alwaysBundle`.** Os antigos ainda rodam com aviso e serão removidos. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup)
-- **Plugin de esbuild não migra: use plugin de Rolldown, ou o de unplugin pelo caminho `/rolldown`.** O tsdown não executa plugin de esbuild. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup)
-- **Não conte com `splitting: false`, `metafile`, `swc` nem `legacyOutput`.** Não existem no tsdown; o code splitting é sempre ligado e a análise de bundle é `devtools: true`. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup)
+- **Migre com `npx tsdown-migrate`, com o trabalho commitado antes.** O comando reescreve a configuração e instala dependências; em CI, `--yes --no-install`. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup) `tsdown#1`
+- **Migre em dois estágios: build na `tsdown@0.22.14` até zerar os avisos de depreciação, e só então suba para a latest.** As versões a partir da 0.23 não aceitam mais os nomes do tsup: falham no typecheck e são ignorados em runtime, calados. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup) `tsdown#2`
+- **Renomeie as opções do tsup: `bundle: false` vira `unbundle: true`, `esbuildPlugins` vira `plugins` (Rolldown), `entryPoints` vira `entry`, `outExtension` vira `outExtensions`, `publicDir` vira `copy`, `skipNodeModulesBundle` vira `deps: { neverBundle: true }`.** O nome antigo não funciona na latest. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup) `tsdown#3`
+- **Troque `external` e `noExternal` por `deps.neverBundle` e `deps.alwaysBundle`.** Os antigos ainda rodam com aviso e serão removidos. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup) `tsdown#4`
+- **Plugin de esbuild não migra: use plugin de Rolldown, ou o de unplugin pelo caminho `/rolldown`.** O tsdown não executa plugin de esbuild. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup) `tsdown#5`
+- **Não conte com `splitting: false`, `metafile`, `swc` nem `legacyOutput`.** Não existem no tsdown; o code splitting é sempre ligado e a análise de bundle é `devtools: true`. [`#guide/migrate-from-tsup`](https://tsdown.dev/guide/migrate-from-tsup) `tsdown#6`
 
 ### Saída para Node 24 ESM
 
-- **Rode o build em Node `^22.18.0 || ^24.11.0 || >=26.0.0`.** É o requisito do tsdown em tempo de build; versão ímpar não é suportada. [`#guide/getting-started`](https://tsdown.dev/guide/getting-started)
-- **Deixe o target sair do `engines.node`; declare `target` só para sobrescrever.** O padrão lê o `engines.node` do `package.json`; sem ele, nada é rebaixado. [`#options/target`](https://tsdown.dev/options/target)
-- **Decorator de DI é o legado: `experimentalDecorators: true` no `tsconfig.json`.** O tsdown (Rolldown e Oxc) não suporta os decorators Stage 3. [`#options/target`](https://tsdown.dev/options/target)
-- **Saída ESM é o padrão; não declare CJS no backend.** O formato padrão é `esm`, e o CJS está em modo só manutenção. [`#options/output-format`](https://tsdown.dev/options/output-format)
-- **Com `platform: 'node'` a extensão é fixa (`.mjs`); com `type: module` e saída `.js`, desligue `fixedExtension`.** O `platform` node, que é o padrão, liga o `fixedExtension`; desligado, `type: module` usa `.js`. [`#guide/how-it-works`](https://tsdown.dev/guide/how-it-works)
-- **Para espelhar a árvore do fonte no build, `unbundle: true`.** Cada arquivo alcançável das entradas sai compilado no mesmo caminho relativo; a raiz é o diretório comum das entradas, ou `root`. [`#options/unbundle`](https://tsdown.dev/options/unbundle)
-- **O `outDir` é limpo antes de cada build; o que precisa sobreviver não mora nele.** `clean` é `true` por padrão (no tsup era `false`). [`#options/cleaning`](https://tsdown.dev/options/cleaning)
-- **Source map é opt-in: `sourcemap: true` gera o `.map` ao lado.** O padrão é `false`. [`#options/sourcemap`](https://tsdown.dev/options/sourcemap)
-- **`__dirname` e `__filename` em ESM só com `shims: true`; `require` em ESM no Node já tem shim automático.** Sem `shims`, as duas variáveis não existem na saída ESM. [`#options/shims`](https://tsdown.dev/options/shims)
+- **Rode o build em Node `^22.18.0 || ^24.11.0 || >=26.0.0`.** É o requisito do tsdown em tempo de build; versão ímpar não é suportada. [`#guide/getting-started`](https://tsdown.dev/guide/getting-started) `tsdown#7`
+- **Deixe o target sair do `engines.node`; declare `target` só para sobrescrever.** O padrão lê o `engines.node` do `package.json`; sem ele, nada é rebaixado. [`#options/target`](https://tsdown.dev/options/target) `tsdown#8`
+- **Decorator de DI é o legado: `experimentalDecorators: true` no `tsconfig.json`.** O tsdown (Rolldown e Oxc) não suporta os decorators Stage 3. [`#options/target`](https://tsdown.dev/options/target) `tsdown#9`
+- **Saída ESM é o padrão; não declare CJS no backend.** O formato padrão é `esm`, e o CJS está em modo só manutenção. [`#options/output-format`](https://tsdown.dev/options/output-format) `tsdown#10`
+- **Com `platform: 'node'` a extensão é fixa (`.mjs`); com `type: module` e saída `.js`, desligue `fixedExtension`.** O `platform` node, que é o padrão, liga o `fixedExtension`; desligado, `type: module` usa `.js`. [`#guide/how-it-works`](https://tsdown.dev/guide/how-it-works) `tsdown#11`
+- **Para espelhar a árvore do fonte no build, `unbundle: true`.** Cada arquivo alcançável das entradas sai compilado no mesmo caminho relativo; a raiz é o diretório comum das entradas, ou `root`. [`#options/unbundle`](https://tsdown.dev/options/unbundle) `tsdown#12`
+- **O `outDir` é limpo antes de cada build; o que precisa sobreviver não mora nele.** `clean` é `true` por padrão (no tsup era `false`). [`#options/cleaning`](https://tsdown.dev/options/cleaning) `tsdown#13`
+- **Source map é opt-in: `sourcemap: true` gera o `.map` ao lado.** O padrão é `false`. [`#options/sourcemap`](https://tsdown.dev/options/sourcemap) `tsdown#14`
+- **`__dirname` e `__filename` em ESM só com `shims: true`; `require` em ESM no Node já tem shim automático.** Sem `shims`, as duas variáveis não existem na saída ESM. [`#options/shims`](https://tsdown.dev/options/shims) `tsdown#15`
 
 ### Dependências e arquivos estáticos
 
-- **Dependência de runtime fica em `dependencies`; devDependency importada pelo código entra no bundle.** `dependencies`, `peerDependencies` e `optionalDependencies` são externas; devDependency e dependência fantasma usadas são embutidas. [`#options/dependencies`](https://tsdown.dev/options/dependencies)
-- **Para travar o que pode ser embutido, `deps.onlyBundle`.** Dependência fora da lista que acabe no bundle derruba o build. [`#options/dependencies`](https://tsdown.dev/options/dependencies)
-- **Arquivo estático (template, manifest, `package.json`) vai para o build por `copy`, não por script.** A cópia roda depois da saída do bundle; `flatten: false` preserva a estrutura, e os caminhos são relativos à raiz do projeto. [`#options/copy`](https://tsdown.dev/options/copy)
-- **Pós-build que não é cópia vai para o hook `build:done`.** É o gancho oficial depois de cada build. [`#advanced/hooks`](https://tsdown.dev/advanced/hooks)
+- **Dependência de runtime fica em `dependencies`; devDependency importada pelo código entra no bundle.** `dependencies`, `peerDependencies` e `optionalDependencies` são externas; devDependency e dependência fantasma usadas são embutidas. [`#options/dependencies`](https://tsdown.dev/options/dependencies) `tsdown#16`
+- **Para travar o que pode ser embutido, `deps.onlyBundle`.** Dependência fora da lista que acabe no bundle derruba o build. [`#options/dependencies`](https://tsdown.dev/options/dependencies) `tsdown#17`
+- **Arquivo estático (template, manifest, `package.json`) vai para o build por `copy`, não por script.** A cópia roda depois da saída do bundle; `flatten: false` preserva a estrutura, e os caminhos são relativos à raiz do projeto. [`#options/copy`](https://tsdown.dev/options/copy) `tsdown#18`
+- **Pós-build que não é cópia vai para o hook `build:done`.** É o gancho oficial depois de cada build. [`#advanced/hooks`](https://tsdown.dev/advanced/hooks) `tsdown#19`
 
 ---
 

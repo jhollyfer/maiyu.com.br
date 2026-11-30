@@ -2,7 +2,15 @@
 import { formatWithMask, unformatWithMask } from 'use-mask-input'
 import { describe, expect, it } from 'vitest'
 
-import { MASK_ALIASES, QUIET_MASK, digitsOnly, maskCpf, maskDate } from './mask'
+import {
+  MASK_ALIASES,
+  MASK_OPTIONS,
+  PhoneBr,
+  QUIET_MASK,
+  digitsOnly,
+  maskCpf,
+  maskDate,
+} from './mask'
 
 /**
  * O alias muda de forma entre versões e o site não avisa
@@ -62,5 +70,56 @@ describe('maskDate', () => {
     expect(maskDate('1203')).toBe('12/03')
     expect(maskDate('12032026')).toBe('12/03/2026')
     expect(maskDate('1203202699')).toBe('12/03/2026')
+  })
+})
+
+describe('PhoneBr.national', () => {
+  it.each([
+    ['+55 97 98431-7149', '97984317149'],
+    ['+55 (97) 98431-7149', '97984317149'],
+    ['5597984317149', '97984317149'],
+    ['(97) 98431-7149', '97984317149'],
+    ['97984317149', '97984317149'],
+    ['+55 97 3412-3456', '9734123456'],
+    ['55 98431-7149', '55984317149'],
+    ['55984317149', '55984317149'],
+  ])('%s -> %s', (typed, national) => {
+    expect(PhoneBr.national(typed)).toBe(national)
+  })
+
+  it('o colar do phone-br tira o país antes do DDD; os outros alias seguem quietos', () => {
+    expect(MASK_OPTIONS['phone-br'].onBeforePaste('+55 97 98431-7149')).toBe(
+      '97984317149',
+    )
+    expect(MASK_OPTIONS.cpf).toBe(QUIET_MASK)
+  })
+})
+
+describe('PhoneBr.format', () => {
+  it('when given 11 digits, it masks the mobile', () => {
+    expect(PhoneBr.format('97991234567')).toBe('(97) 99123-4567')
+  })
+
+  it('when given 10 digits, it masks the landline', () => {
+    expect(PhoneBr.format('9734123456')).toBe('(97) 3412-3456')
+  })
+
+  it('when given the E.164 that Rule.phone stores, it masks the national number', () => {
+    expect(PhoneBr.format('+5597991234567')).toBe('(97) 99123-4567')
+    expect(PhoneBr.format('+559734123456')).toBe('(97) 3412-3456')
+  })
+
+  it('when the 55 has no +, it is the DDD and not the country', () => {
+    expect(PhoneBr.format('55991234567')).toBe('(55) 99123-4567')
+  })
+
+  it('when it is another country, it comes back untouched', () => {
+    expect(PhoneBr.format('+12025550100')).toBe('+12025550100')
+  })
+
+  it('when the text is not 10 or 11 digits, it comes back untouched', () => {
+    expect(PhoneBr.format('123')).toBe('123')
+    expect(PhoneBr.format('(97) 99123-4567')).toBe('(97) 99123-4567')
+    expect(PhoneBr.format('')).toBe('')
   })
 })

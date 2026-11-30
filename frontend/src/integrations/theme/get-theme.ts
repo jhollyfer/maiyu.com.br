@@ -7,7 +7,10 @@
 
 import { getCookie } from '@tanstack/react-start/server'
 
-/** The raw value of the theme cookie; `undefined` outside a request. */
+/**
+ * The raw value of the named cookie of the request (the theme's, and the city's in
+ * `lib/city-cookie.ts`); `undefined` outside a request.
+ */
 export function getThemeCookie(name: string): string | undefined {
   try {
     return getCookie(name)

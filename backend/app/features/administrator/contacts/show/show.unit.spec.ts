@@ -10,7 +10,10 @@ import {
 } from '#tests/contacts-unit-fixtures'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 
 async function setup() {
   const { contacts } = contactDoubles()
@@ -22,6 +25,7 @@ async function setup() {
 }
 
 test.group('administrator/contacts > show (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('returns the whole contact', async ({ assert }) => {

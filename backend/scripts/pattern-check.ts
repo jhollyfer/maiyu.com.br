@@ -3,11 +3,20 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { CheckReport, type Finding } from './check-report.ts'
+import { CheckReport, type DocCitation, type Finding } from './check-report.ts'
+import {
+  type AnyAccountRoute,
+  PermissionRules,
+} from './pattern-check.permission-rules.ts'
+import {
+  type BouncerRequiredEntry,
+  RouteRules,
+} from './pattern-check.route-rules.ts'
 import {
   PatternRules,
   type Rule,
   type SourceFile,
+  type TreeRule,
 } from './pattern-check.rules.ts'
 
 /**
@@ -32,12 +41,19 @@ type Input = {
   readonly exceptions: ReadonlyArray<PatternException>
   readonly baseline: ReadonlyArray<BaselineEntry>
   readonly rules?: ReadonlyArray<Rule>
+  /** The whole-tree rules; a run with its own `rules` (a spec) gets none unless it passes them. */
+  readonly treeRules?: ReadonlyArray<TreeRule>
   /** The public sign-up validators the project listed in its config (DECISIONS.md #799). */
   readonly signupValidators?: ReadonlyArray<string>
+  /** The controllers the project says authorize per record (`BOUNCER_REQUIRED`, backend.md §4.6). */
+  readonly bouncerRequired?: ReadonlyArray<BouncerRequiredEntry>
+  /** The routes the project says any signed-in account calls (`ANY_ACCOUNT_ROUTES`, backend.md §4.14). */
+  readonly anyAccountRoutes?: ReadonlyArray<AnyAccountRoute>
 }
 
 const SECTION = 'backend.md §10'
 // `Dockerfile-production` too: `minio-outside-local` reads what the image is built from (tooling.md §8.4).
+// `.gitkeep` too: `required-directory` sees an empty folder by it (backend.md §1.1).
 const GIT_VARIABLES = [
   'GIT_DIR',
   'GIT_WORK_TREE',
@@ -45,7 +61,7 @@ const GIT_VARIABLES = [
   'GIT_PREFIX',
   'GIT_COMMON_DIR',
 ] as const
-const READ = /\.(ts|tsx|json)$|(^|\/)Dockerfile-production$/
+const READ = /\.(ts|tsx|json)$|(^|\/)(Dockerfile-production|\.gitkeep)$/
 
 /**
  * The single `pattern:check` engine (KIT.md §5): runs the catalog over the repository files,
@@ -54,11 +70,33 @@ const READ = /\.(ts|tsx|json)$|(^|\/)Dockerfile-production$/
 export class PatternCheck {
   static run(input: Input): Finding[] {
     const signup = input.signupValidators ?? []
+    const bouncer = input.bouncerRequired ?? []
+    const anyAccount = input.anyAccountRoutes ?? []
     const rules = input.rules ?? [
       ...PatternRules.CATALOG,
       ...PatternRules.publicSignup(signup),
+      PatternRules.signupConflict(input.files),
+      ...RouteRules.bouncerRequired(bouncer),
+      ...PermissionRules.permissionRequired(anyAccount),
+      PermissionRules.catalogLabels(input.files),
     ]
+    let treeRules = input.treeRules ?? [
+      ...PatternRules.TREE,
+      RouteRules.CONTROLLER_WITHOUT_ROUTE,
+    ]
+    if (input.rules && !input.treeRules) treeRules = []
     const raw: Finding[] = []
+    for (const rule of treeRules) {
+      for (const path of rule.paths(input.files)) {
+        raw.push({
+          file: path,
+          line: 1,
+          rule: rule.id,
+          section: rule.section,
+          message: rule.message,
+        })
+      }
+    }
     for (const rule of rules) {
       for (const file of input.files) {
         if (!rule.scope.test(file.path) || rule.exclude?.test(file.path))
@@ -70,6 +108,7 @@ export class PatternCheck {
             rule: rule.id,
             section: rule.section,
             message: PatternCheck.describe(rule, file, line),
+            ...PatternCheck.docOf(rule),
           })
         }
       }
@@ -95,6 +134,47 @@ export class PatternCheck {
             'backend/scripts/pattern-check.config.ts',
             'unknown-signup-validator',
             `\`${name}\` in PUBLIC_SIGNUP_VALIDATORS is not a \`vine.create\` (backend) or \`z.object\` (shared) validator: fix the name or remove it`,
+          ),
+        )
+    }
+
+    // A listed controller that does not exist is a false statement about the code: it fails too.
+    for (const entry of bouncer) {
+      if (!input.files.some((file) => file.path === entry.file))
+        findings.push(
+          PatternCheck.meta(
+            'backend/scripts/pattern-check.config.ts',
+            'bouncer-required-without-controller',
+            `\`${entry.file}\` in BOUNCER_REQUIRED is not a file of the repository: fix the path (from the repository root) or remove the entry`,
+          ),
+        )
+      if (!entry.reason.trim())
+        findings.push(
+          PatternCheck.meta(
+            'backend/scripts/pattern-check.config.ts',
+            'exception-without-reason',
+            `\`${entry.file}\` in BOUNCER_REQUIRED without a reason`,
+          ),
+        )
+    }
+
+    // An entry that names no route says nothing about the code, and would hide the next one.
+    const routeNames = PermissionRules.routeNames(input.files)
+    for (const entry of anyAccount) {
+      if (!routeNames.has(entry.route))
+        findings.push(
+          PatternCheck.meta(
+            'backend/scripts/pattern-check.config.ts',
+            'any-account-without-route',
+            `\`${entry.route}\` in ANY_ACCOUNT_ROUTES is not the \`.as()\` name of a route of \`start/\`: fix the name or remove the entry`,
+          ),
+        )
+      if (!entry.reason.trim())
+        findings.push(
+          PatternCheck.meta(
+            'backend/scripts/pattern-check.config.ts',
+            'exception-without-reason',
+            `\`${entry.route}\` in ANY_ACCOUNT_ROUTES without a reason`,
           ),
         )
     }
@@ -143,6 +223,101 @@ export class PatternCheck {
 
   static meta(file: string, rule: string, message: string): Finding {
     return { file, line: 1, rule, section: SECTION, message }
+  }
+
+  /**
+   * The doc decisions of a rule as its finding carries them: the id and the lib file, until `cited`
+   * reads the entry and the official URL. A rule that is not a doc decision adds nothing.
+   */
+  private static docOf(rule: Rule): Pick<Finding, 'doc'> {
+    if (!rule.doc) return {}
+
+    return {
+      doc: rule.doc.map((id) => ({
+        id,
+        doc: `_doc-lib/${id.slice(0, id.lastIndexOf('#'))}.md`,
+        url: '',
+      })),
+    }
+  }
+
+  /**
+   * The findings with the entry and the official URL of each doc decision, asked once for all of
+   * them. An id the lookup does not answer keeps the lib file: the finding still says where to read.
+   */
+  static cited(
+    findings: ReadonlyArray<Finding>,
+    lookup: (ids: ReadonlyArray<string>) => ReadonlyArray<DocCitation>,
+  ): Finding[] {
+    const ids = [
+      ...new Set(
+        findings.flatMap((finding) => (finding.doc ?? []).map((c) => c.id)),
+      ),
+    ]
+    if (ids.length === 0) return [...findings]
+    const known = new Map(
+      lookup(ids)
+        .filter((cite) => cite.doc)
+        .map((cite) => [cite.id, cite]),
+    )
+
+    return findings.map((finding) => {
+      if (!finding.doc) return finding
+
+      return {
+        ...finding,
+        doc: finding.doc.map((cite) => known.get(cite.id) ?? cite),
+      }
+    })
+  }
+
+  /**
+   * The lookup `cited` takes: `scripts/doclib-check.mjs --cite` of the repository root, the one
+   * reader of `_doc-lib/` (`_standards/tooling.md` §11.3), so the bullet format is parsed in one
+   * place. A project without the runner, or a runner that fails, answers nothing: the citation is
+   * a pointer, never a reason for `pattern:check` to fail.
+   */
+  static citations(
+    root: string,
+  ): (ids: ReadonlyArray<string>) => ReadonlyArray<DocCitation> {
+    return (ids) => {
+      const runner = join(root, 'scripts/doclib-check.mjs')
+      if (!existsSync(runner)) return []
+      try {
+        const out: unknown = JSON.parse(
+          execFileSync(
+            process.execPath,
+            [runner, `--root=${root}`, '--cite', ...ids],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+          ),
+        )
+
+        return PatternCheck.docCitations(out)
+      } catch {
+        return []
+      }
+    }
+  }
+
+  /** What `--cite` printed, narrowed from `unknown`: only whole `{ id, doc, url }` entries. */
+  static docCitations(value: unknown): ReadonlyArray<DocCitation> {
+    if (!Array.isArray(value)) return []
+
+    return value.flatMap((item: unknown) => {
+      if (
+        item &&
+        typeof item === 'object' &&
+        'id' in item &&
+        'doc' in item &&
+        'url' in item &&
+        typeof item.id === 'string' &&
+        typeof item.doc === 'string' &&
+        typeof item.url === 'string'
+      )
+        return [{ id: item.id, doc: item.doc, url: item.url }]
+
+      return []
+    })
   }
 
   /**
@@ -218,8 +393,17 @@ export class PatternCheck {
       signupValidators: PatternCheck.names(
         PatternCheck.optional(config, 'PUBLIC_SIGNUP_VALIDATORS'),
       ),
+      bouncerRequired: PatternCheck.bouncerEntries(
+        PatternCheck.optional(config, 'BOUNCER_REQUIRED'),
+      ),
+      anyAccountRoutes: PatternCheck.anyAccountEntries(
+        PatternCheck.optional(config, 'ANY_ACCOUNT_ROUTES'),
+      ),
     })
-    process.exitCode = CheckReport.print('pattern:check', findings)
+    process.exitCode = CheckReport.print(
+      'pattern:check',
+      PatternCheck.cited(findings, PatternCheck.citations(root)),
+    )
   }
 
   /**
@@ -247,6 +431,54 @@ export class PatternCheck {
         )
 
       return item
+    })
+  }
+
+  /** The `BOUNCER_REQUIRED` list: an array of `{ file, reason }`, narrowed from `unknown`. */
+  static bouncerEntries(value: unknown): ReadonlyArray<BouncerRequiredEntry> {
+    if (!Array.isArray(value))
+      throw new Error(
+        'pattern:check: BOUNCER_REQUIRED is an array of { file, reason }',
+      )
+
+    return value.map((item: unknown) => {
+      if (
+        item &&
+        typeof item === 'object' &&
+        'file' in item &&
+        'reason' in item &&
+        typeof item.file === 'string' &&
+        typeof item.reason === 'string'
+      )
+        return { file: item.file, reason: item.reason }
+
+      throw new Error(
+        'pattern:check: every BOUNCER_REQUIRED entry is `{ file, reason }` (strings), one controller from the repository root; a `path` RegExp per folder is the old shape: list each controller',
+      )
+    })
+  }
+
+  /** The `ANY_ACCOUNT_ROUTES` list: an array of `{ route, reason }`, narrowed from `unknown`. */
+  static anyAccountEntries(value: unknown): ReadonlyArray<AnyAccountRoute> {
+    if (!Array.isArray(value))
+      throw new Error(
+        'pattern:check: ANY_ACCOUNT_ROUTES is an array of { route, reason }',
+      )
+
+    return value.map((item: unknown) => {
+      if (
+        item &&
+        typeof item === 'object' &&
+        'route' in item &&
+        'reason' in item &&
+        typeof item.route === 'string' &&
+        typeof item.reason === 'string'
+      )
+        return { route: item.route, reason: item.reason }
+
+      throw new Error(
+        'pattern:check: every ANY_ACCOUNT_ROUTES entry is `{ route, reason }` (strings), the `.as()` name of one route',
+      )
     })
   }
 

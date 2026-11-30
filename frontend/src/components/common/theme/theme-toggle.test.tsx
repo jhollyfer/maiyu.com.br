@@ -2,7 +2,7 @@
 
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { ThemeProvider } from '#/components/common/theme/theme-provider'
 import { ThemeToggle } from '#/components/common/theme/theme-toggle'
@@ -10,21 +10,7 @@ import { THEME_COOKIE } from '#/lib/theme'
 import type { Theme } from '#/lib/theme'
 import { m } from '#/paraglide/messages'
 
-vi.mock('@tanstack/react-router', () => ({
-  ScriptOnce: () => null,
-}))
-
-// jsdom has no `matchMedia`, which the `system` theme reads to resolve light or dark.
-beforeEach(() => {
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }))
-})
-
 afterEach(() => {
-  vi.unstubAllGlobals()
   document.documentElement.className = ''
   document.cookie = `${THEME_COOKIE}=; max-age=0; path=/`
 })
@@ -97,5 +83,7 @@ describe('ThemeToggle', () => {
     )
 
     expect(document.cookie).toContain(`${THEME_COOKIE}=system`)
+    // No class: the `dark` variant of styles.css follows `prefers-color-scheme` (DECISIONS.md #915).
+    expect(document.documentElement.className).toBe('')
   })
 })

@@ -50,15 +50,15 @@ uma destas linhas está errada. Cada linha aponta a entrada e a página de onde 
 
 ### Distribuição
 
-- **Obtenha o servidor compilando o código-fonte (`go install` ou `go build`, Go 1.24 ou maior); não conte com binário nem imagem da comunidade.** A edição comunitária passou a ser só código-fonte, e os binários legados não recebem atualização. [`#minio/minio`](https://raw.githubusercontent.com/minio/minio/master/README.md)
-- **Imagem de container se monta com o `Dockerfile` do repositório, depois de compilar o binário.** O README manda compilar antes e só então rodar `docker build`. [`#minio/minio`](https://raw.githubusercontent.com/minio/minio/master/README.md)
-- **Use o `mc` de versão lançada no mesmo dia ou depois da versão do servidor.** O cliente sai separado, e a distância entre as versões traz aviso, erro ou flag ausente. [`#reference/minio-mc`](https://raw.githubusercontent.com/minio/docs/main/source/reference/minio-mc.rst)
+- **Obtenha o servidor compilando o código-fonte (`go install` ou `go build`, Go 1.24 ou maior); não conte com binário nem imagem da comunidade.** A edição comunitária passou a ser só código-fonte, e os binários legados não recebem atualização. [`#minio/minio`](https://raw.githubusercontent.com/minio/minio/master/README.md) `minio#1`
+- **Imagem de container se monta com o `Dockerfile` do repositório, depois de compilar o binário.** O README manda compilar antes e só então rodar `docker build`. [`#minio/minio`](https://raw.githubusercontent.com/minio/minio/master/README.md) `minio#2`
+- **Use o `mc` de versão lançada no mesmo dia ou depois da versão do servidor.** O cliente sai separado, e a distância entre as versões traz aviso, erro ou flag ausente. [`#reference/minio-mc`](https://raw.githubusercontent.com/minio/docs/main/source/reference/minio-mc.rst) `minio#3`
 
 ### Credencial e porta
 
-- **Defina `MINIO_ROOT_USER` e `MINIO_ROOT_PASSWORD` próprios.** Sem eles o servidor sobe com `minioadmin:minioadmin`, e a doc recomenda valor não padrão em qualquer ambiente. [`#container/single-node-single-drive`](https://raw.githubusercontent.com/minio/docs/main/source/includes/common/common-deploy.rst), [`#minio/minio`](https://raw.githubusercontent.com/minio/minio/master/README.md)
-- **Console em porta própria por `--console-address`.** O exemplo oficial fixa a API em 9000 e o console em 9001. [`#container/single-node-single-drive`](https://raw.githubusercontent.com/minio/docs/main/source/includes/container/steps-deploy-minio-single-node-single-drive.rst)
-- **O root tem permissão total sobre a API S3 e a administrativa; a aplicação usa outro usuário.** É o que o comentário do arquivo de ambiente oficial diz do root. [`#container/single-node-single-drive`](https://raw.githubusercontent.com/minio/docs/main/source/includes/common/common-deploy.rst)
+- **Defina `MINIO_ROOT_USER` e `MINIO_ROOT_PASSWORD` próprios.** Sem eles o servidor sobe com `minioadmin:minioadmin`, e a doc recomenda valor não padrão em qualquer ambiente. [`#container/single-node-single-drive`](https://raw.githubusercontent.com/minio/docs/main/source/includes/common/common-deploy.rst), [`#minio/minio`](https://raw.githubusercontent.com/minio/minio/master/README.md) `minio#4`
+- **Console em porta própria por `--console-address`.** O exemplo oficial fixa a API em 9000 e o console em 9001. [`#container/single-node-single-drive`](https://raw.githubusercontent.com/minio/docs/main/source/includes/container/steps-deploy-minio-single-node-single-drive.rst) `minio#5`
+- **O root tem permissão total sobre a API S3 e a administrativa; a aplicação usa outro usuário.** É o que o comentário do arquivo de ambiente oficial diz do root. [`#container/single-node-single-drive`](https://raw.githubusercontent.com/minio/docs/main/source/includes/common/common-deploy.rst) `minio#6`
 
 ---
 

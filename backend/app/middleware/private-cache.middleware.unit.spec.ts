@@ -12,9 +12,14 @@ import PrivateCacheMiddleware from '#middleware/private-cache.middleware'
  * plays the route.
  */
 test.group('private-cache middleware', () => {
-  async function run(route: (context: HttpContext) => void) {
+  async function run(
+    route: (context: HttpContext) => void,
+    headers: Record<string, string> = {},
+  ) {
     const middleware = await app.container.make(PrivateCacheMiddleware)
     const context = await testUtils.createHttpContext()
+    for (const [name, value] of Object.entries(headers))
+      context.request.request.headers[name] = value
 
     await middleware.handle(context, async () => route(context))
 
@@ -38,6 +43,22 @@ test.group('private-cache middleware', () => {
     assert,
   }) => {
     const cacheControl = await run(() => {})
+
+    assert.isUndefined(cacheControl)
+  })
+
+  test('a request with Authorization is private and not stored', async ({
+    assert,
+  }) => {
+    const cacheControl = await run(() => {}, {
+      authorization: 'Bearer token',
+    })
+
+    assert.equal(cacheControl, 'private, no-store')
+  })
+
+  test('an empty Authorization is not a credential', async ({ assert }) => {
+    const cacheControl = await run(() => {}, { authorization: '' })
 
     assert.isUndefined(cacheControl)
   })

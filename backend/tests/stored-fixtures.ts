@@ -35,7 +35,10 @@ export class Stored {
   }
 
   /** Points the user's avatar at the file, as saving the profile does. */
-  static async attachAvatar(userId: string, storageId: string): Promise<void> {
+  static async attachAvatar(
+    userId: string,
+    storageId: string | null,
+  ): Promise<void> {
     await UserModel.query().where('id', userId).update({ avatarId: storageId })
   }
 }

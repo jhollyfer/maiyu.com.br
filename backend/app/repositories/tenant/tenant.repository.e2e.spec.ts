@@ -131,3 +131,25 @@ test.group('TenantRepository (lucid) > resolveSingle', (group) => {
     assert.equal((await tenants.resolveSingle('gemeo'))?.tenantId, active.id)
   })
 })
+
+/**
+ * The prefix query against Postgres (DECISIONS.md #965): a wrong `where` (another city, `ILIKE`
+ * that misses the prefix) would pass with the in-memory double alone.
+ */
+test.group('TenantRepository (lucid) > slugsStartingWith', (group) => {
+  group.each.setup(() => resetDatabase())
+
+  test('lists the slugs of the city that start with the prefix, inactive ones included', async ({
+    assert,
+  }) => {
+    const tenants = await app.container.make(TenantLucidRepository)
+    const first = await Tenants.create({ slug: 'padaria' })
+    await Tenants.create({ slug: 'padaria-2', status: ACTIVE_STATUS.INACTIVE })
+    await Tenants.create({ slug: 'mercado' })
+    await Tenants.create({ slug: 'padaria-3', citySlug: 'tabatinga' })
+
+    const slugs = await tenants.slugsStartingWith(first.cityId, 'padaria')
+
+    assert.sameMembers([...slugs], ['padaria', 'padaria-2'])
+  })
+})

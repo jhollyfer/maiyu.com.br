@@ -12,12 +12,24 @@ import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
+import { FirstCycle } from './eslint/first-cycle.js'
+import { slop, slopNotice } from './eslint/slop.js'
+
 // `new` allowlist by symbol (backend.md §2.1). Empty, the `:not` becomes `^()$`, which matches no name.
 const NEW_ALLOWLIST = ['AbortController']
 
 const NEW_SELECTOR =
   'NewExpression[callee.name=/(Service|UseCase|Policy|Controller|Repository|Seeder)$/]' +
   `:not([callee.name=/^(${NEW_ALLOWLIST.join('|')})$/])`
+
+// `.then` only by `await` (`tooling.md` §4.1, `backend.md` §2 item 8): the chain hides the error path and
+// reads out of order. `Promise.resolve().then(fn)` schedules a microtask and chains no result, so it
+// stays (_doc-lib/eslint.md#docs/latest/rules/no-restricted-syntax).
+const THEN_RULE = {
+  selector:
+    "CallExpression[callee.property.name='then']:not([callee.object.callee.object.name='Promise'][callee.object.callee.property.name='resolve'])",
+  message: 'Use await, não .then (tooling.md §4.1).',
+}
 
 const NEW_RULE = {
   selector: NEW_SELECTOR,
@@ -74,6 +86,31 @@ const CATALOG_SIZE = [
   },
 ]
 
+/**
+ * A file download is an `<a href>` (`StorageDownload.href(id)`, `frontend.md` §4): the route
+ * answers `302` to the bucket, and a `fetch` (or the API client) would follow it and bring the
+ * binary into JavaScript, where the original name is lost.
+ */
+const STORAGE_DOWNLOAD_MESSAGE =
+  'Download de arquivo é `<a href={StorageDownload.href(id)}>` (`lib/storage-download.ts`), nunca `fetch` nem o cliente da API: o 302 para o bucket traria o binário para o JavaScript e o nome original se perde (frontend.md §4).'
+const STORAGE_DOWNLOAD = [
+  {
+    selector:
+      'CallExpression[callee.name="fetch"] > Literal.arguments:first-child[value=/storages.+download/]',
+    message: STORAGE_DOWNLOAD_MESSAGE,
+  },
+  {
+    selector:
+      'CallExpression[callee.name="fetch"] > TemplateLiteral.arguments:first-child:has(> TemplateElement[value.raw=/storages/]) > TemplateElement[value.raw=/.download$/]',
+    message: STORAGE_DOWNLOAD_MESSAGE,
+  },
+  {
+    selector:
+      'CallExpression[callee.property.name="get"] > Literal.arguments:first-child[value=/^.storages.:id.download$/]',
+    message: STORAGE_DOWNLOAD_MESSAGE,
+  },
+]
+
 const RAW_INTERACTIVE = [
   {
     selector: `JSXOpeningElement[name.name=/^(${RAW_ELEMENTS})$/]${NOT_THE_RENDER_PROP}`,
@@ -107,15 +144,17 @@ const RAW_INTERACTIVE = [
 // `redirect()` and that has no `pendingComponent`: a loader that only throws (the wildcard `$.tsx`, a
 // redirect) fetches nothing, so there is nothing to draw. The second and third are the full-screen
 // spinner as the route's own pending, as the component or inside a function, which only the router's
-// root fallback uses. The fourth is the `Outlet` as the pending of a layout whose server HTML has no
-// shell (`ssr: 'data-only'`, `false`); the fifth, a listing loader that waits when only the search
+// root fallback uses. The fourth is the `Outlet` as the pending of a layout whose own component is not
+// the `Outlet` (it mounts a provider or a shell the child needs; DECISIONS.md #827); the first one lets
+// pass only a loader whose whole body is `CityGuard.require(...)` (a cached catalog read, the `$city`
+// layout), never one that does more after it; the fifth, a listing loader that waits when only the search
 // changed.
 const ROUTE_PENDING = [
   {
     selector:
-      'CallExpression[callee.type="CallExpression"][callee.callee.name="createFileRoute"] > ObjectExpression:has(> Property[key.name="loader"]:has(CallExpression:not([callee.name=/^(notFound|redirect)$/]))):not(:has(> Property[key.name="pendingComponent"]))',
+      'CallExpression[callee.type="CallExpression"][callee.callee.name="createFileRoute"] > ObjectExpression:has(> Property[key.name="loader"]:has(CallExpression:not([callee.name=/^(notFound|redirect)$/]))):not(:has(> Property[key.name="pendingComponent"])):not(:has(> Property[key.name="loader"]:matches([value.body.callee.object.name="CityGuard"][value.body.callee.property.name="require"], [value.body.body.length=1][value.body.body.0.type="ReturnStatement"][value.body.body.0.argument.callee.object.name="CityGuard"][value.body.body.0.argument.callee.property.name="require"], [value.body.body.length=1][value.body.body.0.type="ReturnStatement"][value.body.body.0.argument.type="AwaitExpression"][value.body.body.0.argument.argument.callee.object.name="CityGuard"][value.body.body.0.argument.argument.callee.property.name="require"])))',
     message:
-      'Rota com `loader` que busca dado sem `pendingComponent`: declare o esqueleto no formato da tela final (TableSkeleton, DetailSkeleton, FormShellSkeleton ou `-components/<nome>-skeleton.tsx`), ou `Outlet` num layout sem tela própria (frontend.md §5, DECISIONS.md #808).',
+      'Rota com `loader` que busca dado sem `pendingComponent`: declare o esqueleto no formato da tela final (TableSkeleton, DetailSkeleton, FormShellSkeleton ou `-components/<nome>-skeleton.tsx`), ou `Outlet` num layout cujo `component` é o próprio `Outlet` (frontend.md §5, DECISIONS.md #808, #827).',
   },
   {
     selector:
@@ -131,15 +170,108 @@ const ROUTE_PENDING = [
   },
   {
     selector:
-      'CallExpression[callee.type="CallExpression"][callee.callee.name="createFileRoute"] > ObjectExpression:has(> Property[key.name="pendingComponent"][value.name="Outlet"]):has(> :matches(Property[key.name="ssr"][value.value="data-only"], Property[key.name="ssr"][value.raw="false"]))',
+      'CallExpression[callee.type="CallExpression"][callee.callee.name="createFileRoute"] > ObjectExpression:has(> Property[key.name="pendingComponent"][value.name="Outlet"]):not(:has(> Property[key.name="component"][value.name="Outlet"]))',
     message:
-      "Layout com `ssr: 'data-only'` ou `false` não usa `pendingComponent: Outlet`: o servidor desenha o filho sem a casca, e a hidratação troca o DOM depois (foco perdido, tela que pula). Sem `pendingComponent`, vale o fallback raiz (frontend.md §5, DECISIONS.md #814).",
+      'Layout cujo `component` não é o `Outlet` não usa `pendingComponent: Outlet`: o pending é desenhado fora do `component`, então o filho nasce sem o provider ou a casca do layout e a hidratação diverge (React #418). Sem `pendingComponent`, vale o fallback raiz (frontend.md §5, DECISIONS.md #814, #827).',
   },
   {
     selector:
       'CallExpression[callee.type="CallExpression"][callee.callee.name="createFileRoute"] > ObjectExpression:has(> Property[key.name="validateSearch"]):has(> Property[key.name="loaderDeps"]):has(> Property[key.name="loader"]:has(CallExpression:not([callee.name=/^(notFound|redirect)$/]))):not(:has(> Property[key.name="loader"]:has(Identifier[name="cause"]))):not(:has(> Property[key.name="loader"]:has(Identifier[name="params"])))',
     message:
       "Listagem com `loaderDeps` e `loader` que busca dado sem olhar `cause`: busca, filtro e página caem em `cause === 'stay'`, e o loader que espera desmonta a tela (campo de busca incluso) sob o esqueleto. Não vale para detalhe (loader que usa `params`). Devolva `undefined` no `stay` e deixe a tela (`useQuery` com `placeholderData: keepPreviousData`) buscar (frontend.md §5, DECISIONS.md #814).",
+  },
+]
+
+// The data layer, written one way (frontend.md §2.1, §2.3, §3.3; DECISIONS.md #1090, #1092). The path of
+// an API call is the Tuyau pattern literal with the id in `params`, never assembled by hand: a template
+// literal, `concat` or `+` as the path skips the encoding and the registry's typing. `loaderDeps` that
+// hands back the whole search reloads the route on every key the loader does not read
+// (_doc-lib/tanstack-router.md#guide/data-loading, `tanstack-router#27`): it is `ListDeps.of(schema,
+// search)` or the keys the loader uses.
+const API_CALL =
+  'CallExpression[callee.object.name="api"][callee.property.name=/^(get|post|put|patch|delete)$/]'
+const DATA_LAYER = [
+  {
+    selector: `${API_CALL} > :matches(TemplateLiteral[expressions.length>0], BinaryExpression[operator="+"], CallExpression[callee.property.name="concat"]):first-child`,
+    message:
+      "Caminho da API é o padrão literal do Tuyau, com o id em `params` (`api.get('/posts/:id', { params: { id } })`); id concatenado na URL não passa pela codificação nem pelo registro (frontend.md §3.3).",
+  },
+  {
+    selector:
+      'Property[key.name="loaderDeps"] > ArrowFunctionExpression:matches([body.type="Identifier"][body.name="search"], [body.type="MemberExpression"][body.property.name="search"])',
+    message:
+      '`loaderDeps` devolve só o que o `loader` usa: `ListDeps.of(<Validator>, search)` na listagem, nunca o `search` inteiro (frontend.md §2.1, _doc-lib/tanstack-router.md#guide/data-loading).',
+  },
+]
+
+// The clock read while rendering (frontend.md §9.2, DECISIONS.md #1093): the server renders at one
+// instant and the browser hydrates at another, so `Date.now()` or `new Date()` in a component body or
+// in the JSX gives two texts and React #418 (_doc-lib/tanstack-start.md#guide/hydration-errors,
+// https://raw.githubusercontent.com/TanStack/router/main/docs/start/framework/react/guide/hydration-errors.md).
+// The line is the régua's (§3.2): "render do SSR não lê nada que só existe no cliente". What runs in
+// the render is charged, wherever it is written: the component body, the JSX outside an `on<Event>`
+// prop (a `.map()` callback there runs in the render), and the function React calls while rendering,
+// the lazy initializer of `useState`/`useReducer` and the factory of `useMemo`. `useState(new Date())`
+// is the same read and is charged too: the state is born different on each side. Any other function
+// inside the component (the handler, the effect) runs only in the browser and passes. A date to show
+// comes from the record or the loader (`currentLocalYear()` of `lib/i18n.ts` is read there); "now"
+// that must be shown waits for `useHydrated()`.
+const CLOCK_CALL =
+  ':matches(CallExpression[callee.object.name="Date"][callee.property.name="now"], NewExpression[callee.name="Date"][arguments.length=0])'
+const COMPONENT =
+  ':matches(FunctionDeclaration[id.name=/^[A-Z]/], VariableDeclarator[id.name=/^[A-Z]/] > ArrowFunctionExpression)'
+const RENDER_HOOK =
+  'CallExpression:matches([callee.name=/^(useState|useReducer|useMemo)$/], [callee.property.name=/^(useState|useReducer|useMemo)$/])'
+const RENDER_CLOCK = [
+  {
+    selector: `${RENDER_HOOK} > :function ${CLOCK_CALL}`,
+    message:
+      'Relógio lido no render: o inicializador de `useState`/`useReducer` e a fábrica do `useMemo` rodam no render, no servidor e no navegador, em instantes diferentes (React #418). Use a data do registro ou do loader, ou leia o "agora" depois de `useHydrated()` (frontend.md §9.2).',
+  },
+  {
+    selector: `${COMPONENT} ${CLOCK_CALL}:not(${COMPONENT} :function *):not(JSXExpressionContainer *)`,
+    message:
+      'Relógio lido no render: o servidor e o navegador leem instantes diferentes e a hidratação diverge (React #418). Use a data do registro ou do loader, ou leia o "agora" depois de `useHydrated()` (frontend.md §9.2).',
+  },
+  {
+    selector: `JSXExpressionContainer ${CLOCK_CALL}:not(JSXAttribute[name.name=/^on[A-Z]/] *)`,
+    message:
+      'Relógio lido no JSX: o servidor e o navegador leem instantes diferentes e a hidratação diverge (React #418). Só o que está sob um handler (`onClick`, `onSubmit`) lê o relógio; a data vem do registro ou do loader (frontend.md §9.2).',
+  },
+]
+
+// Where state lives (frontend.md §2): `localStorage` only through `lib/local-store.ts`, which reads it
+// after hydration and survives the private window that throws. A raw read in a component breaks the SSR
+// (no `window`) or the hydration (the server rendered without it). The cache is invalidated by naming the
+// resource (`invalidate.ts`), never with a raw key: the map of `_query-keys.ts` knows the dependents
+// (DECISIONS.md #1090). `RESTRICTED_PROPERTIES` is repeated in the blocks that exempt one of them, because
+// flat config replaces the rule options.
+const XSS_PROPERTIES = [
+  { property: 'innerHTML', message: 'XSS: renderize pelo React.' },
+  {
+    property: 'insertAdjacentHTML',
+    message: 'XSS: renderize pelo React.',
+  },
+]
+const LOCAL_STORAGE_MESSAGE =
+  '`localStorage` só por `lib/local-store.ts` (`LocalStore`), lido depois da hidratação (frontend.md §2).'
+const STORAGE_PROPERTIES = [
+  {
+    object: 'window',
+    property: 'localStorage',
+    message: LOCAL_STORAGE_MESSAGE,
+  },
+  {
+    object: 'globalThis',
+    property: 'localStorage',
+    message: LOCAL_STORAGE_MESSAGE,
+  },
+]
+const INVALIDATION_PROPERTIES = [
+  {
+    property: 'invalidateQueries',
+    message:
+      "Invalidação pelo nome do recurso (`invalidate: '<módulo>.<recurso>'`, `useInvalidate()`, `ResourceInvalidation.run`), resolvida pelo `keyFamilies` de `_query-keys.ts`; `invalidateQueries` com chave crua só em `invalidate.ts` (frontend.md §2.3).",
   },
 ]
 
@@ -193,6 +325,60 @@ const OUTSIDE_THE_HOUSE = [
   },
 ]
 
+// What makes an E2E spec lie (frontend.md §11.2, DECISIONS.md #931). A `.catch()` that answers
+// `null`, `undefined` or nothing swallows the failure the spec exists to see. `unroute(url, () => ...)`
+// with a fresh function removes nothing: Playwright removes the route of *that* handler, by identity,
+// and the old mock keeps answering the next test (_doc-lib/playwright.md#docs/network,
+// https://playwright.dev/docs/api/class-page#page-unroute). `waitForTimeout` is the plugin's
+// `playwright/no-wait-for-timeout`, in the `e2e/**` block below.
+const E2E_SWALLOWED_CATCH =
+  'CallExpression[callee.property.name="catch"] > :matches(ArrowFunctionExpression, FunctionExpression)'
+const E2E_SWALLOWED_MESSAGE =
+  'E2E não engole falha: um `.catch()` que devolve `null`, `undefined`, `false`, `void 0` ou nada esconde o erro que o teste devia ver; deixe a promessa reprovar ou faça a asserção (frontend.md §11.2).'
+const E2E_FLAKY = [
+  // `() => null`, `() => false`: the literal the arrow answers.
+  {
+    selector: `${E2E_SWALLOWED_CATCH}[body.type="Literal"][body.raw=/^(null|false)$/]`,
+    message: E2E_SWALLOWED_MESSAGE,
+  },
+  {
+    selector: `${E2E_SWALLOWED_CATCH}[body.type="Identifier"][body.name="undefined"]`,
+    message: E2E_SWALLOWED_MESSAGE,
+  },
+  {
+    selector: `${E2E_SWALLOWED_CATCH}[body.type="UnaryExpression"][body.operator="void"]`,
+    message: E2E_SWALLOWED_MESSAGE,
+  },
+  // `function () { return null }`: a body that only returns one of the above, or nothing.
+  {
+    selector: `${E2E_SWALLOWED_CATCH} > BlockStatement[body.length=1] > ReturnStatement:matches(:not([argument]), [argument.type="Literal"][argument.raw=/^(null|false)$/], [argument.type="Identifier"][argument.name="undefined"], [argument.type="UnaryExpression"][argument.operator="void"])`,
+    message: E2E_SWALLOWED_MESSAGE,
+  },
+  // `() => {}` and `function () {}`: an empty body.
+  {
+    selector: `${E2E_SWALLOWED_CATCH}[body.type="BlockStatement"][body.body.length=0]`,
+    message: E2E_SWALLOWED_MESSAGE,
+  },
+  {
+    selector:
+      'CallExpression[callee.property.name="unroute"] > :matches(ArrowFunctionExpression, FunctionExpression)',
+    message:
+      '`unroute` com função nova não remove nada: o Playwright tira a rota daquele handler, por identidade. Guarde o handler numa constante e passe a mesma, ou chame `unroute(url)` sem handler (frontend.md §11.2).',
+  },
+]
+
+// `../../` never leaves the resource (`typescript.md` §9): the rest goes by alias. What sits at the app
+// root outside the source tree (`messages/`, `project.inlang/`, `resources/`) has no alias, so it stays,
+// from any depth: the lookahead skips the further `../` before the folder. No `..` segment may follow
+// the folder, or `../../resources/../app/core/x.js` would walk back in through the exception
+// (_doc-lib/eslint.md#docs/latest/rules/no-restricted-imports, `regex`).
+const PARENT_OF_PARENT = {
+  regex:
+    '^\\.\\./\\.\\./(?!(?:\\.\\./)*(?:messages|project\\.inlang|resources)/(?!(?:.*/)?\\.\\.(?:/|$)))',
+  message:
+    'Import relativo só dentro do recurso; o resto por alias (typescript.md §9).',
+}
+
 const OUTSIDE_PATTERNS = [
   {
     group: [
@@ -212,15 +398,19 @@ const OUTSIDE_PATTERNS = [
     ],
     message: 'Biblioteca fora da casa (tooling.md §0.1).',
   },
+  ...FirstCycle.when(PARENT_OF_PARENT),
 ]
 
-export default defineConfig([
+const config = defineConfig([
   {
     // Generated output: the Router plugin rewrites `routeTree.gen.ts` and Paraglide writes
     // `src/paraglide/` on every build; neither is in the tsconfig, so `projectService` would turn
     // each file into a parser error.
     ignores: [
       'eslint.config.js',
+      'eslint/**',
+      'eslint.enforce.config.js',
+      'eslint.notice.config.js',
       'prettier.config.js',
       'src/routeTree.gen.ts',
       'src/paraglide/**',
@@ -286,15 +476,14 @@ export default defineConfig([
         'error',
         { paths: OUTSIDE_THE_HOUSE, patterns: OUTSIDE_PATTERNS },
       ],
-      'no-restricted-syntax': ['error', NEW_RULE],
-      'no-restricted-properties': [
+      'no-restricted-syntax': [
         'error',
-        { property: 'innerHTML', message: 'XSS: renderize pelo React.' },
-        {
-          property: 'insertAdjacentHTML',
-          message: 'XSS: renderize pelo React.',
-        },
+        NEW_RULE,
+        ...FirstCycle.when(THEN_RULE),
+        ...STORAGE_DOWNLOAD,
+        ...DATA_LAYER,
       ],
+      'no-restricted-properties': ['error', ...XSS_PROPERTIES],
       'no-eval': 'error',
       'no-new-func': 'error',
       '@typescript-eslint/no-implied-eval': 'error',
@@ -356,7 +545,15 @@ export default defineConfig([
       'src/lib/highlighter.tsx',
     ],
     rules: {
-      'no-restricted-syntax': ['error', NEW_RULE, ...RAW_INTERACTIVE],
+      'no-restricted-syntax': [
+        'error',
+        NEW_RULE,
+        ...FirstCycle.when(THEN_RULE),
+        ...STORAGE_DOWNLOAD,
+        ...RAW_INTERACTIVE,
+        ...DATA_LAYER,
+        ...RENDER_CLOCK,
+      ],
     },
   },
   {
@@ -368,8 +565,59 @@ export default defineConfig([
       'no-restricted-syntax': [
         'error',
         NEW_RULE,
+        ...FirstCycle.when(THEN_RULE),
+        ...STORAGE_DOWNLOAD,
         ...RAW_INTERACTIVE,
         ...ROUTE_PENDING,
+        ...DATA_LAYER,
+        ...RENDER_CLOCK,
+      ],
+    },
+  },
+  {
+    // The app's own code: `localStorage` through `local-store.ts` and invalidation by resource name.
+    // Tests stub storage and spy on the client, so they stay out.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'localStorage', message: LOCAL_STORAGE_MESSAGE },
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...XSS_PROPERTIES,
+        ...STORAGE_PROPERTIES,
+        ...INVALIDATION_PROPERTIES,
+      ],
+    },
+  },
+  {
+    // The one home of `localStorage` (frontend.md §2).
+    files: ['src/lib/local-store.ts'],
+    rules: {
+      'no-restricted-globals': 'off',
+      'no-restricted-properties': [
+        'error',
+        ...XSS_PROPERTIES,
+        ...INVALIDATION_PROPERTIES,
+      ],
+    },
+  },
+  {
+    // The homes of a raw invalidation: the resolver of named resources; the optimistic list cache,
+    // whose reconciliation refetches the exact list prefix it wrote (_doc-lib/tanstack-query.md#guides/optimistic-updates);
+    // and the account mutations, where a tenant switch makes every key of the session stale at once.
+    files: [
+      'src/integrations/tanstack-query/invalidate.ts',
+      'src/integrations/tanstack-query/list-cache.ts',
+      'src/integrations/tanstack-query/mutations/account.ts',
+    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...XSS_PROPERTIES,
+        ...STORAGE_PROPERTIES,
       ],
     },
   },
@@ -385,6 +633,9 @@ export default defineConfig([
       'src/lib/highlighter.tsx',
     ],
     rules: {
+      // `.then` is house style too: the registry's `code-block.tsx` and `use-highlighted-code.ts`
+      // chain one, and the project cannot edit them. The `new` ban stays (`DECISIONS.md` #1063).
+      'no-restricted-syntax': ['error', NEW_RULE],
       'import-x/order': 'off',
       'no-ternary': 'off',
       '@typescript-eslint/consistent-type-assertions': 'off',
@@ -442,6 +693,51 @@ export default defineConfig([
       'playwright/no-networkidle': 'error',
       'playwright/no-focused-test': 'error',
       'playwright/no-skipped-test': 'error',
+      // The fixtures of `e2e/support/test.ts` named `expect<What>` (`expectScreen`,
+      // `expectNoBlockingViolations`...) assert inside: a test that only calls them has its
+      // assertions. Same severity as the recommended config; the option is the plugin's
+      // (`assertFunctionPatterns`, read in the installed `eslint-plugin-playwright`: not in `_doc-lib`).
+      'playwright/expect-expect': [
+        'warn',
+        { assertFunctionPatterns: ['^expect[A-Z]'] },
+      ],
+      // Flat config replaces the rule options, so the `new` selector is repeated here.
+      'no-restricted-syntax': [
+        'error',
+        NEW_RULE,
+        ...FirstCycle.when(THEN_RULE),
+        ...E2E_FLAKY,
+      ],
     },
   },
+  // The design lint, in its own file and last (`frontend.md` §6, DECISIONS.md #1190).
+  ...FirstCycle.when(...slop),
 ])
+
+export default config
+
+/**
+ * `lint:notice` (`eslint.notice.config.js`): the rules in their first sync cycle, as `warn`, with the
+ * same exemptions the config above gives them (`_standards/tooling.md` §11.5, DECISIONS.md #1251).
+ */
+export const notice = FirstCycle.notice({
+  config,
+  ignores: [
+    'src/routeTree.gen.ts',
+    'src/paraglide/**',
+    '.output/**',
+    '.tanstack/**',
+    'playwright-report/**',
+    'test-results/**',
+  ],
+  syntax: [THEN_RULE],
+  // The registry's output chains a `.then` the project cannot edit (the `ui/` block above).
+  syntaxExempt: [
+    'src/components/ui/**/*.tsx',
+    'src/hooks/use-mobile.ts',
+    'src/hooks/use-highlighted-code.ts',
+    'src/lib/highlighter.tsx',
+  ],
+  patterns: [PARENT_OF_PARENT],
+  blocks: slopNotice,
+})

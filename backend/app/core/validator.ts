@@ -11,6 +11,11 @@ import { DateTime } from 'luxon'
 
 import {
   ACTIVE_STATUSES,
+  Cnpj,
+  Cpf,
+  Email,
+  INTEGER_MAX,
+  PlainObject,
   Rule as SharedRule,
   SORT_DIRECTIONS,
   TRASHED_MODES,
@@ -37,7 +42,8 @@ import { COLUMN_LIMITS } from '#core/column-limits'
  */
 
 export { vine, errors }
-export type { Infer }
+// The types a custom rule needs come from here too: no one imports `@vinejs/vine/types` (backend.md §4.4).
+export type { FieldContext, Infer }
 
 declare module '@vinejs/vine/types' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- declaration merging requires `interface`
@@ -211,6 +217,103 @@ const anyPhoneRule = vine.createRule(
   },
 )
 
+/** The rule behind `Rule.cpf()`: the check digit is `Cpf.isValid` from shared, so form and API agree. */
+const cpfRule = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (typeof value !== 'string') return
+    if (!Cpf.isValid(value))
+      field.report('The {{ field }} field must be a valid CPF', 'cpf', field)
+  },
+)
+
+/** The rule behind `Rule.cnpj()`: numeric or alphanumeric, by `Cnpj.isValid` from shared. */
+const cnpjRule = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (typeof value !== 'string') return
+    if (!Cnpj.isValid(value))
+      field.report('The {{ field }} field must be a valid CNPJ', 'cnpj', field)
+  },
+)
+
+/** The rule behind `Rule.cep()`: the eight digits of the shared pattern. */
+const cepRule = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (typeof value !== 'string') return
+    if (!SharedRule.CEP.test(value))
+      field.report('The {{ field }} field must be a CEP', 'cep', field)
+  },
+)
+
+/**
+ * The rule behind `Rule.email()`: `Email.isValid` from shared, the predicate the Zod pair calls, so
+ * form and API accept the same addresses (`_standards/domain.md` §3). It keeps `format: email` in
+ * the JSON Schema the OpenAPI document reads (_doc-lib/vinejs.md#json-schema-generation,
+ * https://vinejs.dev/docs/json-schema-generation, "Custom rules with JSON Schema support").
+ */
+const emailRule = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (typeof value !== 'string') return
+    if (!Email.isValid(value))
+      field.report(
+        'The {{ field }} field must be a valid email address',
+        'email',
+        field,
+      )
+  },
+  {
+    toJSONSchema: (schema) => {
+      schema.format = 'email'
+    },
+  },
+)
+
+/** The rule behind `Rule.safeHref()`: `Rule.isSafeHref` from shared, so form and API refuse the same. */
+const safeHrefRule = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (typeof value !== 'string') return
+    if (!SharedRule.isSafeHref(value))
+      field.report(
+        'The {{ field }} field must be a safe link',
+        'safeHref',
+        field,
+      )
+  },
+)
+
+/**
+ * The rule behind the `dateTo` of `Rule.dateRangeFields()`: on or after the sibling `dateFrom` when
+ * both came, the pair of the shared `Rule.dateRange()`. `YYYY-MM-DD` compares in order as text.
+ */
+const dateRangeRule = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    const from = PlainObject.field(field.parent, 'dateFrom')
+    if (typeof value !== 'string' || typeof from !== 'string') return
+    if (from > value)
+      field.report(
+        'The {{ field }} field must not be before the start date',
+        'dateRange',
+        field,
+      )
+  },
+)
+
+/**
+ * The rule behind `Rule.atLeastOneField()`, on the object: some key came with a value. The pair of
+ * the shared `Rule.atLeastOneField()`; the 422 has no guilty field, so the handler lists it on the
+ * object itself.
+ */
+const atLeastOneFieldRule = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (!PlainObject.is(value)) return
+    if (!Object.values(value).some((each) => each !== undefined))
+      field.report(
+        'Send at least one field to change',
+        'atLeastOneField',
+        field,
+      )
+  },
+)
+
 /** A field that `Rule.partial()` can mark with `Rule.notNull()`: the types that carry `use()`. */
 type MarkableField = SchemaTypes & {
   use(validation: ReturnType<typeof notNullRule>): unknown
@@ -228,10 +331,9 @@ type MarkableField = SchemaTypes & {
 export class Rule {
   /** Whether some of the `keys` is in the object that holds `field`, `null` included. */
   static anyPresent(field: FieldContext, keys: ReadonlyArray<string>): boolean {
-    const parent: unknown = field.parent
-    if (typeof parent !== 'object' || parent === null) return false
-
-    return keys.some((key) => Reflect.get(parent, key) !== undefined)
+    return keys.some(
+      (key) => PlainObject.field(field.parent, key) !== undefined,
+    )
   }
 
   /** "At least one of these fields": the field it marks is required while none of `keys` is present. */
@@ -244,10 +346,83 @@ export class Rule {
     return requiredIfAnyOfRule({ keys })
   }
 
+  /**
+   * Lowercase, like the shared pair: `A@x.com` and `a@x.com` are one account, for the login, the
+   * unique column and the sessions an e-mail change revokes. The check is the `Email` value object's.
+   */
   static email() {
-    // Lowercase, like the shared pair: `A@x.com` and `a@x.com` are one account, for the
-    // login, the unique column and the sessions an e-mail change revokes.
-    return vine.string().trim().toLowerCase().email().maxLength(254)
+    return vine
+      .string()
+      .trim()
+      .toLowerCase()
+      .maxLength(Email.MAX_LENGTH)
+      .use(emailRule())
+  }
+
+  /**
+   * A navigation destination the user writes: an `http`/`https`/`mailto` address or a path of the
+   * site, never `javascript:`, `data:` or `//other-host`. The pair of `Rule.safeHref()` in
+   * `@maiyu/shared`, which holds the predicate.
+   */
+  static safeHref(max: number = SharedRule.HREF_MAX_LENGTH) {
+    return vine.string().trim().minLength(1).maxLength(max).use(safeHrefRule())
+  }
+
+  /** The `ids` of a bulk operation, up to `max` (500 by default): the pair of the shared `Rule.bulkIds()`. */
+  static bulkIds(max: number = SharedRule.BULK_IDS_MAX) {
+    return vine.array(vine.string().uuid()).minLength(1).maxLength(max)
+  }
+
+  /**
+   * The period filter of a history listing (`?dateFrom=&dateTo=`), as `YYYY-MM-DD`, each end
+   * optional and `dateTo` on or after `dateFrom`. The pair of the shared `Rule.dateRangeFields()`
+   * plus `Rule.dateRange()`; the repository reads the text as the day in the request's zone.
+   */
+  static dateRangeFields() {
+    return {
+      dateFrom: vine.string().trim().regex(SharedRule.ISO_DATE).optional(),
+      dateTo: vine
+        .string()
+        .trim()
+        .regex(SharedRule.ISO_DATE)
+        .use(dateRangeRule())
+        .optional(),
+    }
+  }
+
+  /**
+   * An update must change something: `vine.object(fields).use(Rule.atLeastOneField())`. The pair of
+   * the shared `Rule.atLeastOneField()`.
+   */
+  static atLeastOneField() {
+    return atLeastOneFieldRule()
+  }
+
+  /** The state of a Brazilian address, stored uppercase: the pair of the shared `Rule.uf()`. */
+  static uf() {
+    return vine
+      .string()
+      .trim()
+      .toUpperCase()
+      .minLength(2)
+      .maxLength(2)
+      .regex(SharedRule.UF)
+  }
+
+  /**
+   * The fields of a Brazilian address, to spread into the resource's object: the pair of the
+   * shared `Rule.addressFields()`, with `complement` the only optional one.
+   */
+  static addressFields() {
+    return {
+      cep: Rule.cep(),
+      street: vine.string().trim().minLength(1).maxLength(150),
+      number: vine.string().trim().minLength(1).maxLength(20),
+      complement: Rule.optionalText(100),
+      neighborhood: vine.string().trim().minLength(1).maxLength(100),
+      city: vine.string().trim().minLength(1).maxLength(100),
+      state: Rule.uf(),
+    }
   }
 
   /**
@@ -259,7 +434,7 @@ export class Rule {
       .string()
       .trim()
       .minLength(1)
-      .maxLength(80)
+      .maxLength(SharedRule.SLUG_MAX_LENGTH)
       .regex(SharedRule.SLUG)
       .notIn([...SharedRule.RESERVED_SLUGS])
   }
@@ -315,6 +490,60 @@ export class Rule {
       })
       .maxLength(SharedRule.PHONE_INPUT_MAX_LENGTH)
       .use(anyPhoneRule())
+  }
+
+  /**
+   * A CPF with or without the mask, stored as the 11 digits: the pair of `Rule.cpf()` in
+   * `@maiyu/shared`, whose `Cpf` holds the normalization and the check digit
+   * (_doc-lib/vinejs.md#extend/custom_rules, https://vinejs.dev/docs/extend/custom_rules). `parse`
+   * receives `unknown`, so anything that is not text goes through untouched and `string` refuses it.
+   */
+  static cpf() {
+    return vine
+      .string()
+      .parse((value: unknown) => {
+        if (typeof value !== 'string') return value
+        return Cpf.normalize(value.trim())
+      })
+      .maxLength(Cpf.INPUT_MAX_LENGTH)
+      .use(cpfRule())
+  }
+
+  /**
+   * A CNPJ, numeric or alphanumeric, with or without the mask, stored as the 14 characters in
+   * uppercase: the pair of `Rule.cnpj()` in `@maiyu/shared` (`Cnpj`).
+   */
+  static cnpj() {
+    return vine
+      .string()
+      .parse((value: unknown) => {
+        if (typeof value !== 'string') return value
+        return Cnpj.normalize(value.trim())
+      })
+      .maxLength(Cnpj.INPUT_MAX_LENGTH)
+      .use(cnpjRule())
+  }
+
+  /**
+   * A CEP stored as the eight digits; pair of `Rule.cep()` in `@maiyu/shared`. Like there,
+   * the ceiling is the pattern after `parse`, not a `maxLength` on the typed text.
+   */
+  static cep() {
+    return vine
+      .string()
+      .parse((value: unknown) => {
+        if (typeof value !== 'string') return value
+        return SharedRule.normalizeCep(value.trim())
+      })
+      .use(cepRule())
+  }
+
+  /**
+   * Money as whole cents, from zero up to `max` (the Postgres `integer` by default): the pair of
+   * `Rule.cents()` in `@maiyu/shared` (`Money`, `_standards/backend.md`).
+   */
+  static cents(max: number = INTEGER_MAX) {
+    return vine.number().withoutDecimals().min(0).max(max)
   }
 
   /**
@@ -492,6 +721,17 @@ export class Rule {
 
 /** The action whose only input is the `:id`. */
 export const IdentifierValidator = vine.create(Rule.identifierParams())
+
+/**
+ * The `PATCH /<resource>/:id/reorder` of a user-chosen order (`_standards/backend.md` §4.7): the
+ * parent in the route and the **whole** list of the children's ids in the new order. The pair of
+ * the shared `ReorderValidator`, which only has the body. A list ordered without a parent in the
+ * route uses `Rule.bulkIds()` alone.
+ */
+export const ReorderValidator = vine.create({
+  ...Rule.identifierParams(),
+  ids: Rule.bulkIds(),
+})
 
 /** The listing without text search (`Rule.pageFields()`). */
 export const PageValidator = vine.create(vine.object(Rule.pageFields()))

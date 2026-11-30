@@ -9,6 +9,7 @@ import HTTPException from '#exceptions/http.exception'
 import { TenantRefusal } from '#features/platform/_shared.tenant-refusal'
 import { TenantRepository } from '#repositories/tenant/tenant.repository'
 
+type Payload = IdentifierPayload
 type Response = Either<HTTPException, null>
 
 /**
@@ -23,7 +24,7 @@ export default class PlatformMemberDeleteUseCase {
     private readonly i18n: I18n,
   ) {}
 
-  async execute({ id }: IdentifierPayload): Promise<Response> {
+  async execute({ id }: Payload): Promise<Response> {
     try {
       const removed = await this.tenants.removeMember(id)
       if (!removed) return left(TenantRefusal.memberNotFound(this.i18n))

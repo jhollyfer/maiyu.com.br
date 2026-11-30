@@ -12,11 +12,12 @@ const SESSION_COOKIES: ReadonlyArray<string> = [
  * A response tied to a session is never stored by a shared cache
  * (_standards/backend.md §5.7 item 8, cache deception; `DECISIONS.md` #339).
  *
- * "With a session" means the request carried a session cookie, or the response
- * writes one (sign-in, refresh, sign-out). The second case matters most: a proxy
- * that stored the sign-in response would hand its `Set-Cookie` to the next
- * visitor. A request without cookies keeps whatever cache policy its route
- * declares.
+ * "With a session" means the request carried a session cookie or an
+ * `Authorization` header (a bearer token or basic credentials, the same rule as
+ * the Fastify kit's pair), or the response writes a session cookie (sign-in,
+ * refresh, sign-out). The last case matters most: a proxy that stored the
+ * sign-in response would hand its `Set-Cookie` to the next visitor. A request
+ * without either keeps whatever cache policy its route declares.
  *
  * The decision runs after `await next()`, in the upstream phase the middleware
  * guide names for header logic ("Adding headers in the upstream phase"), because
@@ -37,8 +38,16 @@ export default class PrivateCacheMiddleware {
 
   #carriesSession(context: HttpContext): boolean {
     return (
-      this.#requestHasSession(context) || this.#responseWritesSession(context)
+      this.#requestHasCredential(context) ||
+      this.#requestHasSession(context) ||
+      this.#responseWritesSession(context)
     )
+  }
+
+  /** Any non-empty `Authorization`: whatever it authenticates, the answer is per caller. */
+  #requestHasCredential(context: HttpContext): boolean {
+    const header: unknown = context.request.header('authorization')
+    return typeof header === 'string' && header.trim() !== ''
   }
 
   #requestHasSession(context: HttpContext): boolean {

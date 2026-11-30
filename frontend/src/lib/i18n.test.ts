@@ -1,12 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { env } from '#/env'
+import { m } from '#/paraglide/messages'
 import { overwriteGetLocale } from '#/paraglide/runtime'
 
 import {
+  apiDayParts,
   formatApiDay,
+  formatApiDayLong,
   formatCurrency,
   formatNumber,
+  formatRating,
+  formatRelativeTime,
   alternateLinks,
   localDateTime,
   localInputToIso,
@@ -42,6 +47,17 @@ describe('formatNumber', () => {
   })
 })
 
+describe('formatRating', () => {
+  it('keeps one decimal in the separator of the language', () => {
+    overwriteGetLocale(() => 'pt-BR')
+    expect(formatRating(4)).toBe('4,0')
+    expect(formatRating(4.56)).toBe('4,6')
+
+    overwriteGetLocale(() => 'en')
+    expect(formatRating(4.5)).toBe('4.5')
+  })
+})
+
 describe('formatCurrency', () => {
   it('writes in reais', () => {
     overwriteGetLocale(() => 'pt-BR')
@@ -70,6 +86,54 @@ describe('the city clock', () => {
   it('defaults to TIME_ZONE, the western Amazonas zone (UTC-5, #393)', () => {
     expect(TIME_ZONE).toBe('America/Eirunepe')
     expect(localDateTime('2026-05-01T14:00:00.000Z').hour).toBe(9)
+  })
+})
+
+describe('formatRelativeTime', () => {
+  const NOW = Date.parse('2026-05-20T15:00:00.000Z')
+  const ago = (seconds: number) => new Date(NOW - seconds * 1000).toISOString()
+
+  it('counts from the `now` it receives, never from the clock', () => {
+    expect(formatRelativeTime(ago(0), NOW)).toBe(m.kit_relative_now())
+    expect(formatRelativeTime(ago(59), NOW)).toBe(m.kit_relative_now())
+    expect(formatRelativeTime(ago(60), NOW)).toBe(
+      m.kit_relative_minutes({ minutes: 1 }),
+    )
+    expect(formatRelativeTime(ago(59 * 60 + 59), NOW)).toBe(
+      m.kit_relative_minutes({ minutes: 59 }),
+    )
+    expect(formatRelativeTime(ago(3 * 3600), NOW)).toBe(
+      m.kit_relative_hours({ hours: 3 }),
+    )
+    expect(formatRelativeTime(ago(6 * 86_400), NOW)).toBe(
+      m.kit_relative_days({ days: 6 }),
+    )
+  })
+
+  it('the same value and the same `now` give the same text on both sides of the hydration', () => {
+    const value = ago(5 * 60)
+
+    expect(formatRelativeTime(value, NOW)).toBe(formatRelativeTime(value, NOW))
+    expect(formatRelativeTime(value, NOW + 60_000)).toBe(
+      m.kit_relative_minutes({ minutes: 6 }),
+    )
+  })
+
+  it('past one week, the day on the product clock', () => {
+    expect(formatRelativeTime('2026-05-01T02:00:00.000Z', NOW)).toBe(
+      '30/04/2026',
+    )
+    expect(
+      formatRelativeTime('2026-05-01T02:00:00.000Z', NOW, 'America/Sao_Paulo'),
+    ).toBe('30/04/2026')
+    expect(formatRelativeTime('2026-05-01T02:00:00.000Z', NOW, 'UTC')).toBe(
+      '01/05/2026',
+    )
+  })
+
+  it('a moment still to come reads as now, and an invalid value as a dash', () => {
+    expect(formatRelativeTime(ago(-120), NOW)).toBe(m.kit_relative_now())
+    expect(formatRelativeTime('não é data', NOW)).toBe('-')
   })
 })
 
@@ -120,4 +184,24 @@ describe('alternateLinks', () => {
       `${env.VITE_SITE_URL}/en/matches`,
     )
   })
+})
+
+describe('the API day, written out and in parts', () => {
+  it.each([
+    ['pt-BR', '14 de março de 2026', 'mar'],
+    ['es', '14 de marzo de 2026', 'mar'],
+    ['en', 'March 14, 2026', 'Mar'],
+  ] as const)(
+    'in %s, it writes the day and splits it',
+    (locale, long, month) => {
+      overwriteGetLocale(() => locale)
+
+      expect(formatApiDayLong('2026-03-14')).toBe(long)
+      expect(apiDayParts('2026-03-14')).toEqual({
+        day: '14',
+        month,
+        year: '2026',
+      })
+    },
+  )
 })

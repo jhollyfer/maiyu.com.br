@@ -21,8 +21,25 @@ A classe declara no construtor do que precisa; o container entrega pronto.
 | Marcar injetável | `@inject()` | `@Service()` |
 | Resolver | pelo tipo do parâmetro (`emitDecoratorMetadata`) | idem, ou `@Inject(Token)` |
 | Trocar no teste unitário | `new UseCase(new PostMemoryRepository(), new MailerFake())` em `*.unit.spec.ts` (#116) | `configureServiceTest({ service, mocks })` (_doc-lib/fastify-decorators.md#Testing, #331) |
-| Trocar no E2E | `app.container.swap(MailerContract, () => fake)` | `provide(Contract, impl)` / `fromContainer` (`backend-fastify.md` §8) |
+| Trocar no E2E | `swap` do contexto do teste: `test('…', async ({ client, swap }) => { swap(MailerContract, new MailerFake()) })`, que restaura sozinho ao fim; `app.container.swap` só em helper fora do callback (`makeWithMemory`), sempre com `restore` no `finally` | `provide(Contract, impl)` / `fromContainer` (`backend-fastify.md` §8) |
 | Doc | `_doc-lib/adonisjs.md` → `guides/concepts/dependency-injection` | `_doc-lib/fastify-decorators.md` → services e DI |
+
+Um jeito de montar o use-case no unitário por perfil: Adonis, `new` com o repository em memória e o
+`.fake.ts`; Fastify, `configureServiceTest` + `provide`. `makeWithMemory` é só do E2E. Cobrança:
+`pattern:check` por perfil, e `app.container.swap` sem `restore` no arquivo reprova.
+
+Prioridade de resolução do container Adonis, que explica por que o teste vence o provider: `swap` >
+contextual > valor do resolver > valor > condicional > `bind` > construção automática
+(_doc-lib/adonisjs.md#guides/concepts/dependency-injection, https://docs.adonisjs.com/guides/concepts/dependency-injection;
+https://docs.adonisjs.com/guides/testing/test-doubles, "Swapping bindings in tests", aberta em 2026-11-28).
+
+**Service locator não existe**: `getInstanceByToken` só em `static hook()` de middleware, `boot.ts` de
+extensão, `tests/` e o campo `http` do controller Fastify do kit (`HttpResponseService`,
+`backend-fastify.md` §2), exceção nomeada até o lote M2b decidir se ele vai ao construtor. Default de parâmetro de construtor com ele (`constructor(x = getInstanceByToken(X))`)
+é service locator e reprova (AST).
+
+**Teto de dependências**: use-case com mais de 6 dependências no construtor reprova; a regra sobe para
+entidade, `_shared` ou repository (`pattern:check`; peça de kit prevista: lote U2).
 
 No unitário, o construtor tipado é a proteção: dependência nova quebra a compilação do teste, que
 era o risco que o `new` proibido evitava. Os dublês são a implementação em memória do repository e
@@ -78,8 +95,11 @@ Vale **nos dois perfis**, igual (`DECISIONS.md` #113, C20):
 |---|---|
 | I/O externo: e-mail, storage, fila, pagamento, API de terceiro, relógio, gerador de id | **Sim.** É onde o teste troca e onde o fornecedor muda |
 | aleatório, ENV lido em runtime, CPU lenta (hash de senha) | **Sim, quando o teste precisa trocar** (`DECISIONS.md` #358) |
-| Service interno sem I/O próprio (`SlugService`, montador de schema, type guard) | **Não.** Classe concreta injetada pela própria classe (`@inject()` / `@Service()`); o registry do Fastify não cria contrato para ela |
+| Regra sem I/O (slug, montador de schema, type guard) | **Não é service.** Vai para entidade, value object, policy ou `_shared` (`typescript.md` §6). `services/` é só I/O externo, nos dois perfis; pasta de `services/` sem `contract.ts` só nas exceções nomeadas `csv-export`, `i18n` e `multipart` (`pattern:check`; peça de kit prevista: lote U2) |
 | Persistência (model/driver de banco) | **Sim**, pelo repository: contrato `abstract class` + implementação do ORM + implementação em memória (`domain.md` §5, `DECISIONS.md` #111) |
+
+Contrato, implementação, fake e spec de um service **nascem no mesmo commit**: service sem o `.fake.ts`
+deixa o unitário sem dublê, e o primeiro a precisar escreve um mock (`pattern:check`).
 
 Contrato com uma implementação e sem I/O é cerimônia: uma classe a mais para manter, nenhum
 ganho de troca. **Teste de deleção** antes de criar módulo, service ou contrato: se apagar o
@@ -94,6 +114,11 @@ O service é o adapter (anticorruption layer) entre a aplicação e o fornecedor
   `domain/`: só dentro de `<nome>.service.ts`.
 - Entrada, saída e erro do fornecedor são traduzidos **dentro** do adapter: a resposta externa é
   validada por schema (`typescript.md` §2) e a falha volta como `left` com fato da aplicação.
+- O contrato só tem o que é I/O. Regra de produto (quem pode, quanto custa, quando vale) não entra
+  no contrato nem no adapter: fica na entidade ou no use-case, e o fake não precisa reimplementá-la.
+- Contrato que a implementação não cumpre em algum ambiente diz isso no tipo ou no nome. Transação
+  sem replica set no Mongo é `run` + `compensate`, ou o use-case escreve a compensação no JSDoc
+  (`backend-fastify.md` §4, `DECISIONS.md` #1034).
 - Toda chamada de rede tem teto de tempo (`AbortSignal.timeout(ms)`, stdlib) e o estouro é `left`.
   Retry, quando existir, mora numa camada só, com backoff exponencial e jitter, e só em leitura ou
   em escrita com chave de idempotência. Disjuntor só depois que um fornecedor instável já derrubou

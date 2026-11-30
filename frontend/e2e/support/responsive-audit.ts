@@ -6,6 +6,9 @@ import type { NamedNode } from './repeated-names'
 /** The WCAG 2.2 AA minimum target (2.5.8), in CSS pixels: the size shadcn ships is charged, never a house one (DECISIONS.md #818). */
 export const TOUCH_TARGET = 24
 
+/** The narrowest phone still in use: where the layout breaks first (`frontend.md` §11.2). */
+export const NARROW_VIEWPORT = { width: 320, height: 640 } as const
+
 /** What the browser can say about a page's layout; each method returns the offenders, empty when fine. */
 export class ResponsiveAudit {
   constructor(private readonly page: Page) {}
@@ -27,12 +30,14 @@ export class ResponsiveAudit {
               animation.effect?.getComputedTiming().iterations !== Infinity,
           )
           .filter((animation) => animation.timeline instanceof DocumentTimeline)
-          .map((animation) =>
-            animation.finished.then(
-              () => undefined,
-              () => undefined,
-            ),
-          ),
+          .map(async (animation) => {
+            // A cancelled animation rejects `finished`; it settled all the same.
+            try {
+              await animation.finished
+            } catch {
+              return
+            }
+          }),
       ),
     )
   }

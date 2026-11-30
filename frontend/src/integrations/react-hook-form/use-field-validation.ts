@@ -2,6 +2,7 @@ import React from 'react'
 import type { RefCallBack } from 'react-hook-form'
 
 import { errorId, invalidProps } from '#/lib/form-a11y'
+import { PressedPointer } from '#/lib/pressed-pointer'
 
 import { useFieldContext } from './app-field-context'
 import type { FieldContextValue } from './app-field-context'
@@ -94,8 +95,12 @@ function buildFromReactHookForm<TValue>(
 
   return {
     // The context keeps the common shape; each field component picks the value
-    // type.
-    field: context.field,
+    // type. Only `onBlur` changes: a blur caused by pressing the next control validates after
+    // the release, so the error does not move that control under the pointer (`PressedPointer`).
+    field: {
+      ...context.field,
+      onBlur: () => PressedPointer.afterRelease(context.field.onBlur),
+    },
     isInvalid: context.fieldState.invalid,
     errors,
   }

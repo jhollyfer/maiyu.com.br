@@ -32,11 +32,15 @@ export default class PlatformCityCreateUseCase {
 
       const born = City.create({
         ...payload,
+        isDefault: payload.isDefault ?? false,
         id: randomUUID(),
         now: new Date(),
       })
       if (born.isLeft()) return left(CityRefusal.http(born.value, this.i18n))
 
+      // One default at most (DECISIONS.md #845): the new one takes the place of the old.
+      if (born.value.snapshot().isDefault)
+        await this.cities.clearDefault(born.value.id)
       await this.cities.save(born.value)
 
       return right(CityPresenter.present(born.value))

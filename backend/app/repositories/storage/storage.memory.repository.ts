@@ -155,6 +155,38 @@ export class StorageMemoryRepository extends StorageRepository {
     return this.rows.delete(id)
   }
 
+  async findUploaded(id: string): Promise<Storage | null> {
+    const props = this.rows.get(id)
+    if (
+      !props ||
+      props.deletedAt ||
+      props.status !== UPLOAD_STATUS.UPLOADED ||
+      !TenantScope.readsOwned(props.tenantId, props.customerId, STORAGE_READ)
+    )
+      return null
+
+    return Storage.restore(MemoryRows.copy(props))
+  }
+
+  async claimOptimization(
+    storage: Storage,
+    previousPath: string,
+  ): Promise<boolean> {
+    const row = this.rows.get(storage.id)
+    if (
+      !row ||
+      row.deletedAt ||
+      row.status !== UPLOAD_STATUS.UPLOADED ||
+      row.path !== previousPath ||
+      !TenantScope.writesOwned(row.tenantId, row.customerId)
+    )
+      return false
+
+    await this.save(storage)
+
+    return true
+  }
+
   async findAbandoned(before: Date): Promise<Storage[]> {
     return this.live()
       .filter((row) => row.status === UPLOAD_STATUS.PENDING)

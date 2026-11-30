@@ -8,12 +8,24 @@ import { SORT_DIRECTIONS } from './enums/sort-direction.js'
 import type { SortDirection } from './enums/sort-direction.js'
 import { TRASHED_MODES } from './enums/trashed-mode.js'
 import type { TrashedMode } from './enums/trashed-mode.js'
+import { PlainObject } from './plain-object.js'
 import { PROJECT_FIELD_LABELS } from './records/field-labels.js'
 import { PROJECT_RULE_MESSAGES } from './records/rule-messages.js'
+import { FIELD_LABELS_EN, RULE_MESSAGES_EN } from './validator.en.js'
+import { FIELD_LABELS_ES, RULE_MESSAGES_ES } from './validator.es.js'
+import {
+  FIELD_LABELS_PT_BR,
+  RULE_MESSAGES_PT_BR,
+  type FieldLabelKey,
+  type RuleMessageKey,
+} from './validator.pt-BR.js'
+import { Cnpj } from './value-objects/cnpj.js'
+import { Cpf } from './value-objects/cpf.js'
+import { Email } from './value-objects/email.js'
 
 /**
- * The configured Zod, the rules that more than one resource uses, the rule messages
- * in pt-BR, es and en and the global validators (`_standards/architecture.md`
+ * The configured Zod, the rules that more than one resource uses, the merge of the rule
+ * messages and labels of `validator.<locale>.ts` with the project's, and the global validators (`_standards/architecture.md`
  * §9). Each resource's validators live in
  * `validators/<module>/<resource>.validator.ts` and import from here.
  *
@@ -24,144 +36,28 @@ import { PROJECT_RULE_MESSAGES } from './records/rule-messages.js'
  */
 export { z }
 
+/**
+ * `Cpf`, `Cnpj`, `Email` and `PlainObject` leave the package through this module, and not through a
+ * line of their own in `index.ts`: the rules below are built on them, the backend's VineJS pair reads the same
+ * predicates, and `index.ts` is the project's file (KIT.md §3.4), which the sync never rewrites. A
+ * project synced before them already exports this module, so the backend pair compiles there
+ * without anyone touching its `index.ts`.
+ */
+export { Cnpj, Cpf, Email, PlainObject }
+
 // ---------------------------------------------------------------------------
 // Messages - one per rule, in the three languages
 // ---------------------------------------------------------------------------
 
 /**
- * The messages per rule, in pt-BR. The lookup goes from the most specific to the most
- * generic - `field.rule`, then `rule` -, like VineJS's provider did,
- * so the generic rule covers the common case and only what deviates gets its own
- * line.
- *
- * `{{ field }}` is replaced by the label from `FIELD_LABELS`, and only appears where
- * the sentence starts with a verb; in the other rules the name is omitted, because the error is
- * rendered under the already labeled field.
- */
-const PT_BR_MESSAGES = {
-  required: 'Informe {{ field }}',
-  string: 'Informe {{ field }}',
-  enum: 'Selecione {{ field }}',
-  email: 'Informe um e-mail válido',
-  number: 'Informe um número válido',
-  boolean: 'Marque se {{ field }} vale ou não',
-  array: 'Informe uma lista',
-  object: 'Informe um objeto',
-  richText: 'Informe um texto formatado válido',
-  uuid: 'Selecione uma opção válida',
-  url: 'Informe um link válido',
-  minLength: 'Informe ao menos {{ min }} caracteres',
-  maxLength: 'Informe no máximo {{ max }} caracteres',
-  min: 'Informe um valor maior ou igual a {{ min }}',
-  max: 'Informe um valor menor ou igual a {{ max }}',
-  positive: 'Informe um valor maior que zero',
-  withoutDecimals: 'Informe um número inteiro',
-  'array.minLength': 'Informe ao menos {{ min }} itens',
-  'array.maxLength': 'Informe no máximo {{ max }} itens',
-  // The four `.regex()`es of `Rule.password()` stop at the first that fails on the
-  // same key, so the message lists the four requirements at once.
-  'password.regex':
-    'A senha precisa de letra minúscula, maiúscula, número e caractere especial',
-  'password.minLength': 'A senha deve ter ao menos {{ min }} caracteres',
-  'password.maxLength': 'A senha deve ter no máximo {{ max }} caracteres',
-  // The refinement runs on the object and points at the confirmation, which is where the error
-  // needs to appear.
-  'passwordConfirmation.confirmed': 'As senhas não são iguais',
-  // The label must not carry C0, DEL or C1 characters (CWE-150).
-  'fileName.regex': 'O nome do arquivo não pode ter caracteres de controle',
-  // A pattern the project gives without a message of its own.
-  regex: 'Informe {{ field }} no formato válido',
-  // A slug is a URL segment: lowercase, digits and hyphen, and never a word the router already
-  // reads there (a language prefix, DECISIONS.md #390).
-  'slug.regex': 'Use só letras minúsculas, números e hífen no slug',
-  'slug.notIn': 'Este slug é reservado, escolha outro',
-  'state.regex': 'Informe a UF com duas letras maiúsculas',
-  timeZone: 'Selecione um fuso horário válido',
-  phone: 'Informe um celular válido, com DDD',
-  anyPhone: 'Informe um telefone válido, com DDD',
-} as const
-
-type RuleMessages = Record<keyof typeof PT_BR_MESSAGES, string>
-
-/**
- * Each language's messages. `satisfies` demands the same list of keys in all
- * three: a new rule in pt-BR without translation does not compile.
+ * Each language's messages, one file per locale (`validator.<locale>.ts`, `_standards/i18n.md` §3):
+ * each satisfies the pt-BR keys, so a new rule in pt-BR without translation does not compile.
  */
 const KIT_RULE_MESSAGES = {
-  'pt-BR': PT_BR_MESSAGES,
-  es: {
-    required: 'Ingrese {{ field }}',
-    string: 'Ingrese {{ field }}',
-    enum: 'Seleccione {{ field }}',
-    email: 'Ingrese un correo electrónico válido',
-    number: 'Ingrese un número válido',
-    boolean: 'Indica si {{ field }} aplica o no',
-    array: 'Ingrese una lista',
-    object: 'Ingrese un objeto',
-    richText: 'Ingrese un texto con formato válido',
-    uuid: 'Seleccione una opción válida',
-    url: 'Ingrese un enlace válido',
-    minLength: 'Ingrese al menos {{ min }} caracteres',
-    maxLength: 'Ingrese como máximo {{ max }} caracteres',
-    min: 'Ingrese un valor mayor o igual a {{ min }}',
-    max: 'Ingrese un valor menor o igual a {{ max }}',
-    positive: 'Ingrese un valor mayor que cero',
-    withoutDecimals: 'Ingrese un número entero',
-    'array.minLength': 'Ingrese al menos {{ min }} elementos',
-    'array.maxLength': 'Ingrese como máximo {{ max }} elementos',
-    'password.regex':
-      'La contraseña necesita minúscula, mayúscula, número y carácter especial',
-    'password.minLength':
-      'La contraseña debe tener al menos {{ min }} caracteres',
-    'password.maxLength':
-      'La contraseña debe tener como máximo {{ max }} caracteres',
-    'passwordConfirmation.confirmed': 'Las contraseñas no coinciden',
-    'fileName.regex':
-      'El nombre del archivo no puede tener caracteres de control',
-    regex: 'Ingrese {{ field }} en un formato válido',
-    'slug.regex': 'Use solo minúsculas, números y guion en el slug',
-    'slug.notIn': 'Este slug está reservado, elija otro',
-    'state.regex': 'Ingrese la UF con dos letras mayúsculas',
-    timeZone: 'Seleccione una zona horaria válida',
-    phone: 'Ingrese un celular válido, con código de área',
-    anyPhone: 'Ingrese un teléfono válido, con código de área',
-  },
-  en: {
-    required: 'Enter {{ field }}',
-    string: 'Enter {{ field }}',
-    enum: 'Select {{ field }}',
-    email: 'Enter a valid email',
-    number: 'Enter a valid number',
-    boolean: 'Choose whether {{ field }} applies',
-    array: 'Enter a list',
-    object: 'Enter an object',
-    richText: 'Enter valid formatted text',
-    uuid: 'Select a valid option',
-    url: 'Enter a valid link',
-    minLength: 'Enter at least {{ min }} characters',
-    maxLength: 'Enter at most {{ max }} characters',
-    min: 'Enter a value greater than or equal to {{ min }}',
-    max: 'Enter a value less than or equal to {{ max }}',
-    positive: 'Enter a value greater than zero',
-    withoutDecimals: 'Enter a whole number',
-    'array.minLength': 'Enter at least {{ min }} items',
-    'array.maxLength': 'Enter at most {{ max }} items',
-    'password.regex':
-      'The password needs a lowercase letter, an uppercase letter, a number and a special character',
-    'password.minLength':
-      'The password must have at least {{ min }} characters',
-    'password.maxLength': 'The password must have at most {{ max }} characters',
-    'passwordConfirmation.confirmed': 'The passwords do not match',
-    'fileName.regex': 'The file name cannot have control characters',
-    regex: 'Enter {{ field }} in a valid format',
-    'slug.regex': 'Use only lowercase letters, numbers and hyphens in the slug',
-    'slug.notIn': 'This slug is reserved, choose another',
-    'state.regex': 'Enter the state as two uppercase letters',
-    timeZone: 'Select a valid time zone',
-    phone: 'Enter a valid mobile number, with area code',
-    anyPhone: 'Enter a valid phone number, with area code',
-  },
-} as const satisfies Record<Locale, RuleMessages>
+  'pt-BR': RULE_MESSAGES_PT_BR,
+  es: RULE_MESSAGES_ES,
+  en: RULE_MESSAGES_EN,
+} as const satisfies Record<Locale, Readonly<Record<RuleMessageKey, string>>>
 
 /**
  * The kit's rule messages plus the project's (`records/rule-messages.ts`, KIT.md §3.4), in the
@@ -177,167 +73,12 @@ export const RULE_MESSAGES = {
   en: { ...KIT_RULE_MESSAGES.en, ...PROJECT_RULE_MESSAGES.en },
 } as const satisfies Record<Locale, Readonly<Record<string, string>>>
 
-/**
- * The friendly name of each field the kit itself validates (session, storage, user,
- * listing), in pt-BR, in the form that fits well after "Informe". A field outside the
- * map appears with its raw name; the backend's `validator.unit.spec.ts` walks the
- * validators and demands the whole list.
- *
- * Only the kit's fields live here: this file is overwritten by the sync, so a
- * resource's label (title, gallery, presenters) would be one project's domain leaking
- * into every other. The project adds its own in `records/field-labels.ts`
- * (`PROJECT_FIELD_LABELS`, KIT.md §3.4).
- *
- * The key is the field path and nothing more: the message is global and does not know which
- * validator is running. The label swaps only the **displayed** text; the error
- * path remains the field name, and it is what the form uses to mark
- * the right input.
- */
-const PT_BR_LABELS = {
-  // Identity and account
-  name: 'o nome',
-  email: 'o e-mail',
-  phone: 'o celular',
-  login: 'o e-mail ou o celular',
-  password: 'a senha',
-  passwordConfirmation: 'a confirmação da senha',
-  currentPassword: 'a senha atual',
-  token: 'o código',
-  role: 'o papel',
-  status: 'o status',
-  avatarId: 'o avatar',
-  id: 'o identificador',
-  slug: 'o slug',
-
-  // File
-  fileName: 'o nome do arquivo',
-  mimetype: 'o tipo do arquivo',
-  size: 'o tamanho',
-  parts: 'as partes',
-  partNumber: 'o número da parte',
-  etag: 'o ETag',
-
-  // Listing
-  page: 'a página',
-  perPage: 'o total por página',
-  search: 'a busca',
-  sort: 'a ordenação',
-  direction: 'a direção da ordenação',
-  trashed: 'o filtro de arquivados',
-
-  // City and tenant (DECISIONS.md #390)
-  state: 'a UF',
-  timeZone: 'o fuso horário',
-  latitude: 'a latitude',
-  longitude: 'a longitude',
-  south: 'o limite sul',
-  west: 'o limite oeste',
-  north: 'o limite norte',
-  east: 'o limite leste',
-  tenantId: 'o cliente',
-  type: 'o tipo',
-  cityId: 'a cidade',
-  parentId: 'o cliente pai',
-  userId: 'a conta',
-
-  // Receipt and its review (labels the kit's upload and review fields share)
-  storageId: 'o comprovante',
-  receiptId: 'o comprovante conferido',
-  reason: 'o motivo',
-} as const
-
-type FieldLabels = Record<keyof typeof PT_BR_LABELS, string>
-
 /** The kit's labels alone, so a spec can tell them apart from the project's. */
 export const KIT_FIELD_LABELS = {
-  'pt-BR': PT_BR_LABELS,
-  es: {
-    name: 'el nombre',
-    email: 'el correo electrónico',
-    phone: 'el celular',
-    login: 'el correo electrónico o el celular',
-    password: 'la contraseña',
-    passwordConfirmation: 'la confirmación de la contraseña',
-    currentPassword: 'la contraseña actual',
-    token: 'el código',
-    role: 'el rol',
-    status: 'el estado',
-    avatarId: 'el avatar',
-    id: 'el identificador',
-    slug: 'el slug',
-    fileName: 'el nombre del archivo',
-    mimetype: 'el tipo del archivo',
-    size: 'el tamaño',
-    parts: 'las partes',
-    partNumber: 'el número de la parte',
-    etag: 'el ETag',
-    page: 'la página',
-    perPage: 'el total por página',
-    search: 'la búsqueda',
-    sort: 'el orden',
-    direction: 'la dirección del orden',
-    trashed: 'el filtro de archivados',
-    state: 'la UF',
-    timeZone: 'la zona horaria',
-    latitude: 'la latitud',
-    longitude: 'la longitud',
-    south: 'el límite sur',
-    west: 'el límite oeste',
-    north: 'el límite norte',
-    east: 'el límite este',
-    tenantId: 'el cliente',
-    type: 'el tipo',
-    cityId: 'la ciudad',
-    parentId: 'el cliente padre',
-    userId: 'la cuenta',
-    storageId: 'el comprobante',
-    receiptId: 'el comprobante verificado',
-    reason: 'el motivo',
-  },
-  en: {
-    name: 'the name',
-    email: 'the email',
-    phone: 'the mobile number',
-    login: 'the email or the mobile number',
-    password: 'the password',
-    passwordConfirmation: 'the password confirmation',
-    currentPassword: 'the current password',
-    token: 'the code',
-    role: 'the role',
-    status: 'the status',
-    avatarId: 'the avatar',
-    id: 'the identifier',
-    slug: 'the slug',
-    fileName: 'the file name',
-    mimetype: 'the file type',
-    size: 'the size',
-    parts: 'the parts',
-    partNumber: 'the part number',
-    etag: 'the ETag',
-    page: 'the page',
-    perPage: 'the page size',
-    search: 'the search',
-    sort: 'the sort order',
-    direction: 'the sort direction',
-    trashed: 'the archived filter',
-    state: 'the state',
-    timeZone: 'the time zone',
-    latitude: 'the latitude',
-    longitude: 'the longitude',
-    south: 'the south limit',
-    west: 'the west limit',
-    north: 'the north limit',
-    east: 'the east limit',
-    tenantId: 'the client',
-    type: 'the type',
-    cityId: 'the city',
-    parentId: 'the parent client',
-    userId: 'the account',
-    storageId: 'the receipt',
-    receiptId: 'the checked receipt',
-    reason: 'the reason',
-  },
-} as const satisfies Record<Locale, FieldLabels>
+  'pt-BR': FIELD_LABELS_PT_BR,
+  es: FIELD_LABELS_ES,
+  en: FIELD_LABELS_EN,
+} as const satisfies Record<Locale, Readonly<Record<FieldLabelKey, string>>>
 
 /**
  * The kit's labels plus the project's. The project spreads last: a project key that
@@ -366,13 +107,35 @@ const ZOD_LOCALES = {
   en: z.locales.en,
 } satisfies Record<Locale, () => { localeError: z.core.$ZodErrorMap }>
 
+/** Where an issue sits: the keys its message and label are looked up by. */
+type IssuePlace = {
+  /** The whole path, dotted: `address.cep`, `items.0.name`. */
+  readonly path: string
+  /** The path with each list index as `*`: `items.*.name`. */
+  readonly wildcard: string
+  /** The last named segment: `cep`, `name`, and `tags` for `tags.0`. */
+  readonly field: string
+  /** The 1-based position when the issue is on a list item itself (`tags.0`), else `undefined`. */
+  readonly item: number | undefined
+}
+
+/** The word of the item suffix (`(item 2)`) in each language. */
+const ITEM_WORDS = {
+  'pt-BR': 'item',
+  es: 'elemento',
+  en: 'item',
+} as const satisfies Record<Locale, string>
+
 /**
  * The translation of a Zod issue into the house message.
  *
  * It lives in a class because it holds the active language, which is module state. The
  * language starts as pt-BR; the browser switches it with `ValidationMessage.setLocale(getLocale())`
- * (`frontend/src/router.tsx`), and the server keeps pt-BR because the state is shared by
- * parallel requests.
+ * (`frontend/src/router.tsx`). A server validates in the language of each request with
+ * `ValidationMessage.options(locale)` on the parse: the module state is shared by parallel
+ * requests, and the per-parse error map is above the global one in Zod's precedence
+ * (_doc-lib/zod.md#error-customization, https://zod.dev/error-customization, "Per-parse error
+ * customization" and "Error precedence"). Port of the lowcodejs `validationOptions`.
  */
 export class ValidationMessage {
   private static locale: Locale = LOCALE.PT_BR
@@ -384,33 +147,79 @@ export class ValidationMessage {
   }
 
   /**
-   * The issue's message, or `undefined` to yield to Zod's locale -
+   * The parse options of one language: `schema.safeParse(data, ValidationMessage.options('es'))`.
+   * What the house maps do not cover yields to Zod's locale of the same language, never to the
+   * global one, so a Spanish request never reads a Portuguese fallback.
+   */
+  static options(locale: Locale): { readonly error: z.core.$ZodErrorMap } {
+    const fallback = ZOD_LOCALES[locale]().localeError
+
+    return {
+      error: (issue) =>
+        ValidationMessage.resolveIn(locale, issue) ?? fallback(issue),
+    }
+  }
+
+  /**
+   * The issue's message in the active language, or `undefined` to yield to Zod's locale -
    * the `customError` contract (_doc-lib/zod.md#error-customization).
    */
   static resolve(issue: z.core.$ZodRawIssue): string | undefined {
+    return ValidationMessage.resolveIn(ValidationMessage.locale, issue)
+  }
+
+  /**
+   * The issue's message in `locale`. The template goes from the most specific key to the most
+   * generic, like VineJS's provider: the whole path (`address.cep.cep`), the path with `*` for a
+   * list index (`items.*.name.required`), the field (`password.regex`), the rule. An issue on a
+   * list item itself takes the list's label and ends with its position, `(item 2)`, so the form
+   * says which of the values failed.
+   */
+  static resolveIn(
+    locale: Locale,
+    issue: z.core.$ZodRawIssue,
+  ): string | undefined {
     const rule = ValidationMessage.rule(issue)
     if (!rule) return undefined
 
-    const field = ValidationMessage.field(issue.path)
-    const messages: Readonly<Record<string, string>> =
-      RULE_MESSAGES[ValidationMessage.locale]
-    // From specific to generic, like VineJS's provider: the chain is the
-    // rule, and not a fallback that hides a missing key.
-    const template = messages[`${field}.${rule}`] ?? messages[rule]
+    const place = ValidationMessage.place(issue.path)
+    const messages: Readonly<Record<string, string>> = RULE_MESSAGES[locale]
+    // The chain is the rule, and not a fallback that hides a missing key.
+    const template =
+      messages[`${place.path}.${rule}`] ??
+      messages[`${place.wildcard}.${rule}`] ??
+      messages[`${place.field}.${rule}`] ??
+      messages[rule]
     if (!template) return undefined
 
-    const labels: Readonly<Record<string, string>> =
-      FIELD_LABELS[ValidationMessage.locale]
+    const labels: Readonly<Record<string, string>> = FIELD_LABELS[locale]
     const values: Readonly<Record<string, string>> = {
-      field: labels[field] ?? field,
+      field: labels[place.path] ?? labels[place.field] ?? place.field,
       min: String(ValidationMessage.bound(issue, 'minimum')),
       max: String(ValidationMessage.bound(issue, 'maximum')),
     }
-
-    return template.replace(
+    const message = template.replace(
       /\{\{\s*(\w+)\s*\}\}/g,
       (_match, key: string) => values[key] ?? '',
     )
+
+    if (place.item === undefined) return message
+    return `${message} (${ITEM_WORDS[locale]} ${place.item})`
+  }
+
+  /**
+   * The first message of each field, by its dotted path, and `root` for an issue on the object
+   * itself (`Rule.atLeastOneField()`): the shape a form or an API error lists per input.
+   */
+  static fieldErrors(error: z.ZodError): Record<string, string> {
+    const errors: Record<string, string> = {}
+
+    for (const issue of error.issues) {
+      const field = issue.path.map(String).join('.') || 'root'
+      errors[field] ??= issue.message
+    }
+
+    return errors
   }
 
   /** The `RULE_MESSAGES` rule that the issue represents. */
@@ -461,11 +270,29 @@ export class ValidationMessage {
     return rule
   }
 
-  /** The last text segment of the path: `tags[0]` is `tags`. */
-  private static field(path: ReadonlyArray<PropertyKey> | undefined): string {
-    const segment = path?.filter((each) => typeof each === 'string').at(-1)
-    if (typeof segment !== 'string') return ''
-    return segment
+  /** The keys of the issue's path: `tags[0]` is the field `tags`, item 1. */
+  private static place(
+    path: ReadonlyArray<PropertyKey> | undefined,
+  ): IssuePlace {
+    const segments = (path ?? []).map(String)
+    const last = path?.at(-1)
+    const named = (path ?? []).filter((each) => typeof each === 'string')
+    let item: number | undefined
+    if (typeof last === 'number') item = last + 1
+
+    return {
+      path: segments.join('.'),
+      wildcard: (path ?? [])
+        .map((each) => ValidationMessage.wildcard(each))
+        .join('.'),
+      field: named.at(-1) ?? '',
+      item,
+    }
+  }
+
+  private static wildcard(segment: PropertyKey): string {
+    if (typeof segment === 'number') return '*'
+    return String(segment)
   }
 
   private static bound(
@@ -573,6 +400,19 @@ type PartialObject<TShape extends z.ZodRawShape> = z.ZodPreprocess<
   z.ZodObject<PartialShape<TShape>, z.core.$strip>,
   z.input<z.ZodObject<PartialShape<TShape>, z.core.$strip>>
 >
+
+/** The second argument of an object `.refine()`: where the error goes and when it runs. */
+type ObjectRefinement = {
+  path: Array<PropertyKey>
+  params: { rule: string }
+  when: (payload: z.core.ParsePayload) => boolean
+}
+
+/** The two ends that `Rule.dateRange()` compares, as `YYYY-MM-DD`. */
+type DateRangePair = {
+  readonly dateFrom?: string | undefined
+  readonly dateTo?: string | undefined
+}
 
 /** The two fields that `Rule.confirmed()` compares. */
 type PasswordPair = {
@@ -709,9 +549,192 @@ export class Rule {
     )
   }
 
-  static email(): z.ZodEmail {
-    // Lowercase, like the backend pair: `A@x.com` and `a@x.com` are one account.
-    return z.email().toLowerCase().max(254)
+  /**
+   * An e-mail address, trimmed and lowercase like the backend pair: `A@x.com` and `a@x.com` are one
+   * account. The predicate is `Email.isValid` (`value-objects/email.ts`), the same the VineJS pair
+   * calls, so the form and the API accept the same addresses (`_standards/domain.md` §3). The
+   * `format` stays in the JSON Schema for the OpenAPI document (_doc-lib/zod.md#metadata).
+   */
+  static email(): z.ZodString {
+    return z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(Email.MAX_LENGTH)
+      .refine((value) => Email.isValid(value), { params: { rule: 'email' } })
+      .meta({ format: 'email' })
+  }
+
+  /**
+   * The schemes a destination the user writes may use (`_standards/frontend.md` §8): `javascript:`,
+   * `data:`, `vbscript:` and an unknown scheme are refused, not listed one by one.
+   */
+  static readonly SAFE_HREF_SCHEMES: ReadonlyArray<string> = [
+    'http',
+    'https',
+    'mailto',
+  ]
+
+  /** The ceiling of a destination: the length browsers and proxies keep without trouble. */
+  static readonly HREF_MAX_LENGTH = 2048
+
+  /**
+   * Whether a destination the user writes can become an `href`. A relative address (`/x`, `./x`,
+   * `#x`) has no scheme and passes. `new URL()` accepts `javascript:alert(1)`, so the scheme is read
+   * here. Port of the lowcodejs `isSafeHref`.
+   */
+  static isSafeHref(value: string): boolean {
+    // The browser drops tab, line feed and carriage return anywhere when it resolves the URL, so
+    // `java\tscript:` clicks as `javascript:`: every control character and space goes before the
+    // scheme is read.
+    const normalized = Array.from(value)
+      .filter((char) => (char.codePointAt(0) ?? 0) > 0x20)
+      .join('')
+      .toLowerCase()
+
+    // No scheme is not the same as relative: `//evil.tld` takes the page's scheme, and the
+    // backslash counts as a slash in the resolution, so `\\evil.tld` and `/\evil.tld` too.
+    if (/^[/\\]{2}/.test(normalized)) return false
+
+    const scheme = /^([a-z][a-z0-9+.-]*):/.exec(normalized)?.[1]
+    if (scheme === undefined) return true
+    return Rule.SAFE_HREF_SCHEMES.includes(scheme)
+  }
+
+  /**
+   * A navigation destination the user writes (a menu link, a button of a page): an absolute
+   * `http`/`https`/`mailto` address or a path of the site. The backend pair is `Rule.safeHref()`.
+   */
+  static safeHref(max: number = Rule.HREF_MAX_LENGTH): z.ZodString {
+    return z
+      .string()
+      .trim()
+      .min(1)
+      .max(max)
+      .refine((value) => Rule.isSafeHref(value), {
+        params: { rule: 'safeHref' },
+      })
+  }
+
+  /**
+   * The ceiling of a bulk operation: each id costs at least one query, so the client never picks
+   * the cost. 500 covers a screen selection (a listing pages at most 100). From the lowcodejs.
+   */
+  static readonly BULK_IDS_MAX = 500
+
+  /** The `ids` of a bulk operation: one or more uuids, up to `max`. The backend pair is `Rule.bulkIds()`. */
+  static bulkIds(max: number = Rule.BULK_IDS_MAX): z.ZodArray<z.ZodUUID> {
+    return z.array(z.uuid()).min(1).max(max)
+  }
+
+  /** A calendar date as text, `YYYY-MM-DD`: it compares in order as text, and is what a filter sends. */
+  static readonly ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+  /**
+   * The period filter of a history listing (`?dateFrom=&dateTo=`), each end optional. The order
+   * between them is the object's rule, `Rule.dateRange()`. The backend pair is
+   * `Rule.dateRangeFields()`, which carries the order on `dateTo`.
+   */
+  static dateRangeFields(): {
+    dateFrom: BlankableField<z.ZodString>
+    dateTo: BlankableField<z.ZodString>
+  } {
+    return {
+      dateFrom: Rule.optional(z.string().trim().regex(Rule.ISO_DATE)),
+      dateTo: Rule.optional(z.string().trim().regex(Rule.ISO_DATE)),
+    }
+  }
+
+  /**
+   * `dateTo` on or after `dateFrom` when both came, with the error on `dateTo`:
+   * `z.object(Rule.dateRangeFields()).refine(...Rule.dateRange())`. It runs only when both ends
+   * are well formed, like `Rule.confirmed()` (_doc-lib/zod.md#api, https://zod.dev/api#when).
+   */
+  static dateRange(): [
+    check: (payload: DateRangePair) => boolean,
+    params: ObjectRefinement,
+  ] {
+    return [
+      (payload) =>
+        payload.dateFrom === undefined ||
+        payload.dateTo === undefined ||
+        payload.dateFrom <= payload.dateTo,
+      {
+        path: ['dateTo'],
+        params: { rule: 'dateRange' },
+        when: (payload: z.core.ParsePayload) =>
+          payload.issues.every(
+            (issue) =>
+              issue.path?.[0] !== 'dateFrom' && issue.path?.[0] !== 'dateTo',
+          ),
+      },
+    ]
+  }
+
+  /**
+   * `field` is required while none of `keys` came: "at least one of these", the pair of the backend's
+   * `Rule.atLeastOneOf(keys)`, which goes on each field. Here the rule is the object's, because a
+   * field schema does not see its siblings: `.refine(...Rule.atLeastOneOf('name', CHANGES))` once
+   * per field that shows the error. A key counts when it is not `undefined`; `null` is a value (a
+   * nullable field set to `null` is a change), as in the pair.
+   */
+  static atLeastOneOf(
+    field: string,
+    keys: ReadonlyArray<string>,
+  ): [check: (payload: object) => boolean, params: ObjectRefinement] {
+    return [(payload) => Rule.anyPresent(payload, keys), Rule.requiredOn(field)]
+  }
+
+  /**
+   * `field` is required as soon as one of `keys` came (`null` counts): the pair of the backend's
+   * `Rule.requiredIfAnyOf(keys)`. `.refine(...Rule.requiredIfAnyOf('currentPassword', CHANGES))`.
+   */
+  static requiredIfAnyOf(
+    field: string,
+    keys: ReadonlyArray<string>,
+  ): [check: (payload: object) => boolean, params: ObjectRefinement] {
+    return [
+      (payload) =>
+        !Rule.anyPresent(payload, keys) || Rule.anyPresent(payload, [field]),
+      Rule.requiredOn(field),
+    ]
+  }
+
+  /**
+   * `field` is required when `matches` says so of the `trigger` value ("the CNPJ when the person
+   * is a company"): the pair of VineJS's native `requiredWhen('type', '=', 'company')`
+   * (_doc-lib/vinejs.md#conditional_validation, https://vinejs.dev/docs/conditional_validation).
+   * Like VineJS's `required`, `null` is missing here.
+   */
+  static requiredWhen(
+    field: string,
+    trigger: string,
+    matches: (value: unknown) => boolean,
+  ): [check: (payload: object) => boolean, params: ObjectRefinement] {
+    return [
+      (payload) => {
+        if (!matches(PlainObject.field(payload, trigger))) return true
+        const value = PlainObject.field(payload, field)
+        return value !== undefined && value !== null
+      },
+      Rule.requiredOn(field),
+    ]
+  }
+
+  /**
+   * An update must change something: a `PATCH` with an empty body answering 200 hides a broken
+   * client. No field is guilty, so the error is the object's (`root` in
+   * `ValidationMessage.fieldErrors`): `Rule.partial(fields).refine(...Rule.atLeastOneField())`.
+   * The backend pair is `Rule.atLeastOneField()`, on the object. From the lowcodejs.
+   */
+  static atLeastOneField(): [
+    check: (payload: object) => boolean,
+    params: { params: { rule: string } },
+  ] {
+    return [
+      (payload) => Object.values(payload).some((value) => value !== undefined),
+      { params: { rule: 'atLeastOneField' } },
+    ]
   }
 
   /**
@@ -779,8 +802,114 @@ export class Rule {
       })
   }
 
+  /**
+   * A CPF however it was typed (the 11 digits or the `000.000.000-00` mask), stored as the 11
+   * digits and checked by the check digit. The predicates are `Cpf`'s
+   * (`value-objects/cpf.ts`), so the rule exists once (`_standards/domain.md` §3,
+   * _doc-lib/zod.md#api, https://zod.dev/api#refine); the backend pair is `Rule.cpf()`.
+   */
+  static cpf(): z.ZodPipe<z.ZodString, z.ZodTransform<string, string>> {
+    return z
+      .string()
+      .trim()
+      .max(Cpf.INPUT_MAX_LENGTH)
+      .transform((value) => Cpf.normalize(value))
+      .refine((value) => Cpf.isValid(value), { params: { rule: 'cpf' } })
+  }
+
+  /**
+   * A CNPJ, numeric or alphanumeric (IN RFB 2.229/2024), with or without the mask, stored as the
+   * 14 characters in uppercase and checked by the check digit (`value-objects/cnpj.ts`). The
+   * backend pair is `Rule.cnpj()`.
+   */
+  static cnpj(): z.ZodPipe<z.ZodString, z.ZodTransform<string, string>> {
+    return z
+      .string()
+      .trim()
+      .max(Cnpj.INPUT_MAX_LENGTH)
+      .transform((value) => Cnpj.normalize(value))
+      .refine((value) => Cnpj.isValid(value), { params: { rule: 'cnpj' } })
+  }
+
+  /**
+   * An amount of money as the wire carries it: whole cents from zero up to `max`, never reais with
+   * a fraction (`Money`, `value-objects/money.ts`). The default ceiling is the Postgres `integer`
+   * (`INTEGER_MAX`), the column the amount lands in; a smaller product ceiling (a price list)
+   * passes its own. `z.int()` and not `z.number().int()`, as the v4 changelog asks
+   * (_doc-lib/zod.md#api, https://zod.dev/api#integers). The backend pair is `Rule.cents()`.
+   */
+  static cents(max: number = INTEGER_MAX): z.ZodInt {
+    return z.int().min(0).max(max)
+  }
+
+  /** What a CEP is stored as: the eight digits. */
+  static readonly CEP = /^\d{8}$/
+
+  /**
+   * The typed CEP as the stored digits; like `normalizePhone`, only mask characters go, and a
+   * text with letters returns as it came for the pattern to refuse.
+   */
+  static normalizeCep(raw: string): string {
+    const trimmed = raw.trim()
+    if (!/^[\d.\s-]+$/.test(trimmed)) return trimmed
+    return trimmed.replace(/\D/g, '')
+  }
+
+  /**
+   * A CEP as the eight digits; the backend pair is `Rule.cep()`. The ceiling is the pattern, read
+   * after the normalization on both sides: a ceiling on the typed text would refuse a valid CEP
+   * typed with extra punctuation (`1.2.3.4.5.6.7.8`) here and accept it in VineJS, or the reverse.
+   * The normalization only reads mask characters, so a long paste costs a linear scan.
+   */
+  static cep(): z.ZodPipe<z.ZodString, z.ZodTransform<string, string>> {
+    return z
+      .string()
+      .trim()
+      .transform((value) => Rule.normalizeCep(value))
+      .refine((value) => Rule.CEP.test(value), { params: { rule: 'cep' } })
+  }
+
+  /** A Brazilian state as stored: the two uppercase letters. */
+  static readonly UF = /^[A-Z]{2}$/
+
+  /**
+   * The state of a Brazilian address, typed in any case and stored as the two uppercase letters.
+   * The message is `state.regex`, the field's name in the kit. The backend pair is `Rule.uf()`.
+   */
+  static uf(): z.ZodString {
+    return z.string().trim().toUpperCase().min(2).max(2).regex(Rule.UF)
+  }
+
+  /**
+   * The fields of a Brazilian address, to spread into the resource's object (sign-up, the address
+   * of a company, of a delivery): one shape, so the two forms never drift. `complement` is the only
+   * optional one. The backend pair is `Rule.addressFields()`. From the simple-hub `addressObject`.
+   */
+  static addressFields(): {
+    cep: ReturnType<typeof Rule.cep>
+    street: z.ZodString
+    number: z.ZodString
+    complement: NullableField<z.ZodString>
+    neighborhood: z.ZodString
+    city: z.ZodString
+    state: z.ZodString
+  } {
+    return {
+      cep: Rule.cep(),
+      street: z.string().trim().min(1).max(150),
+      number: z.string().trim().min(1).max(20),
+      complement: Rule.optionalText(100),
+      neighborhood: z.string().trim().min(1).max(100),
+      city: z.string().trim().min(1).max(100),
+      state: Rule.uf(),
+    }
+  }
+
   /** What a URL segment may hold: lowercase words joined by a hyphen. */
   static readonly SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+  /** The slug's ceiling, one number for both validators and the screen preview (`frontend/src/lib/slug.ts`). */
+  static readonly SLUG_MAX_LENGTH = 80
 
   /**
    * The first segment after the language that the frontend already owns (DECISIONS.md #399): a
@@ -811,7 +940,7 @@ export class Rule {
       .string()
       .trim()
       .min(1)
-      .max(80)
+      .max(Rule.SLUG_MAX_LENGTH)
       .regex(Rule.SLUG)
       .refine((value) => !Rule.RESERVED_SLUGS.includes(value), {
         params: { rule: 'notIn' },
@@ -1000,10 +1129,30 @@ export class Rule {
     )
   }
 
+  /** Whether some of `keys` is in `payload`, `null` included: the backend's `Rule.anyPresent`. */
+  private static anyPresent(
+    payload: unknown,
+    keys: ReadonlyArray<string>,
+  ): boolean {
+    return keys.some((key) => PlainObject.field(payload, key) !== undefined)
+  }
+
+  /**
+   * The refinement params that mark `field` with the `required` message. `when` runs it beside the
+   * other fields' errors, so the form shows them all at once, but never on a body that is not an
+   * object.
+   */
+  private static requiredOn(field: string): ObjectRefinement {
+    return {
+      path: [field],
+      params: { rule: 'required' },
+      when: (payload: z.core.ParsePayload) => PlainObject.is(payload.value),
+    }
+  }
+
   /** The bodyparser's `convertEmptyStringsToNull` on the top fields of an object. */
   private static blankFieldsAsNull<TValue>(value: TValue): TValue | object {
-    if (typeof value !== 'object' || value === null || Array.isArray(value))
-      return value
+    if (!PlainObject.is(value)) return value
 
     return Object.fromEntries(
       Object.entries(value).map(([key, field]) => [
@@ -1031,6 +1180,13 @@ export class Rule {
 /** The identifier in the URL. The PK is a uuid in every table. */
 export const IdentifierValidator = z.object({ id: z.uuid() })
 
+/**
+ * The body of every `PATCH /reorder`: the **whole** list of ids in the new order, each one once.
+ * The server writes the position of each as its index and refuses the list that leaves a row out
+ * or brings one of another parent (`422` on `ids`).
+ */
+export const ReorderValidator = z.object({ ids: Rule.bulkIds() })
+
 /** The listing without text search (`Rule.pageFields()`). */
 export const PageValidator = z.object(Rule.pageFields())
 
@@ -1046,6 +1202,7 @@ export const TrashablePaginationValidator = z.object({
 })
 
 export type IdentifierPayload = z.infer<typeof IdentifierValidator>
+export type ReorderPayload = z.infer<typeof ReorderValidator>
 export type PagePayload = z.infer<typeof PageValidator>
 export type PaginationPayload = z.infer<typeof PaginationValidator>
 export type TrashablePaginationPayload = z.infer<

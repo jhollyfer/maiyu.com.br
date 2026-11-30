@@ -1,8 +1,13 @@
-/** What the caller composes: recipient, subject and the already escaped HTML body. */
+/**
+ * What the caller composes: recipient, subject, the already escaped HTML body and its plain text
+ * alternative. `MailLayout` builds the last three (DECISIONS.md #947); `text` stays optional so a
+ * caller that only has HTML keeps compiling.
+ */
 export type MailMessage = {
   to: string
   subject: string
   html: string
+  text?: string
 }
 
 /** `queued`: handed to the queue. `skipped`: no SMTP configured, nothing left the process. */

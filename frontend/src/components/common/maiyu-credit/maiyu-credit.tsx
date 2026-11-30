@@ -1,8 +1,8 @@
 import type * as React from 'react'
 
+import { MessageMarkup } from '#/components/common/message-markup/message-markup'
 import { Picture } from '#/components/common/picture/picture'
 import { cn } from '#/lib/cn'
-import { partsText } from '#/lib/i18n'
 import { m } from '#/paraglide/messages'
 
 import maiyuLogo from './maiyu.png'
@@ -22,13 +22,6 @@ export function MaiyuCredit({
   className,
   ...rest
 }: React.ComponentProps<'p'>): React.JSX.Element {
-  const parts = m.kit_maiyu_credit.parts()
-  const start = parts.findIndex((part) => part.type === 'markup-start')
-  const end = parts.findIndex((part) => part.type === 'markup-end')
-  const before = parts.slice(0, start)
-  const link = parts.slice(start + 1, end)
-  const after = parts.slice(end + 1)
-
   return (
     <p
       data-slot="maiyu-credit"
@@ -47,16 +40,21 @@ export function MaiyuCredit({
         placement="fold"
       />
       <span>
-        {partsText(before)}
-        <a
-          href="https://maiyu.com.br"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold underline-offset-4 hover:underline"
-        >
-          {partsText(link)}
-        </a>
-        {partsText(after)}
+        <MessageMarkup
+          parts={m.kit_maiyu_credit.parts()}
+          tags={{
+            link: ({ children }) => (
+              <a
+                href="https://maiyu.com.br"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline-offset-4 hover:underline"
+              >
+                {children}
+              </a>
+            ),
+          }}
+        />
       </span>
     </p>
   )

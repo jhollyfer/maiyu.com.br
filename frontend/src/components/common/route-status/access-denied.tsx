@@ -10,9 +10,6 @@ import {
 } from '#/components/common/empty-state/empty-state'
 import { m } from '#/paraglide/messages'
 
-const RESTRICTED_CLASS =
-  'from-muted/50 to-background h-full bg-linear-to-b from-30%'
-
 export function AccessDenied({
   description = m.kit_access_denied_do_not_have_permission_access(),
 }: {
@@ -25,7 +22,7 @@ export function AccessDenied({
       reason="forbidden"
       data-slot="access-denied"
       data-testid="access-denied-page"
-      className={RESTRICTED_CLASS}
+      className="h-full"
     >
       <EmptyStateTitle>{m.kit_access_denied()}</EmptyStateTitle>
       <EmptyStateDescription>{description}</EmptyStateDescription>
@@ -59,7 +56,7 @@ export function RestrictedEmpty({
   readonly children?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <EmptyState reason="forbidden" className={RESTRICTED_CLASS}>
+    <EmptyState reason="forbidden" className="h-full">
       <EmptyStateTitle>{title}</EmptyStateTitle>
       <EmptyStateDescription>{description}</EmptyStateDescription>
       {children && <EmptyStateContent>{children}</EmptyStateContent>}

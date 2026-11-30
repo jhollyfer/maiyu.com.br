@@ -1,7 +1,6 @@
-import { ESLint, Linter } from 'eslint'
-import tseslint from 'typescript-eslint'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+
+import { LintProbe } from './lint-probe'
 
 /**
  * Strict shadcn over Base UI (_standards/frontend.md §6, DECISIONS.md #366 and #806): the ban on a
@@ -9,40 +8,15 @@ import { z } from 'zod'
  * it to two things: where it applies (every `.tsx` of the app but `components/ui/`, the registry's
  * output, and the tests) and what it reports (the elements, the `<a>` that acts, the roles).
  */
-const Restricted = z.object({
-  rules: z.object({
-    'no-restricted-syntax': z
-      .tuple([z.union([z.string(), z.number()])])
-      .rest(z.object({ selector: z.string(), message: z.string() })),
-  }),
-})
-
-const eslint = new ESLint({ overrideConfigFile: 'eslint.config.js' })
-
-/** The `no-restricted-syntax` options the project's config applies to `path`. */
-async function restrictedFor(path: string) {
-  const config: unknown = await eslint.calculateConfigForFile(path)
-  return Restricted.parse(config).rules['no-restricted-syntax']
-}
+const RAW_BUTTON = 'export const A = () => <button>x</button>'
 
 /** What the raw-element ban reports on `code` written in `path`, one message per hit. */
 async function rawHits(code: string, path = 'src/routes/page.tsx') {
-  const [, ...selectors] = await restrictedFor(path)
-  const linter = new Linter()
-  const messages = linter.verify(
-    code,
-    [
-      {
-        files: ['**/*.tsx'],
-        languageOptions: { parser: tseslint.parser },
-        rules: { 'no-restricted-syntax': ['error', ...selectors] },
-      },
-    ],
-    { filename: path },
+  const messages = await LintProbe.messages(code, path)
+
+  return messages.filter(
+    (each) => !each.startsWith('Colaborador') && !each.startsWith('Use await'),
   )
-  return messages
-    .filter((each) => !each.message.startsWith('Colaborador'))
-    .map((each) => each.message)
 }
 
 describe('RAW_INTERACTIVE: where it applies', () => {
@@ -54,19 +28,21 @@ describe('RAW_INTERACTIVE: where it applies', () => {
     'src/integrations/theme/theme-toggle.tsx',
     'src/lib/render-thing.tsx',
   ])('charges %s', async (path) => {
-    expect((await restrictedFor(path)).length).toBeGreaterThan(2)
+    expect(await rawHits(RAW_BUTTON, path)).toHaveLength(1)
   })
 
-  it.each([
-    'src/components/ui/button.tsx',
-    'src/lib/highlighter.tsx',
-    'src/components/common/field/field.test.tsx',
-  ])(
-    'leaves %s out: the native element lives there, or it is a fixture',
+  it.each(['src/components/ui/button.tsx', 'src/lib/highlighter.tsx'])(
+    'leaves %s out: the native element lives there',
     async (path) => {
-      expect(await restrictedFor(path)).toHaveLength(2)
+      expect(await rawHits(RAW_BUTTON, path)).toEqual([])
     },
   )
+
+  it('leaves a test out: its fixture stands in for a screen', async () => {
+    expect(
+      await rawHits(RAW_BUTTON, 'src/components/common/field/field.test.tsx'),
+    ).toEqual([])
+  })
 })
 
 describe('RAW_INTERACTIVE: elements with a pair in the registry', () => {
@@ -197,11 +173,9 @@ describe('RAW_INTERACTIVE: roles with a pair in the registry', () => {
 })
 
 describe('CATALOG_SIZE: size and radius of a catalog piece (DECISIONS.md #818)', () => {
-  const sized = (code: string) =>
-    rawHits(`export const A = () => ${code}`).then((hits) =>
-      hits.filter(
-        (each) => each.startsWith('Altura') || each.startsWith('Raio'),
-      ),
+  const sized = async (code: string) =>
+    (await rawHits(`export const A = () => ${code}`)).filter(
+      (each) => each.startsWith('Altura') || each.startsWith('Raio'),
     )
 
   it.each([

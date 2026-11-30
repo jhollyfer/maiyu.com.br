@@ -61,31 +61,41 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com Prettier: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["prettier"],
+  "rules": [
+    {"id":"prettier#1","kind":"dep-version","deps":["prettier"],"exact":true,"fix":"versão exata (--save-exact)","bad":"{\"devDependencies\":{\"prettier\":\"^3.9.10\"}}","good":"{\"devDependencies\":{\"prettier\":\"3.9.10\"}}","severity":"warn"},
+    {"id":"prettier#13","kind":"dep-banned","deps":["eslint-plugin-prettier"],"fix":"prettier --check à parte e eslint-config-prettier","bad":"{\"devDependencies\":{\"eslint-plugin-prettier\":\"5.5.0\"}}","good":"{\"devDependencies\":{\"eslint-config-prettier\":\"10.1.8\"}}","severity":"warn"}
+  ]
+}
+```
+
 ### Instalação e versão
 
-- **Instale o Prettier no projeto com versão exata (`--save-exact`), nunca global.** Até um patch muda a formatação, e cada pessoa reformataria o código da outra. [`#install`](https://raw.githubusercontent.com/prettier/prettier/main/docs/install.md)
-- **CI que formata ou confere exige o Prettier fixado no repositório.** A página de CI pede a versão pinned antes do workflow. [`#ci`](https://raw.githubusercontent.com/prettier/prettier/main/docs/ci.md)
+- **Instale o Prettier no projeto com versão exata (`--save-exact`), nunca global.** Até um patch muda a formatação, e cada pessoa reformataria o código da outra. [`#install`](https://raw.githubusercontent.com/prettier/prettier/main/docs/install.md) `prettier#1`
+- **CI que formata ou confere exige o Prettier fixado no repositório.** A página de CI pede a versão pinned antes do workflow. [`#ci`](https://raw.githubusercontent.com/prettier/prettier/main/docs/ci.md) `prettier#2`
 
 ### Configuração
 
-- **A config mora no projeto, num arquivo que o Prettier acha subindo a árvore a partir do arquivo formatado.** Não existe config global, de propósito: o resultado é o mesmo em qualquer máquina. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md)
-- **`prettier.config.js` com `export default` só em pacote `"type": "module"`; fora disso, `module.exports` ou a extensão `.mjs`.** O formato do `.js` segue o `type` do `package.json`. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md)
-- **Config em `.ts` só no Node 22.6 ou acima, e com `--experimental-strip-types` antes do Node 24.3.** É o requisito da página para arquivo de config TypeScript. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md)
-- **Opção diferente por pasta ou extensão vai em `overrides`, no mesmo arquivo.** É o mecanismo oficial para variar a config dentro do projeto. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md)
-- **`.editorconfig` presente vira opção do Prettier, e o `prettier.config.js` vence.** A busca do `.editorconfig` para na raiz do projeto. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md)
-- **Não peça opção nova: o conjunto é fechado.** O projeto diz que não acrescenta mais opções. [`#option-philosophy`](https://raw.githubusercontent.com/prettier/prettier/main/docs/option-philosophy.md)
+- **A config mora no projeto, num arquivo que o Prettier acha subindo a árvore a partir do arquivo formatado.** Não existe config global, de propósito: o resultado é o mesmo em qualquer máquina. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md) `prettier#3`
+- **`prettier.config.js` com `export default` só em pacote `"type": "module"`; fora disso, `module.exports` ou a extensão `.mjs`.** O formato do `.js` segue o `type` do `package.json`. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md) `prettier#4`
+- **Config em `.ts` só no Node 22.6 ou acima, e com `--experimental-strip-types` antes do Node 24.3.** É o requisito da página para arquivo de config TypeScript. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md) `prettier#5`
+- **Opção diferente por pasta ou extensão vai em `overrides`, no mesmo arquivo.** É o mecanismo oficial para variar a config dentro do projeto. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md) `prettier#6`
+- **`.editorconfig` presente vira opção do Prettier, e o `prettier.config.js` vence.** A busca do `.editorconfig` para na raiz do projeto. [`#configuration`](https://raw.githubusercontent.com/prettier/prettier/main/docs/configuration.md) `prettier#7`
+- **Não peça opção nova: o conjunto é fechado.** O projeto diz que não acrescenta mais opções. [`#option-philosophy`](https://raw.githubusercontent.com/prettier/prettier/main/docs/option-philosophy.md) `prettier#8`
 
 ### O que se formata
 
-- **Tenha um `.prettierignore` (sintaxe do `.gitignore`) para gerado e saída de build, para que `prettier --write .` não estrague nada.** É a recomendação da página de ignore e do resumo da instalação. [`#ignore`](https://raw.githubusercontent.com/prettier/prettier/main/docs/ignore.md)
-- **O Prettier lê o `.gitignore` e o `.prettierignore` só do diretório onde roda; `--ignore-path` troca esse padrão, não soma.** Pacote que roda o Prettier na própria pasta precisa do próprio ignore. [`#cli`](https://raw.githubusercontent.com/prettier/prettier/main/docs/cli.md)
-- **No CI, `prettier --check .`.** O `--check` não escreve e sai com erro se algum arquivo não está formatado. [`#install`](https://raw.githubusercontent.com/prettier/prettier/main/docs/install.md)
+- **Tenha um `.prettierignore` (sintaxe do `.gitignore`) para gerado e saída de build, para que `prettier --write .` não estrague nada.** É a recomendação da página de ignore e do resumo da instalação. [`#ignore`](https://raw.githubusercontent.com/prettier/prettier/main/docs/ignore.md) `prettier#9`
+- **O Prettier lê o `.gitignore` e o `.prettierignore` só do diretório onde roda; `--ignore-path` troca esse padrão, não soma.** Pacote que roda o Prettier na própria pasta precisa do próprio ignore. [`#cli`](https://raw.githubusercontent.com/prettier/prettier/main/docs/cli.md) `prettier#10`
+- **No CI, `prettier --check .`.** O `--check` não escreve e sai com erro se algum arquivo não está formatado. [`#install`](https://raw.githubusercontent.com/prettier/prettier/main/docs/install.md) `prettier#11`
 
 ### Com ESLint e hooks
 
-- **Use `eslint-config-prettier` para desligar as regras de estilo do ESLint que conflitam com o Prettier.** Formatação é do Prettier, qualidade de código é do linter. [`#integrating-with-linters`](https://raw.githubusercontent.com/prettier/prettier/main/docs/integrating-with-linters.md)
-- **Não rode o Prettier dentro do ESLint (`eslint-plugin-prettier`).** A página o chama de não recomendado: mais lento, sublinhado no editor e mais uma camada que quebra. [`#integrating-with-linters`](https://raw.githubusercontent.com/prettier/prettier/main/docs/integrating-with-linters.md)
-- **Hook que formata no commit roda o ESLint antes do Prettier.** É a ordem que a página de instalação manda no lint-staged. [`#install`](https://raw.githubusercontent.com/prettier/prettier/main/docs/install.md)
+- **Use `eslint-config-prettier` para desligar as regras de estilo do ESLint que conflitam com o Prettier.** Formatação é do Prettier, qualidade de código é do linter. [`#integrating-with-linters`](https://raw.githubusercontent.com/prettier/prettier/main/docs/integrating-with-linters.md) `prettier#12`
+- **Não rode o Prettier dentro do ESLint (`eslint-plugin-prettier`).** A página o chama de não recomendado: mais lento, sublinhado no editor e mais uma camada que quebra. [`#integrating-with-linters`](https://raw.githubusercontent.com/prettier/prettier/main/docs/integrating-with-linters.md) `prettier#13`
+- **Hook que formata no commit roda o ESLint antes do Prettier.** É a ordem que a página de instalação manda no lint-staged. [`#install`](https://raw.githubusercontent.com/prettier/prettier/main/docs/install.md) `prettier#14`
 
 ---
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { KIT_PERMISSION } from '../../enums/permission.js'
 import { PLATFORM_ROLE } from '../../enums/platform-role.js'
 import { USER_ROLES } from '../../enums/user-role.js'
 import { ActorSchema } from './actor.validator.js'
@@ -65,6 +66,66 @@ describe('ActorSchema', () => {
       phone: null,
       platformRole: PLATFORM_ROLE.USER,
       tenant: { ...tenant, role: '__not_a_role__' },
+      avatarId: null,
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('when the account carries permissions of the catalog, accepts them (DECISIONS.md #1050)', () => {
+    const result = ActorSchema.safeParse({
+      id: 'a1',
+      email: 'ana@exemplo.com',
+      phone: null,
+      platformRole: PLATFORM_ROLE.USER,
+      tenant: null,
+      permissions: [KIT_PERMISSION.USERS_MANAGE, KIT_PERMISSION.GROUPS_MANAGE],
+      avatarId: null,
+    })
+
+    expect(result.success).toBe(true)
+    expect(result.data?.permissions).toEqual([
+      KIT_PERMISSION.USERS_MANAGE,
+      KIT_PERMISSION.GROUPS_MANAGE,
+    ])
+  })
+
+  it('when the account has no permissions yet, accepts it beside the tenant', () => {
+    const result = ActorSchema.safeParse({
+      id: 'a1',
+      email: 'ana@exemplo.com',
+      phone: null,
+      platformRole: PLATFORM_ROLE.USER,
+      tenant,
+      avatarId: null,
+    })
+
+    expect(result.success).toBe(true)
+    expect(result.data?.permissions).toBeUndefined()
+  })
+
+  it('when a permission is unknown to the catalog, rejects it', () => {
+    const result = ActorSchema.safeParse({
+      id: 'a1',
+      email: 'ana@exemplo.com',
+      phone: null,
+      platformRole: PLATFORM_ROLE.USER,
+      tenant: null,
+      permissions: [KIT_PERMISSION.USERS_MANAGE, '__not_a_permission__'],
+      avatarId: null,
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('when the permissions are not a list, rejects them', () => {
+    const result = ActorSchema.safeParse({
+      id: 'a1',
+      email: 'ana@exemplo.com',
+      phone: null,
+      platformRole: PLATFORM_ROLE.USER,
+      tenant: null,
+      permissions: KIT_PERMISSION.USERS_MANAGE,
       avatarId: null,
     })
 

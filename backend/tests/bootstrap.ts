@@ -12,6 +12,7 @@ import type { Config } from '@japa/runner/types'
 import type { Registry } from '../.adonisjs/client/registry/schema.d.ts'
 
 import { corsOrigins } from '#config/cors'
+import { RequestId } from '#core/request-id'
 import env from '#start/env'
 import { DatabaseGuard } from '#tests/database-guard'
 import { SuiteEnv } from '#tests/suite-env'
@@ -159,6 +160,9 @@ export const configureSuite: Config['configureSuite'] = (suite) => {
   // table in a freshly created database.
   if (['browser', 'functional', 'e2e'].includes(suite.name)) {
     suite.setup(() => testUtils.db().migrate())
-    suite.setup(() => testUtils.httpServer().start())
+    // The same Node server as `bin/server.ts`: the request id filter runs in the suites too.
+    suite.setup(() =>
+      testUtils.httpServer().start((handler) => RequestId.server(handler)),
+    )
   }
 }

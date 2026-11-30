@@ -132,7 +132,11 @@ export default class PublicTenantMiddleware {
   ): Promise<PublicTenantTarget | null> {
     const named = [target.tenantId].filter((id) => id !== null)
     const ids = [...new Set([...target.cityTenantIds, ...named])]
-    const visible = new Set(await this.visibility.of(viewer, ids))
+    const visible = new Set(
+      await this.visibility.of(viewer, ids, (id) =>
+        this.tenants.membershipsOf(id),
+      ),
+    )
     if (target.tenantId && !visible.has(target.tenantId)) return null
 
     return {

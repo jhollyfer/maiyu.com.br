@@ -39,7 +39,38 @@ describe('NotFoundPage', () => {
     ).toBe('/')
   })
 
-  it('when the error boundary uses it, swaps the giant number', () => {
+  it('writes the code as small muted text, without italic or effect weight', () => {
+    render(<NotFoundPage />)
+
+    const code = screen.getByText('404')
+    expect(code.className).toContain('text-muted-foreground')
+    expect(code.className).toContain('text-supporting')
+    expect(code.className).not.toMatch(
+      /italic|font-(bold|extrabold|black)|text-(2xl|3xl|4xl)/,
+    )
+  })
+
+  it('homeTo changes the destination of the default exit', () => {
+    render(<NotFoundPage homeTo="/benjamin-constant" />)
+
+    expect(
+      screen
+        .getByRole('link', { name: m.kit_back_home() })
+        .getAttribute('href'),
+    ).toBe('/benjamin-constant')
+  })
+
+  it('homeLabel swaps the label of the default exit', () => {
+    render(<NotFoundPage homeTo="/c" homeLabel="Voltar à cidade" />)
+
+    expect(
+      screen
+        .getByRole('link', { name: 'Voltar à cidade' })
+        .getAttribute('href'),
+    ).toBe('/c')
+  })
+
+  it('when the error boundary uses it, swaps the code', () => {
     render(<NotFoundPage code="500" />)
 
     expect(screen.getByText('500')).toBeTruthy()

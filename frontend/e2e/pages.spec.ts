@@ -138,6 +138,17 @@ test.describe('prefixo de idioma', () => {
     expect([200, 404]).toContain(response.status())
   })
 
+  test('quando pede /revision.txt, não vai para /pt-br e o corpo é o commit do build', async ({
+    request,
+  }) => {
+    const response = await request.get('/revision.txt', { maxRedirects: 0 })
+
+    // 200 com `GIT_COMMIT` (o corpo é o commit, uma linha), 404 sem: a conferência de produção lê o
+    // corpo, e uma página HTML no lugar do arquivo passaria por resposta (`architecture.md` §7).
+    expect([200, 404]).toContain(response.status())
+    expect(await response.text()).toMatch(/^(\S+\n|Not found)$/)
+  })
+
   test('quando pede uma página, manda a Permissions-Policy e o HSTS com subdomínios', async ({
     request,
   }) => {

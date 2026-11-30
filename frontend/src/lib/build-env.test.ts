@@ -56,4 +56,23 @@ describe('readBuildEnv', () => {
   it('when VITE_UPLOAD_MAX_SIZE is absent, there is no ceiling', () => {
     expect(readBuildEnv(VALID).VITE_UPLOAD_MAX_SIZE).toBeUndefined()
   })
+
+  it('in the test mode without .env, the addresses fall back to a .invalid host that never resolves', () => {
+    expect(readBuildEnv({ MODE: 'test' })).toEqual({
+      VITE_API_URL: 'http://api.test.invalid',
+      VITE_SITE_URL: 'http://site.test.invalid',
+    })
+  })
+
+  it('in the test mode, what the source has still wins and is still checked', () => {
+    expect(readBuildEnv({ ...VALID, MODE: 'test' })).toEqual(VALID)
+    expect(() =>
+      readBuildEnv({ MODE: 'test', VITE_API_URL: 'https://api.example.com/' }),
+    ).toThrow(/must not end with/)
+  })
+
+  it('outside the test mode, a missing address still stops the build', () => {
+    expect(() => readBuildEnv({ MODE: 'development' })).toThrow(/VITE_API_URL/)
+    expect(() => readBuildEnv({})).toThrow(/VITE_SITE_URL/)
+  })
 })

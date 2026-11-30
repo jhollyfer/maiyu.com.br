@@ -1,41 +1,30 @@
 import { drivers } from '@adonisjs/queue'
 import type { QueueConfig } from '@adonisjs/queue/types'
 
-/**
- * The single place that decides, from `REDIS_URL`, whether the queue runs on Redis (optional
- * block, KIT.md e-mail and queue). `config/queue.ts` and `start/mail.ts` both ask here, so the
- * adapter and the messenger cannot disagree, and the unit test covers both sides without a
- * Redis or an `.env`.
- *
- * Only `redis` survives a restart, which is why the queue exists, and production sets the
- * variable wherever there is e-mail. Requiring it everywhere would turn Redis down into site
- * down and force a Redis on the test suite; without it, `sync` runs the job on the spot
- * (_doc-lib/adonisjs.md#guides/digging-deeper/queues,
- * https://docs.adonisjs.com/guides/digging-deeper/queues).
- */
+/** Selects the adapter once for the queue and the mail messenger. */
 export default class QueueMode {
-  static usesRedis(redisUrl: string | undefined): boolean {
-    return Boolean(redisUrl)
-  }
-
-  /**
-   * The `redis` adapter is only declared when it is the chosen one: declared always, a boot
-   * without Redis filled the log with `ECONNREFUSED` and failed every route that queues something.
-   */
-  static adapters(redisUrl: string | undefined): {
-    default: string
+  static adapters(
+    redisUrl: string | undefined,
+    smtpHost: string,
+  ): {
+    default: 'redis' | 'database' | 'sync'
     adapters: QueueConfig['adapters']
   } {
-    if (!QueueMode.usesRedis(redisUrl)) {
-      return { default: 'sync', adapters: { sync: drivers.sync() } }
+    const sync = drivers.sync()
+    if (redisUrl?.trim()) {
+      return {
+        default: 'redis',
+        adapters: { sync, redis: drivers.redis({ connectionName: 'main' }) },
+      }
     }
 
-    return {
-      default: 'redis',
-      adapters: {
-        sync: drivers.sync(),
-        redis: drivers.redis({ connectionName: 'main' }),
-      },
+    if (smtpHost.trim()) {
+      return {
+        default: 'database',
+        adapters: { sync, database: drivers.database() },
+      }
     }
+
+    return { default: 'sync', adapters: { sync } }
   }
 }

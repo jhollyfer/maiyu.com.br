@@ -1,3 +1,5 @@
+import type { DateTime } from 'luxon'
+
 /** The plain token pair, as it comes out of issuance - the only moment it exists. */
 export type SessionTokens = {
   readonly accessToken: string
@@ -13,6 +15,16 @@ export type RefreshGrant = {
   readonly identifier: string
   readonly fingerprint: string
   readonly expiresAt: Date | null
+}
+
+/**
+ * The mark a consumed refresh leaves: whose it was and when the rotation spent it. The instant is
+ * what tells two tabs renewing at once apart from a copy presented later (`_standards/backend.md`
+ * §4.10).
+ */
+export type ReuseMark = {
+  readonly userId: string
+  readonly consumedAt: DateTime
 }
 
 /**
@@ -47,13 +59,15 @@ export abstract class SessionRepository {
    * Deletes the used refresh and records its reuse mark. `false` when nobody deleted it: it
    * is the critical section of the rotation, and only whoever deleted the row earns the new
    * pair. Inside a unit of work the `DELETE` holds the row until the commit, so a parallel
-   * rotation with the same token only learns it lost once the winner's pair exists.
+   * rotation with the same token only learns it lost once the winner's pair exists. `at` is the
+   * instant of the rotation, from the use case's clock, and it is what the mark keeps.
    */
-  abstract consume(grant: RefreshGrant): Promise<boolean>
+  abstract consume(grant: RefreshGrant, at: DateTime): Promise<boolean>
   /**
-   * The account whose refresh, already consumed and not yet expired, the plain value
+   * The mark of the refresh, already consumed and not yet expired, that the plain value
    * proves; `null` for any other value. A consumed refresh that comes back is reuse
-   * (RFC 6819, `_standards/backend.md` §4.10, `DECISIONS.md` #363).
+   * (RFC 6819, `_standards/backend.md` §4.10, `DECISIONS.md` #363), unless it comes back inside
+   * the grace the use case decides.
    */
-  abstract findReused(value: string): Promise<string | null>
+  abstract findReused(value: string): Promise<ReuseMark | null>
 }

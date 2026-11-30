@@ -48,15 +48,24 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com `proxy-addr`: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["proxy-addr"],
+  "rules": [
+    {"id":"proxy-addr#1","kind":"pattern-banned","when":"from ['\"]proxy-addr['\"]","regex":"\\bcompile\\(\\s*['\"][^'\"\\n]{0,200},","inStrings":true,"fix":"array: compile(['loopback', 'uniquelocal'])","bad":"import proxyAddr from 'proxy-addr'\nconst trust = proxyAddr.compile('loopback,uniquelocal')","good":"import proxyAddr from 'proxy-addr'\nconst trust = proxyAddr.compile(['loopback', 'uniquelocal'])","severity":"warn"}
+  ]
+}
+```
+
 ### Formato da confiança
 
-- **Lista de proxies vai como array; string só carrega um valor.** A doc aceita "um único endereço em string ou um array", e o pacote não divide por vírgula: `'loopback,uniquelocal'` vira um endereço inválido e o `compile` lança `invalid IP address` (conferido contra 2.0.8). [`#README/proxyaddrreq-trust`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrreq-trust)
-- **Cada entrada é endereço IPv4 ou IPv6, CIDR, IP/máscara ou um dos nomes `loopback`, `linklocal`, `uniquelocal`.** São os formatos que a doc lista; IPv6 é normalizado e IPv4 mapeado em IPv6 casa sem entrada à parte. [`#README/proxyaddrreq-trust`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrreq-trust)
-- **`uniquelocal` cobre as faixas privadas IPv4 e o unique-local IPv6; `linklocal`, o link-local; `loopback`, `127.0.0.1` e `::1`.** É a expansão que a doc dá para cada nome. [`#README/proxyaddrreq-trust`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrreq-trust)
+- **Lista de proxies vai como array; string só carrega um valor.** A doc aceita "um único endereço em string ou um array", e o pacote não divide por vírgula: `'loopback,uniquelocal'` vira um endereço inválido e o `compile` lança `invalid IP address` (conferido contra 2.0.8). [`#README/proxyaddrreq-trust`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrreq-trust) `proxy-addr#1`
+- **Cada entrada é endereço IPv4 ou IPv6, CIDR, IP/máscara ou um dos nomes `loopback`, `linklocal`, `uniquelocal`.** São os formatos que a doc lista; IPv6 é normalizado e IPv4 mapeado em IPv6 casa sem entrada à parte. [`#README/proxyaddrreq-trust`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrreq-trust) `proxy-addr#2`
+- **`uniquelocal` cobre as faixas privadas IPv4 e o unique-local IPv6; `linklocal`, o link-local; `loopback`, `127.0.0.1` e `::1`.** É a expansão que a doc dá para cada nome. [`#README/proxyaddrreq-trust`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrreq-trust) `proxy-addr#3`
 
 ### Compilação
 
-- **Compile a confiança uma vez, na configuração, e reuse a função em toda requisição.** A doc recomenda `compile` adiantado porque a função compilada é a otimizada para rodar por requisição. [`#README/proxyaddrcompileval`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrcompileval)
+- **Compile a confiança uma vez, na configuração, e reuse a função em toda requisição.** A doc recomenda `compile` adiantado porque a função compilada é a otimizada para rodar por requisição. [`#README/proxyaddrcompileval`](https://github.com/jshttp/proxy-addr/blob/master/README.md#proxyaddrcompileval) `proxy-addr#4`
 
 ---
 

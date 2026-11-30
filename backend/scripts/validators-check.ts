@@ -27,6 +27,7 @@ import { readdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 
 import * as shared from '@maiyu/shared'
+import { PlainObject } from '@maiyu/shared'
 
 import { CheckReport, type Finding } from './check-report.ts'
 
@@ -296,7 +297,7 @@ export class ValidatorsCheck {
 
   /** The node reduced to what matters; a type `anyOf` with `null` becomes a single node. */
   #shape(node: unknown): Shape {
-    const branches = this.#array(this.#field(node, 'anyOf'))
+    const branches = this.#array(PlainObject.field(node, 'anyOf'))
     const merged = [node, ...branches]
 
     const types = new Set<string>()
@@ -307,25 +308,26 @@ export class ValidatorsCheck {
     let required: Array<string> = []
 
     for (const each of merged) {
-      for (const type of this.#types(this.#field(each, 'type'))) types.add(type)
-      for (const value of this.#array(this.#field(each, 'enum')))
+      for (const type of this.#types(PlainObject.field(each, 'type')))
+        types.add(type)
+      for (const value of this.#array(PlainObject.field(each, 'enum')))
         values.add(String(value))
 
       for (const bound of BOUNDS) {
-        const value = this.#field(each, bound)
+        const value = PlainObject.field(each, bound)
         if (typeof value === 'number') bounds[bound] = value
       }
 
       // VineJS exports `positive()` as `minimum: 0`, and Zod as
       // `exclusiveMinimum: 0`: the rule is the same, the shape just loses precision.
-      const exclusive = this.#field(each, 'exclusiveMinimum')
+      const exclusive = PlainObject.field(each, 'exclusiveMinimum')
       if (typeof exclusive === 'number') bounds.minimum = exclusive
 
-      const nested = this.#field(each, 'items')
+      const nested = PlainObject.field(each, 'items')
       if (nested !== undefined) items = this.#shape(nested)
 
-      const props = this.#field(each, 'properties')
-      if (this.#isRecord(props))
+      const props = PlainObject.field(each, 'properties')
+      if (PlainObject.is(props))
         properties = Object.fromEntries(
           Object.entries(props).map(([key, value]) => [
             key,
@@ -333,7 +335,7 @@ export class ValidatorsCheck {
           ]),
         )
 
-      const list = this.#array(this.#field(each, 'required'))
+      const list = this.#array(PlainObject.field(each, 'required'))
       if (list.length > 0) required = list.map(String)
     }
 
@@ -364,7 +366,7 @@ export class ValidatorsCheck {
   }
 
   #jsonSchemaOfVine(validator: unknown): unknown {
-    const generate = this.#field(validator, 'toJSONSchema')
+    const generate = PlainObject.field(validator, 'toJSONSchema')
     if (typeof generate !== 'function') return {}
     return Reflect.apply(generate, validator, [])
   }
@@ -390,7 +392,7 @@ export class ValidatorsCheck {
         `#validators/${file.replace(/\.ts$/, '')}`
       )
 
-      if (!this.#isRecord(module)) continue
+      if (!PlainObject.is(module)) continue
 
       for (const [name, vine] of Object.entries(module)) {
         if (!name.endsWith('Validator')) continue
@@ -452,6 +454,7 @@ export class ValidatorsCheck {
   #isGlobal(name: string): boolean {
     return [
       'IdentifierValidator',
+      'ReorderValidator',
       'PageValidator',
       'PaginationValidator',
       'TrashablePaginationValidator',
@@ -474,15 +477,6 @@ export class ValidatorsCheck {
   #array(value: unknown): Array<unknown> {
     if (Array.isArray(value)) return value
     return []
-  }
-
-  #isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-  }
-
-  #field(value: unknown, key: string): unknown {
-    if (!this.#isRecord(value)) return undefined
-    return value[key]
   }
 }
 

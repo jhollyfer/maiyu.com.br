@@ -31,6 +31,9 @@ type StoredEntry = Merge<ResumeEntry, { savedAt: number }>
 
 const PREFIX = 'upload:'
 
+/** The family's prefix, for whoever clears what belongs to the account (`lib/account-store.ts`). */
+export const UPLOAD_RESUME_PREFIX = PREFIX
+
 /**
  * How long a resume keeps making sense, in ms.
  *

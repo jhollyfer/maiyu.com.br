@@ -59,12 +59,21 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com TanStack Store: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["@tanstack/react-store","@tanstack/store"],
+  "rules": [
+    {"id":"tanstack-store#1","kind":"import-banned","module":"@tanstack/react-store","names":["useStore"],"fix":"useSelector","bad":"import { useStore } from '@tanstack/react-store'","good":"import { useSelector } from '@tanstack/react-store'","severity":"warn"}
+  ]
+}
+```
+
 ### Store no React
 
-- **Leitura de store no componente é `useSelector(store, seletor)`; `useStore` é alias deprecated.** O componente só re-renderiza quando a fatia selecionada muda. [`#framework/react/quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/framework/react/quick-start.md)
-- **Store se atualiza por `setState(updater)` imutável, devolvendo objeto novo.** É a forma mostrada para mudar o estado. [`#framework/react/quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/framework/react/quick-start.md) [`#quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/quick-start.md)
-- **Assinatura manual por `subscribe` guarda o `unsubscribe` e o chama na limpeza.** A página mostra o `unsubscribe` como o passo de limpeza. [`#quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/quick-start.md)
-- **Várias atualizações seguidas vão dentro de `batch()`.** Os assinantes disparam uma vez só, com o estado final. [`#quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/quick-start.md)
+- **Leitura de store no componente é `useSelector(store, seletor)`; `useStore` é alias deprecated.** O componente só re-renderiza quando a fatia selecionada muda. [`#framework/react/quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/framework/react/quick-start.md) `tanstack-store#1`
+- **Store se atualiza por `setState(updater)` imutável, devolvendo objeto novo.** É a forma mostrada para mudar o estado. [`#framework/react/quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/framework/react/quick-start.md) [`#quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/quick-start.md) `tanstack-store#2`
+- **Assinatura manual por `subscribe` guarda o `unsubscribe` e o chama na limpeza.** A página mostra o `unsubscribe` como o passo de limpeza. [`#quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/quick-start.md) `tanstack-store#3`
+- **Várias atualizações seguidas vão dentro de `batch()`.** Os assinantes disparam uma vez só, com o estado final. [`#quick-start`](https://raw.githubusercontent.com/tanstack/store/main/docs/quick-start.md) `tanstack-store#4`
 
 ---
 

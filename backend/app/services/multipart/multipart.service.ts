@@ -28,6 +28,13 @@ import {
 const URL_EXPIRES_IN = 60 * 60
 
 /**
+ * How long the whole-file URL is valid, in seconds (`DECISIONS.md` #1033): five minutes. A
+ * single `PUT` starts right after the URL is signed, and resuming signs a fresh one
+ * (`GET /storages/:id/parts`), so a longer deadline only keeps a writable address in circulation.
+ */
+const SINGLE_URL_EXPIRES_IN = 5 * 60
+
+/**
  * The headers the signature pins. Without this the SDK presigner does not sign
  * `content-type` or `content-length`, and the bucket accepts any type and
  * any size on the URL (_standards/backend.md §5.4; _doc-lib/adonisjs.md#guides/basics/file-uploads,
@@ -139,7 +146,7 @@ export default class MultipartService extends MultipartContract {
     key: string,
     contentType: string,
     size: number,
-    expiresIn: number = URL_EXPIRES_IN,
+    expiresIn: number = SINGLE_URL_EXPIRES_IN,
   ): Promise<string> {
     return getSignedUrl(
       this.client,

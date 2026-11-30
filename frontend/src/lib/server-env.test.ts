@@ -82,3 +82,14 @@ describe('readRuntimeEnv > SECURITY_CONTACT', () => {
     )
   })
 })
+
+describe('readRuntimeEnv > GIT_COMMIT', () => {
+  it('when absent or blank, there is no commit', () => {
+    expect(readRuntimeEnv({}).commit).toBeUndefined()
+    expect(readRuntimeEnv({ GIT_COMMIT: '  ' }).commit).toBeUndefined()
+  })
+
+  it('when set, keeps it without the spaces around', () => {
+    expect(readRuntimeEnv({ GIT_COMMIT: ' 4f2c0d9 ' }).commit).toBe('4f2c0d9')
+  })
+})

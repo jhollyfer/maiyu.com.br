@@ -1,8 +1,9 @@
 /**
  * Generates the app icons of `public/` from the same mark `BrandMark` draws: the Phosphor symbol of
- * `src/lib/brand.ts` (`BRAND.icon`) in `--primary-foreground` on a `--primary` disc, both read from
- * the project's theme (`src/styles.css`, light theme). One command when the symbol or the theme
- * changes (`frontend.md` §6, "A marca"):
+ * `src/lib/brand.ts` (`BRAND.icon`) in `--brand-foreground` on a `--brand` disc (`--primary-foreground`
+ * and `--primary` while the theme declares no brand color), both read from the project's theme
+ * (`src/styles.css`, light theme). One command when the symbol or the theme changes (`frontend.md`
+ * §6, "A marca"):
  *
  *   node scripts/generate-icons.mjs
  *   node scripts/generate-icons.mjs --logo=src/assets/brand/logo.svg
@@ -18,6 +19,9 @@
  * icon-192.png and icon-512.png (the disc on transparent, for the manifest), icon-maskable-512.png
  * (symbol in the 80% safe zone over a solid square) and og-image.png (1200x630, the link preview).
  * The manifest itself (`name`, `lang`, `scope`) is the project's: it points at these files.
+ *
+ * And in `src/lib/theme-color.ts`, the `--background` of the light and of the dark theme as hex, for
+ * the two `<meta name="theme-color">` of the root (`themeColorMeta` of `lib/page-head.ts`).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -59,6 +63,16 @@ export function ico(png, size) {
   entry.writeUInt32LE(header.length + entry.length, 12)
 
   return Buffer.concat([header, entry, png])
+}
+
+/**
+ * `src/lib/theme-color.ts`: the page background of each theme, for `<meta name="theme-color">`. The
+ * header is the file's own comment, kept as it is; only the constant is rewritten.
+ */
+export function themeColorModule(current, { light, dark }) {
+  const line = `export const THEME_COLOR = { light: '${light}', dark: '${dark}' } as const`
+
+  return current.replace(/^export const THEME_COLOR = .*$/m, line)
 }
 
 /** The favicon file: the owner's logo as it is, or the disc with the symbol. */
@@ -108,10 +122,10 @@ async function main() {
   // The browser resolves the theme's custom properties (`var()`, `oklch()`) to the sRGB the
   // favicon and the PNGs need: the real stylesheet is loaded, and the light `:root` is read.
   await page.setContent(`<style>${css}</style><body></body>`)
-  async function hex(token) {
-    return await page.evaluate((name) => {
+  async function hex(value) {
+    return await page.evaluate((color) => {
       const probe = document.createElement('i')
-      probe.style.color = `var(${name})`
+      probe.style.color = color
       document.body.append(probe)
       const resolved = getComputedStyle(probe).color
       const context = document.createElement('canvas').getContext('2d')
@@ -120,11 +134,14 @@ async function main() {
       const [r, g, b] = context.getImageData(0, 0, 1, 1).data
 
       return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
-    }, token)
+    }, value)
   }
 
-  const primary = await hex('--primary')
-  const foreground = await hex('--primary-foreground')
+  // The brand pair, or the primary one while the theme declares no `--brand` (`styles.css`).
+  const primary = await hex('var(--brand, var(--primary))')
+  const foreground = await hex(
+    'var(--brand-foreground, var(--primary-foreground))',
+  )
   const markup = await symbolMarkup(argValue('logo'))
   const inner = innerOf(markup)
   const ownLogo = argValue('logo') !== undefined
@@ -185,6 +202,20 @@ async function main() {
   )
 
   await browser.close()
+
+  // No browser for this one: the same reading `theme-color.test.ts` holds the file to.
+  const { ThemePalette } = await import(
+    pathToFileURL(join(FRONTEND, 'src/lib/theme-palette.ts')).href
+  )
+  const palette = ThemePalette.read(css)
+  const themeColorFile = join(FRONTEND, 'src/lib/theme-color.ts')
+  writeFileSync(
+    themeColorFile,
+    themeColorModule(readFileSync(themeColorFile, 'utf8'), {
+      light: palette.hex('background', 'light'),
+      dark: palette.hex('background', 'dark'),
+    }),
+  )
 }
 
 if (

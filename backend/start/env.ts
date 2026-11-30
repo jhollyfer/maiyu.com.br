@@ -69,6 +69,20 @@ const env = await Env.create(new URL('../', import.meta.url), {
 
   /*
   |----------------------------------------------------------------------------
+  | Build
+  |----------------------------------------------------------------------------
+  |
+  | Which build the process runs, answered by `GET /version` (DECISIONS.md #963), the
+  | proof of the deploy in the production check (`tooling.md` §10.1). The image takes
+  | both as build arguments (`Dockerfile-production`); on Coolify `GIT_COMMIT` can be
+  | `$SOURCE_COMMIT`. Optional because a local process has no build: the route then
+  | answers `null`. Read only by `config/instance.ts`.
+  */
+  GIT_COMMIT: Env.schema.string.optional(),
+  BUILD_TIME: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------------------------
   | Session
   |----------------------------------------------------------------------------
   |
@@ -164,6 +178,57 @@ const env = await Env.create(new URL('../', import.meta.url), {
   SMTP_USERNAME: Env.schema.string.optional(),
   SMTP_PASSWORD: Env.schema.string.optional(),
   REDIS_URL: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------------------------
+  | Audit trail
+  |----------------------------------------------------------------------------
+  |
+  | How many days an entry of the audit trail (DECISIONS.md #840) is kept before
+  | `node ace audit:purge` deletes it. Optional because empty is the right value of a
+  | project that keeps the trail forever, or has no trail: the command then says so and
+  | deletes nothing. A whole number of days, at least one.
+  */
+  AUDIT_RETENTION_DAYS: Env.schema.number.optional(),
+
+  /*
+  |----------------------------------------------------------------------------
+  | Idempotency keys
+  |----------------------------------------------------------------------------
+  |
+  | How many hours an `Idempotency-Key` (DECISIONS.md #844) is kept: inside the window a repeat of
+  | the request gets the first answer, after it the key is free again and
+  | `node ace idempotency:purge` deletes it. Optional because empty is 24 hours (`config/idempotency.ts`).
+  */
+  IDEMPOTENCY_TTL_HOURS: Env.schema.number.optional(),
+
+  /*
+  |----------------------------------------------------------------------------
+  | WhatsApp Cloud
+  |----------------------------------------------------------------------------
+  |
+  | A private JSON credential bundle for consumers of the WhatsApp Cloud API.
+  | Empty disables the integration. The consumer validates the bundle before
+  | use and resolves authorized numbers separately from the credentials.
+  */
+  WHATSAPP_CLOUD_CONFIG: Env.schema.secret.optional(),
+
+  /*
+  |----------------------------------------------------------------------------
+  | Asaas
+  |----------------------------------------------------------------------------
+  |
+  | The payment gateway of the optional `asaas` block (DECISIONS.md #921). Switched on by
+  | ASAAS_API_KEY having a value; then the environment, the webhook token and the platform's wallet
+  | are required (`EnvBlocks`). Optional because empty is the right value of a project without it.
+  */
+  ASAAS_API_KEY: Env.schema.secret.optional(),
+  ASAAS_ENVIRONMENT: Env.schema.enum.optional([
+    'sandbox',
+    'production',
+  ] as const),
+  ASAAS_WEBHOOK_TOKEN: Env.schema.secret.optional(),
+  ASAAS_PLATFORM_WALLET_ID: Env.schema.string.optional(),
 })
 
 EnvBlocks.assert((key) => env.get(key))

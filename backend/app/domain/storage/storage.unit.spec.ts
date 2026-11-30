@@ -122,6 +122,26 @@ test.group('Storage', () => {
     assert.isTrue(file.isUploaded())
   })
 
+  test('relocate moves a PENDING file to the sealed key, path and filename (#951)', ({
+    assert,
+  }) => {
+    const file = pending().relocate('sealed.png')
+
+    assert.deepInclude(file.snapshot(), {
+      path: 'sealed.png',
+      filename: 'sealed.png',
+    })
+  })
+
+  test('relocate leaves a confirmed file at the key it was checked at', ({
+    assert,
+  }) => {
+    const file = pending()
+    file.complete({ contentLength: 1024, head: PNG }, NOW)
+
+    assert.equal(file.relocate('elsewhere.png').snapshot().path, 'abc.png')
+  })
+
   test('PENDING always goes; UPLOADED only when unused', ({ assert }) => {
     const free = pending()
     const used = pending()
@@ -133,5 +153,66 @@ test.group('Storage', () => {
       usedBy: ['avatar de usuário'],
     })
     assert.isTrue(used.remove([]).isRight())
+  })
+
+  test('only a confirmed image waits for its web version', ({ assert }) => {
+    const file = pending()
+    assert.isFalse(file.isOptimizable(), 'PENDING is not optimized')
+
+    file.complete({ contentLength: 1024, head: PNG }, NOW)
+    assert.isTrue(file.isOptimizable())
+
+    const pdf = Storage.restore({
+      ...file.snapshot(),
+      mimetype: 'application/pdf',
+    })
+    assert.isFalse(pdf.isOptimizable())
+
+    // An end customer's file (a Pix receipt) keeps its bytes: its SHA-256 ties it to one charge.
+    const receipt = Storage.restore({
+      ...file.snapshot(),
+      customerId: 'customer',
+    })
+    assert.isFalse(receipt.isOptimizable())
+  })
+
+  test('the web version gets a new key beside the original and the .webp label', ({
+    assert,
+  }) => {
+    const file = Storage.restore({
+      ...pending().snapshot(),
+      path: 'acme/t-1/abc.png',
+      filename: 'acme/t-1/abc.png',
+      originalName: 'férias.da.família.PNG',
+    })
+    file.complete({ contentLength: 1024, head: PNG }, NOW)
+    const later = new Date('2026-10-29T12:10:00Z')
+
+    const optimized = file.optimized({ size: 300 }, later)
+
+    assert.deepInclude(optimized?.snapshot(), {
+      path: 'acme/t-1/abc.png.web.webp',
+      filename: 'acme/t-1/abc.png.web.webp',
+      mimetype: 'image/webp',
+      originalName: 'férias.da.família.webp',
+      size: 300,
+      updatedAt: later,
+    })
+    assert.equal(file.snapshot().path, 'acme/t-1/abc.png', 'original untouched')
+  })
+
+  test('the web version is not optimized again', ({ assert }) => {
+    const file = pending()
+    file.complete({ contentLength: 1024, head: PNG }, NOW)
+    const optimized = file.optimized({ size: 300 }, NOW)
+
+    assert.isFalse(optimized?.isOptimizable() ?? true)
+    assert.equal(
+      optimized?.replacedPath(),
+      'abc.png',
+      'the original is derived from the key',
+    )
+    assert.isNull(file.replacedPath())
+    assert.isNull(optimized?.optimized({ size: 1 }, NOW) ?? null)
   })
 })

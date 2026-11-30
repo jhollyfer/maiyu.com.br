@@ -56,7 +56,7 @@ export function FilterSegmented({
             value={segment.value}
             variant="outline"
             className={cn(
-              'focus-ring flex-1 text-xs font-medium',
+              'focus-ring flex-1 text-caption font-medium',
               !active && 'text-muted-foreground',
               active && 'border-primary text-primary',
             )}

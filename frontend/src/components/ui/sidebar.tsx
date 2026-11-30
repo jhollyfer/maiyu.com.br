@@ -7,6 +7,8 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '#/lib/cn'
 // casa: translated labels, the registry ships English
 import { m } from '#/paraglide/messages'
+// casa: Ctrl/Cmd+B stays with the editable field and the editor's bold
+import { SidebarShortcut } from '#/lib/sidebar-shortcut'
 
 import { useIsMobile } from '#/hooks/use-mobile.ts'
 import { Button } from '#/components/ui/button.tsx'
@@ -99,6 +101,8 @@ function SidebarProvider({
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
+        // casa: an editable field and a key already handled keep Ctrl/Cmd+B
+        SidebarShortcut.matches(event) &&
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
         (event.metaKey || event.ctrlKey)
       ) {

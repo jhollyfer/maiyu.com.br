@@ -1,12 +1,32 @@
 import app from '@adonisjs/core/services/app'
+import { S3Client } from '@aws-sdk/client-s3'
 import { test } from '@japa/runner'
 
-import { STORAGE_EXTENSIONS, STORAGE_MIMETYPES } from '@maiyu/shared'
+import { STORAGE_MIMETYPES, StorageTypeCatalog } from '@maiyu/shared'
 
 import { StorageContract } from '#services/storage/storage.contract'
+import StorageService from '#services/storage/storage.service'
 
 async function service(): Promise<StorageContract> {
   return app.container.make(StorageContract)
+}
+
+/** The real service with the clock stopped at `at`: the window is read from `now()`. */
+class StorageAt extends StorageService {
+  constructor(
+    client: S3Client,
+    private readonly at: Date,
+  ) {
+    super(client)
+  }
+
+  protected override now(): Date {
+    return this.at
+  }
+}
+
+async function serviceAt(iso: string): Promise<StorageService> {
+  return new StorageAt(await app.container.make(S3Client), new Date(iso))
 }
 
 test.group('services > storage (unit)', () => {
@@ -19,18 +39,22 @@ test.group('services > storage (unit)', () => {
       assert.match(
         storage.key(mimetype, null),
         new RegExp(
-          `^platform/[0-9a-f-]{36}\\.${STORAGE_EXTENSIONS[mimetype]}$`,
+          `^platform/[0-9a-f-]{36}\\.${StorageTypeCatalog.extension(mimetype)}$`,
         ),
       )
     }
   })
 
-  test('the key starts with the owner tenant, so no key crosses tenants', async ({
+  test('the key groups files by slug and keeps tenants with the same slug separate', async ({
     assert,
   }) => {
     const storage = await service()
 
-    assert.isTrue(storage.key('image/png', 'tenant-a').startsWith('tenant-a/'))
+    const first = storage.key('image/png', { slug: 'school', id: 'tenant-a' })
+    const second = storage.key('image/png', { slug: 'school', id: 'tenant-b' })
+
+    assert.match(first, /^school\/tenant-a\/[0-9a-f-]{36}\.png$/)
+    assert.match(second, /^school\/tenant-b\/[0-9a-f-]{36}\.png$/)
   })
 
   test('two keys of the same type never coincide', async ({ assert }) => {
@@ -107,5 +131,40 @@ test.group('services > storage (unit)', () => {
       url.searchParams.get('response-content-disposition') ?? '',
       'foto.png',
     )
+  })
+
+  test('two reads inside the same window sign the same URL', async ({
+    assert,
+  }) => {
+    const early = await (
+      await serviceAt('2026-11-28T12:00:10.000Z')
+    ).signedUrl('abc.png')
+    const late = await (
+      await serviceAt('2026-11-28T12:14:50.000Z')
+    ).signedUrl('abc.png')
+
+    assert.equal(late, early)
+  })
+
+  test('the next window signs another URL', async ({ assert }) => {
+    const before = await (
+      await serviceAt('2026-11-28T12:14:59.000Z')
+    ).signedUrl('abc.png')
+    const after = await (
+      await serviceAt('2026-11-28T12:15:00.000Z')
+    ).signedUrl('abc.png')
+
+    assert.notEqual(after, before)
+  })
+
+  test('the URL is signed at the start of the window and lives until the end of the next one', async ({
+    assert,
+  }) => {
+    const url = new URL(
+      await (await serviceAt('2026-11-28T12:14:50.000Z')).signedUrl('abc.png'),
+    )
+
+    assert.equal(url.searchParams.get('X-Amz-Date'), '20261128T120000Z')
+    assert.equal(url.searchParams.get('X-Amz-Expires'), String(2 * 15 * 60))
   })
 })

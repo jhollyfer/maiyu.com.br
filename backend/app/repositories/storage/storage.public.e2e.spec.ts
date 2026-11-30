@@ -10,7 +10,10 @@ import type { StorageRepository } from './storage.repository.ts'
 import { TenantScope } from '#core/tenant-scope'
 import { UserFactory } from '#database/factories/user.factory'
 import { Storage } from '#domain/storage/storage.entity'
-import { scopedHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  scopedHttpContext,
+} from '#tests/http-context-fixtures'
 import { resetDatabase } from '#tests/http-fixtures'
 import { PNG_HEAD } from '#tests/storages-unit-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
@@ -66,6 +69,8 @@ for (const [name, make] of Object.entries(IMPLEMENTATIONS)) {
   test.group(`StorageRepository.findPublic (${name})`, (group) => {
     group.each.setup(() => resetDatabase())
     const within = scopedHttpContext(group)
+    // Outside `within` the spec reads as the declared system (#1010).
+    asSystemProcess(group)
 
     async function seed() {
       const tenant = await Tenants.create({ slug: 'escola-a' })
@@ -138,7 +143,7 @@ for (const [name, make] of Object.entries(IMPLEMENTATIONS)) {
       assert.isNull(await repository.findPublic(CATALOG_ID))
     })
 
-    test('without a scope (a system process) the catalog file is still not public', async ({
+    test('as the declared system the catalog file is still not public', async ({
       assert,
     }) => {
       const { repository } = await seed()

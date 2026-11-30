@@ -16,7 +16,8 @@
     "build": "node ace build",
     "dev": "node ace serve --hmr",
     "build:deps": "pnpm --filter \"{.}^...\" build",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0 && pnpm lint:notice",
+    "lint:notice": "eslint . --config eslint.notice.config.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
@@ -29,7 +30,7 @@
     "validators:check": "node --import @poppinss/ts-exec scripts/validators-check.ts",
     "depcruise": "depcruise app --config scripts/depcruise.config.ts",
     "di:check": "node ace di:check",
-    "check": "pnpm build:deps && pnpm format:check && pnpm lint && pnpm typecheck && pnpm adonisjs:check && pnpm openapi:check && pnpm pattern:check && pnpm authz:check && pnpm validators:check && pnpm test:unit",
+    "check": "pnpm build:deps && pnpm format:check && pnpm lint && pnpm typecheck && pnpm adonisjs:check && pnpm openapi:check && pnpm pattern:check && pnpm authz:check && pnpm validators:check && pnpm di:check && pnpm test:unit",
     "test:unit": "node ace test unit",
     "test:e2e": "node ace test functional"
   },
@@ -78,7 +79,8 @@
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
     "proxy-addr": "^2.0.8",
-    "reflect-metadata": "^0.2.2"
+    "reflect-metadata": "^0.2.2",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@adonisjs/assembler": "^8.6.0",

@@ -7,6 +7,9 @@ import type { Either } from '@maiyu/shared'
  * exception. A business failure undoes the write without `throw`.
  *
  * Only with two or more writes: a single write is already atomic.
+ *
+ * A `run` inside another is a savepoint: its `left` undoes only what it wrote, and the outer
+ * `left` undoes both (`domain.md` §6).
  */
 export abstract class UnitOfWork {
   abstract run<L, R>(work: () => Promise<Either<L, R>>): Promise<Either<L, R>>

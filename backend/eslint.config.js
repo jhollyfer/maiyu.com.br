@@ -3,10 +3,25 @@ import { defineConfig } from 'eslint/config'
 import importX from 'eslint-plugin-import-x'
 import tseslint from 'typescript-eslint'
 
+import { FirstCycle } from './eslint/first-cycle.js'
+
 // Allowlist of `new` by symbol (`_standards/backend.md` §2.1). Only a class whose name matches
 // the selector and that a library API forces you to instantiate goes in, each with its reason.
 // Empty, the `:not` becomes `^()$`, which matches no name.
-const NEW_ALLOWLIST = []
+const NEW_ALLOWLIST = [
+  // Web platform (`node:globals`), not a collaborator: the only way to cancel a listener or a
+  // fetch. Matches the selector only because the name ends in `Controller`.
+  'AbortController',
+]
+
+// `.then` only by `await` (`tooling.md` §4.1, `backend.md` §2 item 8): the chain hides the error path and
+// reads out of order. `Promise.resolve().then(fn)` schedules a microtask and chains no result, so it
+// stays (_doc-lib/eslint.md#docs/latest/rules/no-restricted-syntax).
+const THEN_RULE = {
+  selector:
+    "CallExpression[callee.property.name='then']:not([callee.object.callee.object.name='Promise'][callee.object.callee.property.name='resolve'])",
+  message: 'Use await, não .then (tooling.md §4.1).',
+}
 
 const NEW_SELECTOR =
   'NewExpression[callee.name=/(Service|UseCase|Policy|Controller|Repository|Seeder)$/]' +
@@ -39,6 +54,18 @@ const OUTSIDE_THE_HOUSE = [
   { name: 'markdown-it', message: 'Markdown: Tiptap (tooling.md §0.1).' },
 ]
 
+// `../../` never leaves the resource (`typescript.md` §9): the rest goes by alias. What sits at the app
+// root outside the source tree (`messages/`, `project.inlang/`, `resources/`) has no alias, so it stays,
+// from any depth: the lookahead skips the further `../` before the folder. No `..` segment may follow
+// the folder, or `../../resources/../app/core/x.js` would walk back in through the exception
+// (_doc-lib/eslint.md#docs/latest/rules/no-restricted-imports, `regex`).
+const PARENT_OF_PARENT = {
+  regex:
+    '^\\.\\./\\.\\./(?!(?:\\.\\./)*(?:messages|project\\.inlang|resources)/(?!(?:.*/)?\\.\\.(?:/|$)))',
+  message:
+    'Import relativo só dentro do recurso; o resto por alias (typescript.md §9).',
+}
+
 const OUTSIDE_PATTERNS = [
   {
     group: [
@@ -54,9 +81,10 @@ const OUTSIDE_PATTERNS = [
     ],
     message: 'Biblioteca fora da casa (tooling.md §0.1).',
   },
+  ...FirstCycle.when(PARENT_OF_PARENT),
 ]
 
-export default defineConfig([
+const config = defineConfig([
   ...tseslint.configs.recommendedTypeChecked,
   comments.recommended,
   {
@@ -156,6 +184,7 @@ export default defineConfig([
           message:
             'Colaborador vem do container: injete por construtor (backend.md §2.1).',
         },
+        ...FirstCycle.when(THEN_RULE),
       ],
       // `.pipe()` neither propagates the error nor destroys the streams when one fails (`backend.md` §5.6).
       'no-restricted-properties': [
@@ -194,4 +223,27 @@ export default defineConfig([
     // registry; `build/` is the output of `node ace build` (the same list as `.prettierignore`).
     ignores: ['database/schema.ts', '.adonisjs/**', 'build/**'],
   },
+  {
+    // The lint's own modules and its two other configs (`eslint/first-cycle.js`).
+    ignores: [
+      'eslint/**',
+      'eslint.enforce.config.js',
+      'eslint.notice.config.js',
+    ],
+  },
 ])
+
+export default config
+
+/**
+ * `lint:notice` (`eslint.notice.config.js`): the rules in their first sync cycle, as `warn`, with the
+ * same exemptions the config above gives them (`_standards/tooling.md` §11.5, DECISIONS.md #1251).
+ */
+export const notice = FirstCycle.notice({
+  config,
+  ignores: ['database/schema.ts', '.adonisjs/**', 'build/**'],
+  syntax: [THEN_RULE],
+  // `no-restricted-syntax` is off in the unit spec and its fixture (the block above).
+  syntaxExempt: ['**/*.unit.spec.ts', 'tests/*-unit-fixtures.ts'],
+  patterns: [PARENT_OF_PARENT],
+})

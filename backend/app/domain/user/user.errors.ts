@@ -16,3 +16,21 @@ export type UserError =
   // Another account already signs in with this e-mail (DECISIONS.md #442). The unique index on
   // `lower(email)` would say it too, but as a database error that writes the address in the log.
   | { readonly code: 'USER_EMAIL_TAKEN' }
+
+/**
+ * The trash facts of the account (`Trash`, `_standards/backend.md` §4.8), apart from `UserError`:
+ * only the administration's trash actions meet them, and the profile's refusal table stays as it is.
+ */
+export type UserAlreadyArchived = { readonly code: 'USER_ALREADY_ARCHIVED' }
+export type UserNotArchived = { readonly code: 'USER_NOT_ARCHIVED' }
+
+/**
+ * Why a manager may not edit an account (DECISIONS.md #953): the account's role is not below the
+ * manager's, the change touches the access of the manager's own account, or the role it asks for is
+ * not below the manager's. `UserPolicy` answers them in the controller, and the update use case asks
+ * again over the row it locked, so a role that changed between the two reads does not slip through.
+ */
+export type UserAdministrationRefusal =
+  | { readonly code: 'USER_PRIVILEGED' }
+  | { readonly code: 'USER_SELF' }
+  | { readonly code: 'USER_ROLE_FORBIDDEN' }

@@ -63,33 +63,45 @@ qualquer decisão ou implementação com React Testing Library: projeto segue, e
 `_standards/` que contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página
 de onde saiu.
 
+```doclib
+{
+  "packages": ["@testing-library/react"],
+  "rules": [
+    {"id":"testing-library-react#2","covered":"file/frontend/vitest.setup.ts"},
+    {"id":"testing-library-react#4","kind":"import-banned","module":"react","names":["act"],"fix":"import { act } from '@testing-library/react'","bad":"import { act } from 'react'","good":"import { act, render } from '@testing-library/react'","severity":"warn"},
+    {"id":"testing-library-react#9","kind":"pattern-banned","files":"**/*.{ts,tsx}","when":"from ['\"]@testing-library/react['\"]","regex":"\\b(?:get|query|find)(?:All)?By[A-Za-z]+\\b[^{}=;()]*\\}\\s*=\\s*(?:await\\s+)?render\\(","fix":"screen.getByRole(...)","bad":"import { render } from '@testing-library/react'\nconst { getByRole } = render(<Form />)","good":"import { render, screen } from '@testing-library/react'\nconst { container } = render(<Form />)\nscreen.getByRole('button')","severity":"warn"},
+    {"id":"testing-library-react#15","kind":"pattern-banned","files":"**/*.{ts,tsx}","regex":"\\buserEvent\\.setup\\(\\s*\\{[^{}]*\\bdelay\\s*:\\s*null\\b","fix":"advanceTimers: vi.advanceTimersByTime","bad":"const user = userEvent.setup({ delay: null })","good":"const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })","severity":"warn"}
+  ]
+}
+```
+
 ### Montagem
 
-- **Instale `@testing-library/react` junto com a dependência par `@testing-library/dom`.** A página de introdução manda as duas, e com TypeScript também `@types/react` e `@types/react-dom`. [`#react-testing-library/intro`](https://testing-library.com/docs/react-testing-library/intro/)
-- **No Vitest sem `globals`, chame `cleanup` num `afterEach` de topo (arquivo de `setupFiles`).** O `cleanup` automático só roda quando o framework injeta `afterEach` global; sem ele a árvore de um teste vaza para o próximo. [`#react-testing-library/setup`](https://testing-library.com/docs/react-testing-library/setup/)
-- **Provider comum (Query, Router, tema) entra por `render` customizado com a opção `wrapper`.** A página de setup recomenda a função de `render` própria para os providers. [`#react-testing-library/setup`](https://testing-library.com/docs/react-testing-library/setup/)
-- **`act` se importa de `@testing-library/react`, não de `react`.** A página da API recomenda a importação da lib por consistência. [`#react-testing-library/api`](https://testing-library.com/docs/react-testing-library/api/)
+- **Instale `@testing-library/react` junto com a dependência par `@testing-library/dom`.** A página de introdução manda as duas, e com TypeScript também `@types/react` e `@types/react-dom`. [`#react-testing-library/intro`](https://testing-library.com/docs/react-testing-library/intro/) `testing-library-react#1`
+- **No Vitest sem `globals`, chame `cleanup` num `afterEach` de topo (arquivo de `setupFiles`).** O `cleanup` automático só roda quando o framework injeta `afterEach` global; sem ele a árvore de um teste vaza para o próximo. [`#react-testing-library/setup`](https://testing-library.com/docs/react-testing-library/setup/) `testing-library-react#2`
+- **Provider comum (Query, Router, tema) entra por `render` customizado com a opção `wrapper`.** A página de setup recomenda a função de `render` própria para os providers. [`#react-testing-library/setup`](https://testing-library.com/docs/react-testing-library/setup/) `testing-library-react#3`
+- **`act` se importa de `@testing-library/react`, não de `react`.** A página da API recomenda a importação da lib por consistência. [`#react-testing-library/api`](https://testing-library.com/docs/react-testing-library/api/) `testing-library-react#4`
 
 ### Princípios
 
-- **O teste usa o componente como o usuário usa: nó de DOM, nunca instância nem detalhe de implementação.** É o primeiro dos princípios que guiam a lib. [`#guiding-principles`](https://testing-library.com/docs/guiding-principles/)
-- **Prefira `render` a `renderHook`; hook se testa por um componente que o usa.** A página da API diz que `renderHook` interessa sobretudo a quem publica hook e que o componente de teste deixa o teste mais legível e robusto. [`#react-testing-library/api`](https://testing-library.com/docs/react-testing-library/api/)
-- **Evite mockar componente.** A FAQ manda evitar, pelos princípios, e só fazer quando não houver outro jeito. [`#react-testing-library/faq`](https://testing-library.com/docs/react-testing-library/faq/)
+- **O teste usa o componente como o usuário usa: nó de DOM, nunca instância nem detalhe de implementação.** É o primeiro dos princípios que guiam a lib. [`#guiding-principles`](https://testing-library.com/docs/guiding-principles/) `testing-library-react#5`
+- **Prefira `render` a `renderHook`; hook se testa por um componente que o usa.** A página da API diz que `renderHook` interessa sobretudo a quem publica hook e que o componente de teste deixa o teste mais legível e robusto. [`#react-testing-library/api`](https://testing-library.com/docs/react-testing-library/api/) `testing-library-react#6`
+- **Evite mockar componente.** A FAQ manda evitar, pelos princípios, e só fazer quando não houver outro jeito. [`#react-testing-library/faq`](https://testing-library.com/docs/react-testing-library/faq/) `testing-library-react#7`
 
 ### Queries
 
-- **Ordem de preferência: `ByRole` (com `name`), `ByLabelText`, `ByPlaceholderText`, `ByText`, `ByDisplayValue`; depois `ByAltText` e `ByTitle`; `ByTestId` por último.** É a prioridade oficial: primeiro o que todo usuário percebe, por fim o que ninguém vê. [`#queries/about`](https://testing-library.com/docs/queries/about/)
-- **Consulte por `screen`, não pelo retorno do `render`.** A página das queries recomenda `screen`. [`#queries/about`](https://testing-library.com/docs/queries/about/)
-- **Elemento que ainda vai aparecer se espera com `findBy`; condição que não é elemento, com `waitFor`.** `findBy` é `getBy` com `waitFor`, e é o caminho para mudança assíncrona do DOM. [`#dom-testing-library/api-async`](https://testing-library.com/docs/dom-testing-library/api-async/)
-- **Ausência se afirma com `queryBy` e `not.toBeInTheDocument()`; sumiço assíncrono, com `waitForElementToBeRemoved`.** `getBy` lança quando não acha, e não serve para provar que algo não está lá. [`#guide-disappearance`](https://testing-library.com/docs/guide-disappearance/)
-- **`ByTestId` só quando papel e texto não servem, e com o atributo como contrato explícito.** O usuário não vê nem ouve o `data-testid`, e a página de queries o reserva para quando papel e texto não servem. [`#queries/about`](https://testing-library.com/docs/queries/about/)
+- **Ordem de preferência: `ByRole` (com `name`), `ByLabelText`, `ByPlaceholderText`, `ByText`, `ByDisplayValue`; depois `ByAltText` e `ByTitle`; `ByTestId` por último.** É a prioridade oficial: primeiro o que todo usuário percebe, por fim o que ninguém vê. [`#queries/about`](https://testing-library.com/docs/queries/about/) `testing-library-react#8`
+- **Consulte por `screen`, não pelo retorno do `render`.** A página das queries recomenda `screen`. [`#queries/about`](https://testing-library.com/docs/queries/about/) `testing-library-react#9`
+- **Elemento que ainda vai aparecer se espera com `findBy`; condição que não é elemento, com `waitFor`.** `findBy` é `getBy` com `waitFor`, e é o caminho para mudança assíncrona do DOM. [`#dom-testing-library/api-async`](https://testing-library.com/docs/dom-testing-library/api-async/) `testing-library-react#10`
+- **Ausência se afirma com `queryBy` e `not.toBeInTheDocument()`; sumiço assíncrono, com `waitForElementToBeRemoved`.** `getBy` lança quando não acha, e não serve para provar que algo não está lá. [`#guide-disappearance`](https://testing-library.com/docs/guide-disappearance/) `testing-library-react#11`
+- **`ByTestId` só quando papel e texto não servem, e com o atributo como contrato explícito.** O usuário não vê nem ouve o `data-testid`, e a página de queries o reserva para quando papel e texto não servem. [`#queries/about`](https://testing-library.com/docs/queries/about/) `testing-library-react#12`
 
 ### Interação
 
-- **Interação se faz com `user-event`; `fireEvent` só no caso que ele não cobre (ex.: arrastar e soltar).** `fireEvent` dispara um evento só, e a pessoa produz uma sequência inteira. [`#dom-testing-library/api-events`](https://testing-library.com/docs/dom-testing-library/api-events/)
-- **`userEvent.setup()` no próprio teste, antes do `render`, e os métodos da instância que ele devolve.** A doc desencoraja `render` e `userEvent` em `beforeEach`/`afterEach` e recomenda a instância no lugar das chamadas diretas. [`#user-event/intro`](https://testing-library.com/docs/user-event/intro/)
-- **Com relógio falso, `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`; nunca `delay: null`.** Sem o `advanceTimers` o `user-event` espera um timer que nunca anda; `delay: null` não é recomendado desde a 14.1. [`#user-event/options`](https://testing-library.com/docs/user-event/options/)
-- **Relógio falso se desfaz no `afterEach`: avance os pendentes e só então volte ao real.** Trocar sem avançar deixa tarefa agendada sem rodar e o relógio falso vaza para o teste seguinte. [`#using-fake-timers`](https://testing-library.com/docs/using-fake-timers/)
+- **Interação se faz com `user-event`; `fireEvent` só no caso que ele não cobre (ex.: arrastar e soltar).** `fireEvent` dispara um evento só, e a pessoa produz uma sequência inteira. [`#dom-testing-library/api-events`](https://testing-library.com/docs/dom-testing-library/api-events/) `testing-library-react#13`
+- **`userEvent.setup()` no próprio teste, antes do `render`, e os métodos da instância que ele devolve.** A doc desencoraja `render` e `userEvent` em `beforeEach`/`afterEach` e recomenda a instância no lugar das chamadas diretas. [`#user-event/intro`](https://testing-library.com/docs/user-event/intro/) `testing-library-react#14`
+- **Com relógio falso, `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`; nunca `delay: null`.** Sem o `advanceTimers` o `user-event` espera um timer que nunca anda; `delay: null` não é recomendado desde a 14.1. [`#user-event/options`](https://testing-library.com/docs/user-event/options/) `testing-library-react#15`
+- **Relógio falso se desfaz no `afterEach`: avance os pendentes e só então volte ao real.** Trocar sem avançar deixa tarefa agendada sem rodar e o relógio falso vaza para o teste seguinte. [`#using-fake-timers`](https://testing-library.com/docs/using-fake-timers/) `testing-library-react#16`
 
 ---
 

@@ -3,10 +3,12 @@ import { test } from '@japa/runner'
 import { PLATFORM_ROLE, type PlatformRole } from '@maiyu/shared'
 
 import { PublicTenantFilter } from '#core/public-tenant-filter'
-import { PublicTenantVisibility } from '#core/public-tenant-visibility'
+import {
+  PublicTenantVisibility,
+  type PublicViewer,
+} from '#core/public-tenant-visibility'
 import { SessionMemoryRepository } from '#repositories/session/session.memory.repository'
 import { TenantMemoryRepository } from '#repositories/tenant/tenant.memory.repository'
-import { TenantRepository } from '#repositories/tenant/tenant.repository'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { ROLE_FIXTURES, TENANT_TYPE_FIXTURE } from '#tests/role-fixtures'
 
@@ -41,11 +43,14 @@ async function visibility() {
   })
 
   const service = await makeWithMemory(PublicTenantVisibility, [
-    [TenantRepository, tenants],
     [PublicTenantFilter, new OnlyT1()],
   ])
 
-  return { tenants, of: service.of.bind(service) }
+  return {
+    tenants,
+    of: (viewer: PublicViewer | null, ids: ReadonlyArray<string>) =>
+      service.of(viewer, ids, (id) => tenants.membershipsOf(id)),
+  }
 }
 
 const viewer = (

@@ -1,4 +1,5 @@
 import app from '@adonisjs/core/services/app'
+import db from '@adonisjs/lucid/services/db'
 import { test } from '@japa/runner'
 
 import {
@@ -19,9 +20,9 @@ import {
 } from '#tests/http-fixtures'
 import { loginOf } from '#tests/users-fixtures'
 
-/** The token the e-mail carried: the one `<code>` of the message. */
+/** The token the e-mail carried: the one `<code>` of the message, which `MailLayout` styles inline. */
 function tokenIn(html: string): string {
-  const [, token] = /<code>([0-9a-f]+)<\/code>/.exec(html) ?? []
+  const [, token] = /<code[^>]*>([0-9a-f]+)<\/code>/.exec(html) ?? []
   if (!token) throw new Error('no token in the e-mail')
 
   return token
@@ -162,6 +163,43 @@ test.group('account/email > confirm', (group) => {
     response.assertStatus(422)
     assert.include(JSON.stringify(response.body()), 'EMAIL_TAKEN')
     assert.lengthOf(mail.sent, 0)
+  })
+
+  test('concurrent confirmations for the same e-mail give one winner and preserve the rejected request', async ({
+    client,
+    assert,
+  }) => {
+    const first = await signInWithFactory(client)
+    const second = await signInWithFactory(client)
+    for (const { session } of [first, second]) {
+      const response = await client
+        .put('/account/profile')
+        .cookies(session)
+        .json({ email: 'nova@mail.com', currentPassword: FACTORY_PASSWORD })
+      response.assertStatus(200)
+    }
+
+    const responses = await Promise.all([
+      client
+        .post('/account/email/confirm')
+        .cookies(first.session)
+        .json({ token: tokenIn(mail.sent[0]?.html ?? '') }),
+      client
+        .post('/account/email/confirm')
+        .cookies(second.session)
+        .json({ token: tokenIn(mail.sent[1]?.html ?? '') }),
+    ])
+    assert.sameMembers(
+      responses.map((response) => response.status()),
+      [204, 422],
+    )
+    const loser = responses.findIndex((response) => response.status() === 422)
+    assert.include(JSON.stringify(responses[loser]?.body()), 'EMAIL_TAKEN')
+
+    const ids = [first.user.id, second.user.id]
+    const pending = await db.from('email_changes').whereIn('user_id', ids)
+    assert.lengthOf(pending, 1)
+    assert.propertyVal(pending[0], 'user_id', ids[loser])
   })
 
   test('without a session is 401', async ({ client }) => {

@@ -5,6 +5,7 @@ import type { Resolver, ResolverResult } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AppField } from '#/integrations/react-hook-form/app-field'
+import { m } from '#/paraglide/messages'
 
 import { FieldDate } from './field-date'
 
@@ -50,7 +51,7 @@ function Form({
 }
 
 describe('FieldDate', () => {
-  it('when the submit is invalid, it focuses the calendar trigger and shows the error', async () => {
+  it('when the submit is invalid, it focuses the date input and shows the error', async () => {
     render(<Form />)
     const trigger = screen.getByLabelText('Início')
 
@@ -64,17 +65,54 @@ describe('FieldDate', () => {
     expect(screen.getByText('Informe a data')).toBeTruthy()
   })
 
-  it('when the form holds a wire date, the trigger shows it in the locale', () => {
+  it('when the form holds a wire date, the input shows it in the locale', () => {
     render(<Form startsAt="2026-07-31" />)
 
-    expect(screen.getByLabelText('Início').textContent).toContain('31/07/2026')
+    expect(screen.getByLabelText<HTMLInputElement>('Início').value).toBe(
+      '31/07/2026',
+    )
+  })
+
+  it('when a day is typed, the form submits it as YYYY-MM-DD', async () => {
+    const onValid = vi.fn()
+    render(<Form onValid={onValid} />)
+
+    fireEvent.change(screen.getByLabelText('Início'), {
+      target: { value: '05082026' },
+    })
+    expect(screen.getByLabelText<HTMLInputElement>('Início').value).toBe(
+      '05/08/2026',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+
+    await waitFor(() => {
+      expect(onValid).toHaveBeenCalled()
+    })
+    expect(onValid.mock.calls[0]?.[0]).toMatchObject({ startsAt: '2026-08-05' })
+  })
+
+  it('when the clear button is clicked, the field goes empty and the submit is refused', async () => {
+    const onValid = vi.fn()
+    render(<Form onValid={onValid} startsAt="2026-07-31" />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: m.kit_date_picker_clear() }),
+    )
+    expect(screen.getByLabelText<HTMLInputElement>('Início').value).toBe('')
+    expect(document.activeElement).toBe(screen.getByLabelText('Início'))
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+
+    expect(await screen.findByText('Informe a data')).toBeTruthy()
+    expect(onValid).not.toHaveBeenCalled()
   })
 
   it('when a day is picked, the form submits it as YYYY-MM-DD', async () => {
     const onValid = vi.fn()
     render(<Form onValid={onValid} startsAt="2026-07-31" />)
 
-    fireEvent.click(screen.getByLabelText('Início'))
+    fireEvent.click(
+      screen.getByRole('button', { name: m.kit_date_picker_open() }),
+    )
     fireEvent.click(await screen.findByText('15', { selector: 'button' }))
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
 

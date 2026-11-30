@@ -97,10 +97,8 @@ test.group('storages > delete', (group) => {
     const { user, session } = await signInWithFactory(client, 'staff')
     const storage = await uploadFile(client, session)
 
-    // The avatar is the reference the kit itself has (`STORAGE_REFERENCES`); the screen that
-    // sets it is the project's, so the row is linked directly.
-    user.avatarId = storage.id
-    await user.save()
+    // The project fixture writes the avatar relation represented in `STORAGE_REFERENCES`.
+    await Stored.attachAvatar(user.id, storage.id)
 
     const response = await client
       .delete(`/storages/${storage.id}`)
@@ -121,10 +119,8 @@ test.group('storages > delete', (group) => {
     const { user, session } = await signInWithFactory(client, 'staff')
     const storage = await uploadFile(client, session)
 
-    user.avatarId = storage.id
-    await user.save()
-    user.avatarId = null
-    await user.save()
+    await Stored.attachAvatar(user.id, storage.id)
+    await Stored.attachAvatar(user.id, null)
 
     const response = await client
       .delete(`/storages/${storage.id}`)

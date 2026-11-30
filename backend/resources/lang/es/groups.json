@@ -1,0 +1,11 @@
+{
+  "not_found": "Grupo no encontrado",
+  "ceiling": "No puede crear, modificar ni asignar un grupo con un permiso que usted no tiene",
+  "self_lock": "No puede quitar de su propia cuenta la gestión de cuentas o de grupos",
+  "system": "Un grupo del sistema no se puede archivar",
+  "sign_up": "El grupo de registro no recibe la gestión de cuentas ni de grupos",
+  "already_archived": "El grupo ya está archivado",
+  "not_archived": "El grupo no está archivado",
+  "slug_taken": "Ya existe un grupo con este slug",
+  "slug_taken_field": "Este slug ya pertenece a otro grupo."
+}

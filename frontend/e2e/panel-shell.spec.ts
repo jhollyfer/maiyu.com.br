@@ -1,14 +1,15 @@
 import en from '../messages/en.json' with { type: 'json' }
 import ptBR from '../messages/pt-BR.json' with { type: 'json' }
+import { FocusTrapProbe } from './support/focus-trap'
 import { SIGNED_OUT } from './support/session'
-import { expect, test } from './support/test'
+import { COLOR_SCHEMES, expect, test } from './support/test'
 
 /**
  * A casca do painel e a tela de entrada (DECISIONS.md #491, `frontend.md` §8, §10.2): o tema que
  * persiste no cookie, o idioma que mantém a rota, a sidebar que vira gaveta no celular, o link de
- * pular e o axe nas duas telas, em claro e escuro. A sessão é a do dono (`auth.setup.ts`).
+ * pular e o axe na entrada, em claro e escuro. A sessão é a do dono (`auth.setup.ts`). O axe das
+ * telas do painel, o perfil entre elas, é do `panel-pages.spec.ts`, por conta (DECISIONS.md #1122).
  */
-const SCHEMES = ['light', 'dark'] as const
 
 test.describe('painel', () => {
   test('o tema escolhido persiste no cookie e vale depois de recarregar', async ({
@@ -82,6 +83,55 @@ test.describe('painel', () => {
           .getByRole('link', { name: ptBR.kit_panel_my_profile }),
       ).toBeVisible()
     })
+
+    test('Tab em rajada não sai da gaveta (DECISIONS.md #991)', async ({
+      page,
+      expectHydrated,
+    }) => {
+      await page.goto('/pt-br/profile')
+      await expectHydrated(page.getByRole('heading', { level: 1 }))
+
+      for (const key of ['Tab', 'Shift+Tab'] as const) {
+        for (let sample = 0; sample < 10; sample += 1) {
+          await page
+            .getByRole('button', { name: ptBR.kit_panel_open_menu })
+            .click()
+          const drawer = page.getByRole('dialog')
+          await expect(drawer).toBeVisible()
+
+          expect(await FocusTrapProbe.escapes(page, drawer, key)).toEqual([])
+
+          await page.keyboard.press('Escape')
+          await expect(drawer).toBeHidden()
+        }
+      }
+    })
+  })
+
+  test('Tab em rajada não sai do alerta de sair (DECISIONS.md #991)', async ({
+    page,
+    expectHydrated,
+  }) => {
+    await page.goto('/pt-br/profile')
+    await expectHydrated(page.getByRole('heading', { level: 1 }))
+
+    for (const key of ['Tab', 'Shift+Tab'] as const) {
+      for (let sample = 0; sample < 10; sample += 1) {
+        await page
+          .getByRole('button', { name: ptBR.kit_panel_account_label })
+          .click()
+        await page
+          .getByRole('menuitem', { name: ptBR.kit_sign_out, exact: true })
+          .click()
+        const alert = page.getByRole('alertdialog')
+        await expect(alert).toBeVisible()
+
+        expect(await FocusTrapProbe.escapes(page, alert, key)).toEqual([])
+
+        await alert.getByRole('button', { name: ptBR.kit_cancel }).click()
+        await expect(alert).toBeHidden()
+      }
+    }
   })
 
   test('o link de pular é o primeiro foco e leva ao conteúdo', async ({
@@ -101,27 +151,12 @@ test.describe('painel', () => {
 
     await expect(page.getByRole('main')).toBeFocused()
   })
-
-  for (const scheme of SCHEMES) {
-    test(`o perfil em ${scheme}: o axe não acha violação que bloqueie`, async ({
-      page,
-      expectHydrated,
-      expectNoBlockingViolations,
-    }) => {
-      await page.emulateMedia({ colorScheme: scheme })
-      await page.goto('/pt-br/profile')
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expectHydrated(page.getByRole('heading', { level: 1 }))
-
-      await expectNoBlockingViolations()
-    })
-  }
 })
 
 test.describe('entrada', () => {
   test.use({ storageState: SIGNED_OUT })
 
-  for (const scheme of SCHEMES) {
+  for (const scheme of COLOR_SCHEMES) {
     test(`a entrada em ${scheme}: o axe não acha violação que bloqueie e nada passa da janela`, async ({
       page,
       expectHydrated,

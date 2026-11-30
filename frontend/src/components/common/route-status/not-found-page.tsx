@@ -16,6 +16,15 @@ type NotFoundPageProps = Readonly<
        * this parameter it would announce "404" for a server failure.
        */
       code?: React.ReactNode
+      /**
+       * Destination of the default exit. `/` by default; a screen that knows a better
+       * place (a missing store or city points to its city) passes it here. Ignored when
+       * the screen brings its own `children`: there it passes `to` to
+       * `NotFoundPageHomeButton` itself.
+       */
+      homeTo?: string
+      /** Label of the default exit; `kit_back_home` by default. */
+      homeLabel?: React.ReactNode
     }
   >
 >
@@ -35,6 +44,8 @@ type NotFoundPageProps = Readonly<
 export function NotFoundPage({
   className,
   code = '404',
+  homeTo = '/',
+  homeLabel,
   children,
   ...props
 }: NotFoundPageProps): React.JSX.Element {
@@ -47,7 +58,10 @@ export function NotFoundPage({
       )}
       {...props}
     >
-      <p className="font-display text-primary text-2xl font-extrabold italic">
+      <p
+        data-slot="not-found-page-code"
+        className="text-supporting tabular-nums text-muted-foreground"
+      >
         {code}
       </p>
       {children ?? (
@@ -57,7 +71,9 @@ export function NotFoundPage({
             {m.kit_not_found_description()}
           </NotFoundPageDescription>
           <NotFoundPageActions>
-            <NotFoundPageHomeButton />
+            <NotFoundPageHomeButton to={homeTo}>
+              {homeLabel ?? m.kit_back_home()}
+            </NotFoundPageHomeButton>
           </NotFoundPageActions>
         </>
       )}
@@ -73,10 +89,7 @@ export function NotFoundPageTitle({
   return (
     <h1
       data-slot="not-found-page-title"
-      className={cn(
-        'text-4xl font-bold text-foreground md:text-5xl',
-        className,
-      )}
+      className={cn('mt-2 text-display font-bold text-foreground', className)}
       {...props}
     >
       {children}
@@ -92,7 +105,7 @@ export function NotFoundPageSubtitle({
     <p
       data-slot="not-found-page-subtitle"
       className={cn(
-        'mt-2 text-xl font-semibold text-foreground md:text-2xl',
+        'mt-2 text-subtitle font-semibold text-foreground md:text-title',
         className,
       )}
       {...props}
@@ -153,7 +166,10 @@ export function NotFoundPageHomeButton({
     <Link
       to={to}
       data-slot="not-found-page-home-button"
-      className={cn(buttonVariants({ size: 'lg' }), 'w-fit px-5 text-sm')}
+      className={cn(
+        buttonVariants({ size: 'lg' }),
+        'w-fit px-5 text-supporting',
+      )}
     >
       {children}
     </Link>

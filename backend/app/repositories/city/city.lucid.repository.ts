@@ -56,6 +56,16 @@ export class CityLucidRepository extends CityRepository {
     return row !== null
   }
 
+  async clearDefault(exceptId: string | null): Promise<void> {
+    const query = CityModel.query({ client: this.transaction.client() }).where(
+      'isDefault',
+      true,
+    )
+    if (exceptId) query.whereNot('id', exceptId)
+
+    await query.update({ isDefault: false })
+  }
+
   /** Find, then insert or update: never `updateOrCreate` (`_standards/domain.md` §5.2). */
   async save(city: City): Promise<void> {
     const client = this.transaction.client()
@@ -99,6 +109,7 @@ export class CityLucidRepository extends CityRepository {
       west: row.west,
       north: row.north,
       east: row.east,
+      isDefault: row.isDefault,
       createdAt: row.createdAt.toJSDate(),
       updatedAt: LucidMapping.date(row.updatedAt),
     })

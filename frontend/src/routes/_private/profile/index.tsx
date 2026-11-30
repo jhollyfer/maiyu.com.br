@@ -8,5 +8,7 @@ import { m } from '#/paraglide/messages'
  * sessão edita o próprio perfil.
  */
 export const Route = createFileRoute('/_private/profile/')({
-  staticData: { crumb: () => m.kit_profile_title() },
+  // `shell: 'account'`: o perfil é de toda conta e segue quem ela é, consumidor para quem compra, painel
+  // para o resto (`lib/shell-choice.ts`, DECISIONS.md #839).
+  staticData: { crumb: () => m.kit_profile_title(), shell: 'account' },
 })

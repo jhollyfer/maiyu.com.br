@@ -8,6 +8,10 @@ import { ContactLucidRepository } from '#repositories/contact/contact.lucid.repo
 import { ContactRepository } from '#repositories/contact/contact.repository'
 import { EmailChangeLucidRepository } from '#repositories/email-change/email-change.lucid.repository'
 import { EmailChangeRepository } from '#repositories/email-change/email-change.repository'
+import { PermissionLucidRepository } from '#repositories/permission/permission.lucid.repository'
+import { PermissionRepository } from '#repositories/permission/permission.repository'
+import { PermissionGroupLucidRepository } from '#repositories/permission-group/permission-group.lucid.repository'
+import { PermissionGroupRepository } from '#repositories/permission-group/permission-group.repository'
 import { SessionLucidRepository } from '#repositories/session/session.lucid.repository'
 import { SessionRepository } from '#repositories/session/session.repository'
 import { StorageLucidRepository } from '#repositories/storage/storage.lucid.repository'
@@ -30,6 +34,12 @@ export default class RepositoryProvider {
   register() {
     this.app.container.bind(UnitOfWork, () =>
       this.app.container.make(LucidUnitOfWork),
+    )
+    this.app.container.bind(PermissionRepository, () =>
+      this.app.container.make(PermissionLucidRepository),
+    )
+    this.app.container.bind(PermissionGroupRepository, () =>
+      this.app.container.make(PermissionGroupLucidRepository),
     )
     this.app.container.bind(SessionRepository, () =>
       this.app.container.make(SessionLucidRepository),

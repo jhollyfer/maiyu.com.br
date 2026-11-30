@@ -43,7 +43,17 @@ export default class E2eCleanup extends BaseCommand {
 
   static override options: CommandOptions = { startApp: true }
 
+  /**
+   * Across every tenant on purpose (`TenantScope.system`, DECISIONS.md #1010): the spec rows of every tenant go, and the project's markers may name tenant tables. Outside a
+   * request nothing is assumed, and a scoped read with no declaration throws.
+   */
   override async run() {
+    const { TenantScope } = await import('#core/tenant-scope')
+
+    await TenantScope.system(() => this.clean())
+  }
+
+  private async clean(): Promise<void> {
     const markers: ReadonlyArray<ProjectE2eMarker> = ProjectE2eCleanup.markers
     // Before the transaction: the environment and the host (DECISIONS.md #732), then the project's list.
     const refusal =

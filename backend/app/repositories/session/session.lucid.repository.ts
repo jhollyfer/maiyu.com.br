@@ -1,16 +1,17 @@
-import { createHash } from 'node:crypto'
-
 import { inject } from '@adonisjs/core'
 import { Secret } from '@adonisjs/core/helpers'
+import { DateTime } from 'luxon'
 
 import { TransactionalAccessTokensProvider } from './transactional-access-tokens.provider.ts'
 
 import { SESSION_TOKEN } from '#config/session-token'
+import { TokenDigest } from '#core/token-digest'
 import { TransactionContext } from '#core/transaction-context'
 import User, { ACCESS_TOKEN_TABLE } from '#models/user'
 import {
   SessionRepository,
   type RefreshGrant,
+  type ReuseMark,
   type SessionTokens,
 } from '#repositories/session/session.repository'
 
@@ -96,7 +97,7 @@ export class SessionLucidRepository extends SessionRepository {
       return {
         userId: String(token.tokenableId),
         identifier: String(token.identifier),
-        fingerprint: this.fingerprintOf(value),
+        fingerprint: TokenDigest.of(value),
         expiresAt: token.expiresAt,
       }
     } catch {
@@ -114,7 +115,7 @@ export class SessionLucidRepository extends SessionRepository {
    * of affected rows"). The mark goes on the same client, so it lands with the deletion or
    * not at all.
    */
-  async consume(grant: RefreshGrant): Promise<boolean> {
+  async consume(grant: RefreshGrant, at: DateTime): Promise<boolean> {
     const client = this.transaction.client()
     const deleted: unknown = await client
       .from(ACCESS_TOKEN_TABLE)
@@ -129,27 +130,36 @@ export class SessionLucidRepository extends SessionRepository {
       tokenable_id: grant.userId,
       hash: grant.fingerprint,
       expires_at: grant.expiresAt,
-      created_at: new Date(),
+      created_at: at.toJSDate(),
     })
 
     return true
   }
 
-  async findReused(value: string): Promise<string | null> {
+  async findReused(value: string): Promise<ReuseMark | null> {
     const mark: unknown = await this.transaction
       .client()
       .from(CONSUMED_TABLE)
-      .select('tokenable_id')
-      .where('hash', this.fingerprintOf(value))
+      .select('tokenable_id', 'created_at')
+      .where('hash', TokenDigest.of(value))
       .where((query) =>
         query.whereNull('expires_at').orWhere('expires_at', '>', new Date()),
       )
       .first()
 
-    if (typeof mark !== 'object' || mark === null || !('tokenable_id' in mark))
+    if (
+      typeof mark !== 'object' ||
+      mark === null ||
+      !('tokenable_id' in mark) ||
+      !('created_at' in mark) ||
+      !(mark.created_at instanceof Date)
+    )
       return null
 
-    return String(mark.tokenable_id)
+    return {
+      userId: String(mark.tokenable_id),
+      consumedAt: DateTime.fromJSDate(mark.created_at),
+    }
   }
 
   /**
@@ -161,10 +171,5 @@ export class SessionLucidRepository extends SessionRepository {
     tokenable.id = userId
 
     return tokenable
-  }
-
-  /** The sha256 in hex of the plain token: what the reuse mark keeps, never the token. */
-  private fingerprintOf(value: string): string {
-    return createHash('sha256').update(value).digest('hex')
   }
 }

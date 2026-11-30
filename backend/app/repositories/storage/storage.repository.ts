@@ -81,7 +81,8 @@ export abstract class StorageRepository {
   /** Deletes the row for good: `storages` has no trash. */
   abstract delete(storage: Storage): Promise<void>
   /**
-   * Writes the confirmed file only while its row is still `PENDING`, in a single
+   * Writes the confirmed file (status and key, the sealed copy of DECISIONS.md #951)
+   * only while its row is still `PENDING`, in a single
    * conditional write (`UPDATE ... WHERE status = 'PENDING'`). Of two concurrent
    * `complete` calls, one gets the file back and the other gets `null`, rereads
    * the row and answers with the winner (`_standards/backend.md` §5.4).
@@ -94,6 +95,22 @@ export abstract class StorageRepository {
    * answer: cancelling must not take it away.
    */
   abstract deletePending(id: string): Promise<boolean>
+  /**
+   * The live, confirmed file by id, as `findById` reads it: the read of the `optimize-image` job
+   * (DECISIONS.md #968), which runs in the file's tenant (`TenantScope.of`, DECISIONS.md #1010) and
+   * so finds no other tenant's file. The job rereads here before acting (`backend.md` §4.12).
+   */
+  abstract findUploaded(id: string): Promise<Storage | null>
+  /**
+   * Points the row to the web version only while it still points to `previousPath`, in a single
+   * conditional write (`UPDATE ... WHERE path = previousPath`). Of two jobs for the same file, one
+   * moves the row and the other gets `false` and discards the object it wrote; a file deleted in
+   * between also answers `false` (`_standards/backend.md` §4.11).
+   */
+  abstract claimOptimization(
+    storage: Storage,
+    previousPath: string,
+  ): Promise<boolean>
   /** The uploads opened before `before` that never reached `complete`, oldest first. */
   abstract findAbandoned(before: Date): Promise<Storage[]>
   /**

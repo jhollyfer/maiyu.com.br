@@ -8,5 +8,10 @@
   "too_many_requests": "Too many attempts. Try again later",
   "bad_request": "Invalid request",
   "payload_too_large": "Content exceeds the allowed size",
-  "unsupported_media_type": "Unsupported content format"
+  "unsupported_media_type": "Unsupported content format",
+  "export_limit": "The export has more than {limit} rows. Filter the list and try again",
+  "ordering": "Invalid order",
+  "ordering_repeated_field": "The list repeats: {ids}. Each item goes in once.",
+  "ordering_foreign_field": "These items do not belong to this list: {ids}.",
+  "ordering_missing_field": "The list must bring every item; missing: {ids}."
 }

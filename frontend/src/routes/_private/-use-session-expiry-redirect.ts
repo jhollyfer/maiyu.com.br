@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { HTTPError, HTTPStatus } from '#/integrations/tanstack-query/http'
 import { accountKeys } from '#/integrations/tanstack-query/queries/account'
+import { AccountStore } from '#/lib/account-store'
 
 type SessionExpiryRedirectOptions = {
   /**
@@ -63,6 +64,11 @@ export function useSessionExpiryRedirect({
       // Sem tirar a conta do cache, o guard inverso de `/sign-in` leria
       // a sessão antiga e devolveria para o painel.
       queryClient.removeQueries({ queryKey: accountKeys.all })
+      // O que o navegador guarda da conta sai já: quem deixa a sessão vencer não clica em "Sair", e a
+      // próxima pessoa nesta aba pode nem passar pela entrada do kit. O cache das telas montadas fica
+      // até a entrada (`useAuthenticationSignInMutation` o esvazia): tirá-lo agora faria cada query
+      // ativa buscar de novo, e levar outro 401 (DECISIONS.md #1219).
+      AccountStore.clear()
       // `publicHref` and not `href`: with the language rewrite, `href` is the internal path
       // without `/pt-br`, and the saved destination would lose the language (relato do manganga).
       void signIn(router.state.location.publicHref)

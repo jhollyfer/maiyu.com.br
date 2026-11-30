@@ -26,11 +26,18 @@ type SubmitButtonProps = Merge<
  * A component and not two lines on each screen because there is one form per
  * resource - news, event, podcast, video, album, testimonial, user -, and
  * two lines repeated seven times are seven chances to forget on an eighth.
+ *
+ * It also hands the field being edited its blur before the submit (DECISIONS.md #897): a field that
+ * commits on blur (a mask, a date being typed, an editor that debounces) still held the old value when
+ * the click on "Salvar" landed, and the submit validated what was there before the last keystrokes.
+ * `pointerdown` comes before the `click` that submits, so the blur's `onChange` reaches the form in
+ * time. From lowcodejs (`form-shell/form-shell-actions.tsx`, MENU-01).
  */
 export function SubmitButton({
   isPending,
   disabled,
   children,
+  onPointerDown,
   ...props
 }: SubmitButtonProps): React.JSX.Element {
   const isUploading = useIsUploading()
@@ -39,6 +46,13 @@ export function SubmitButton({
     <Button
       type="submit"
       disabled={disabled || isPending || isUploading}
+      onPointerDown={(event) => {
+        const active = document.activeElement
+        if (active instanceof HTMLElement && active !== event.currentTarget) {
+          active.blur()
+        }
+        onPointerDown?.(event)
+      }}
       {...props}
     >
       {isPending && <Spinner aria-label={m.kit_loading()} className="size-4" />}

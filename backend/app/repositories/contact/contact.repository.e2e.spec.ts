@@ -12,7 +12,10 @@ import type {
 
 import { TenantScope } from '#core/tenant-scope'
 import { Contact } from '#domain/contact/contact.entity'
-import { scopedHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  scopedHttpContext,
+} from '#tests/http-context-fixtures'
 import { resetDatabase } from '#tests/http-fixtures'
 import { QueryCount } from '#tests/query-count-fixtures'
 import { ROLE_FIXTURES } from '#tests/role-fixtures'
@@ -112,6 +115,8 @@ for (const [name, make] of Object.entries(IMPLEMENTATIONS)) {
       return teardown
     })
     const within = scopedHttpContext(group)
+    // Outside `within` the spec reads as the declared system (#1010).
+    asSystemProcess(group)
 
     test('create and findById return the same contact', async ({ assert }) => {
       const repository = await make()
@@ -315,6 +320,8 @@ for (const [name, make] of Object.entries(IMPLEMENTATIONS)) {
 }
 
 test.group('ContactRepository (queries)', (group) => {
+  asSystemProcess(group)
+
   group.each.setup(async () => {
     const teardown = await resetDatabase()
     tenant.id = (await Tenants.fallback()).id

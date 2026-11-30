@@ -100,6 +100,55 @@ const tags: TagRule[] = [
     singular: 'cidade',
     plural: 'cidades',
   },
+  {
+    prefix: '/administration/users',
+    name: 'Contas',
+    description:
+      'A equipe da plataforma cadastra, edita, arquiva e apaga contas; cada sessão só alcança conta de papel abaixo do seu.',
+    singular: 'conta',
+    plural: 'contas',
+  },
+  {
+    prefix: '/administration/permission-groups',
+    name: 'Grupos de permissão',
+    description:
+      'Quem tem `GROUPS_MANAGE` cria, edita, arquiva e apaga grupos; ninguém concede permissão que não tem nem tira de si a gestão.',
+    singular: 'grupo de permissão',
+    plural: 'grupos de permissão',
+  },
+  {
+    prefix: '/administration/permissions',
+    name: 'Catálogo de permissões',
+    description:
+      'As permissões do código, nas áreas da tela de grupos, com o que a sessão pode conceder.',
+    singular: 'permissão',
+    plural: 'permissões',
+  },
+  {
+    prefix: '/lookup/permission-groups',
+    name: 'Seletor de grupos',
+    description:
+      'Os grupos vivos por nome, com o que a sessão pode atribuir, para o campo de grupos da tela de contas.',
+    singular: 'grupo',
+    plural: 'grupos',
+  },
+  {
+    prefix: '/lookup/users',
+    name: 'Seletor de contas',
+    description:
+      'Só `id` e `name` dos membros do cliente da sessão, para os campos que escolhem uma conta.',
+    singular: 'conta',
+    plural: 'contas',
+  },
+  {
+    prefix: '/version',
+    name: 'Instância',
+    description:
+      'Qual build está no ar: commit, hora do build e ambiente, sem sessão. A prova de que o merge ' +
+      'virou o deploy (conferência em produção).',
+    singular: 'versão',
+    plural: 'versões',
+  },
 ]
 
 const openapi = {

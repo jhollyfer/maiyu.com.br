@@ -65,6 +65,9 @@ fora, salvo se o arquivo já os tiver. Lib com várias frameworks: só React e a
    - `**Links:**` e a linha da lib em `_doc-lib.md` acompanham a contagem.
 6. Leia o markdown de cada página nova ou alterada. Se ela muda uma regra de "Decisões que a doc
    impõe", **proponha** no relatório, citando a página; a seção só muda com o "sim" do dono.
+   Cada decisão proposta sai classificada: cobrável por texto (vai com a regra do bloco ` ```doclib `,
+   `bad` e `good`) ou só revisão (com o motivo). Aprovada, ganha o próximo id `<lib>#<n>` e o
+   `node scripts/doclib-rules-check.mjs` passa (`tooling.md` §11).
 7. Atualize `Última verificação` de cada arquivo tocado.
 
 ## Regras

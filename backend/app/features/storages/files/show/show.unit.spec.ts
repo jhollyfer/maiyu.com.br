@@ -5,7 +5,10 @@ import StoragesFileShowUseCase from './show.use-case.ts'
 import { StorageRepository } from '#repositories/storage/storage.repository'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 import {
   FILE_ID,
   storageDoubles,
@@ -22,6 +25,7 @@ async function setup() {
 }
 
 test.group('storages/files > show (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('returns the record with the url', async ({ assert }) => {

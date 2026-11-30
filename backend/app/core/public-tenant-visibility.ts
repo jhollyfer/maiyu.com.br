@@ -3,7 +3,6 @@ import { inject } from '@adonisjs/core'
 import { PLATFORM_STAFF_ROLES, type PlatformRole } from '@maiyu/shared'
 
 import { PublicTenantFilter } from '#core/public-tenant-filter'
-import { TenantRepository } from '#repositories/tenant/tenant.repository'
 
 /** The account behind a public request, as the `silent-auth` left it in `ctx.auth.user`. */
 export type PublicViewer = {
@@ -21,14 +20,14 @@ export type PublicViewer = {
  */
 @inject()
 export class PublicTenantVisibility {
-  constructor(
-    private readonly filter: PublicTenantFilter,
-    private readonly tenants: TenantRepository,
-  ) {}
+  constructor(private readonly filter: PublicTenantFilter) {}
 
   async of(
     viewer: PublicViewer | null,
     ids: ReadonlyArray<string>,
+    membershipsOf: (
+      id: string,
+    ) => Promise<ReadonlyArray<{ readonly id: string }>>,
   ): Promise<ReadonlyArray<string>> {
     const released = new Set(await this.filter.released(ids))
     const hidden = ids.filter((id) => !released.has(id))
@@ -36,7 +35,7 @@ export class PublicTenantVisibility {
       return ids.filter((id) => released.has(id))
     if (PLATFORM_STAFF_ROLES.includes(viewer.platformRole)) return ids
 
-    const memberships = await this.tenants.membershipsOf(viewer.id)
+    const memberships = await membershipsOf(viewer.id)
     const own = new Set(memberships.map((membership) => membership.id))
 
     return ids.filter((id) => released.has(id) || own.has(id))

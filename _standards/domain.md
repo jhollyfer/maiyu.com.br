@@ -114,7 +114,7 @@ private static readonly HTTP = {
 ```
 
 Quando a mesma tradução serve a várias ações do recurso, ela sobe para
-`features/<módulo>/<recurso>/_shared.<recurso>-refusal.ts` (`DECISIONS.md` #113, C6). A mensagem
+`features/<módulo>/<recurso>/_shared.<entidade>-refusal.ts`, entidade no singular, com a classe `<Módulo><Entidade>Refusal extends RefusalBase` (`DECISIONS.md` #113, C6). A mensagem
 sai pela chave i18n (`i18n.md`); o `code` é o contrato.
 
 Refusal só traduz fato de domínio, o `{ code }` da união de `<e>.errors.ts`. Recusa sem fato (registro
@@ -161,6 +161,18 @@ export class Email {
 A regra custom do schema chama o predicado do VO (`Email.isValid`): no Zod, um `refine` (_doc-lib/zod.md#api);
 no VineJS do Adonis, uma regra custom (_doc-lib/vinejs.md#extend/custom_rules). A regra existe num lugar só.
 
+**Galeria** é value object `Gallery`: lista ordenada de ids de storage, sem repetição. Persiste num pivô
+`<recurso>_storage` com `position integer not null`, `unique(<recurso>_id, storage_id)` e `CASCADE`.
+Mandar o array no update substitui a galeria inteira na ordem recebida; não mandar mantém. Salvar
+`[b, a]` lê `[b, a]` (E2E). A capa é coluna própria (`backend.md` §5.4). No kit (`DECISIONS.md` #1103):
+`domain/shared/gallery.value-object.ts` (`Gallery.create(ids)` tira a repetição e mantém o primeiro lugar;
+`positions()` dá o índice de cada foto), `Positions.replacePivot` grava o pivô na transação do repositório e
+`Positions.pivotIds` lê por `position` e depois pelo id do arquivo (`repositories/shared/positions.ts`, E2E em
+`positions.e2e.spec.ts`).
+
+**Tempo no domínio é `Date`**: `ClockContract.now()` devolve `Date`, o tipo da entidade e do repository.
+Luxon só dentro do service, para fuso e formatação (peça de kit prevista: lote W).
+
 ## 4. Agregado
 
 Só quando um grupo precisa ficar consistente na mesma transação: `Order` guarda
@@ -197,6 +209,12 @@ export abstract class PostRepository {
 - **`save` devolve só o fato de domínio de unicidade** (`Either<<Fato de unicidade>, void>`); falha de
   I/O não vira `RepositoryFailure` no retorno: sobe para o `catch` do use-case (`DECISIONS.md` #352).
   Sem chave única, `save` devolve `Promise<void>`.
+- **Conflito de índice único é fato do repository**, nunca do use-case: o `left` do `save` é o fato
+  `<RECURSO>_<COL>_TAKEN` (o tipo `<Entidade>RepositoryError`). Use-case não importa `isDuplicateKey` nem
+  `UniqueConflict` e não compara código de driver (`23505`, `11000`); código de driver fora de
+  `repositories/` reprova no `pattern:check`.
+- **Lixeira é argumento, não par de métodos**: `paginate({ …, trashed: TrashedMode })` e
+  `findById(id, { trashed })`, nunca `findActive*`/`findTrashed*` (`backend.md` §4.8).
 - Caminho de escrita devolve **entidade**. Listagem e detalhe sem regra devolvem o tipo de
   `shared/src/responses/` direto da query, sem hidratar entidade (leitura leve).
 - Model nunca atravessa o contrato. Soft delete continua por query scope (`backend.md` §4.8),
@@ -247,13 +265,21 @@ O `save` busca e depois faz `merge().save()` ou `create`, nunca `updateOrCreate`
 `updatedAt` e perde o carimbo da entidade (_doc-lib/lucid.md#crud-operations, `DECISIONS.md` #332). A
 violação de unicidade do banco vira o fato pelo `core/unique-conflict.ts` (o exemplo omite o `try`).
 
+**O repository nunca abre transação própria**: não chama `db.transaction`, lê sempre
+`this.transaction.client()`, e a escrita de linha + pivô roda no `unitOfWork.run` do use-case (§6). Uma
+transação dentro do `save` faz commit antes de o use-case decidir, e o `left` do use-case não a desfaz.
+Cobrança: `pattern:check` `repo-own-transaction` e `updateOrCreate(` em `*.lucid.repository.ts`
+(peça de kit prevista: lote U).
+
 ### 5.3 Implementação em memória
 
 `PostMemoryRepository extends PostRepository` guarda um `Map<string, PostProps>` e grava e devolve
 uma cópia do `snapshot()` que preserva a classe, para o teste não alterar o "banco" por referência:
-cópia rasa por campo, porque o `DateTime` do Luxon é imutável e o `structuredClone` perde o protótipo
-(_doc-lib/luxon.md). `structuredClone` só no campo sem classe, como o texto rico (`DECISIONS.md` #332). É uma segunda
+cópia rasa por campo, com `Date` copiado por `new Date(d.getTime())` (é mutável) e o `structuredClone` evitado
+onde perde o protótipo do value object. `structuredClone` só no campo sem classe, como o texto rico (`DECISIONS.md` #332). É uma segunda
 implementação de verdade, não um mock: é ela que o teste unitário do use-case usa.
+A implementação em memória devolve **o mesmo `left`** que a real (o fato `…_TAKEN`), nunca a mensagem
+do driver nem `throw new Error('E11000 …')`; o teste de contrato (§5.4) tem o caso do único repetido.
 
 ### 5.4 Teste de contrato
 
@@ -301,9 +327,17 @@ export abstract class UnitOfWork {
   `rollback` em `left` e em exceção (_doc-lib/lucid.md#transactions). No Mongo, sessão com
   `withTransaction` (exige replica set).
 - `unit-of-work.memory.ts`: só executa `work`.
-- **Só com duas ou mais escritas.** Uma escrita já é atômica, e transação aninhada dentro do
-  `withGlobalTransaction` dos testes é armadilha
-  (_doc-lib/adonisjs.md#guides/testing/resetting-state-between-tests).
+- **Aninhada é savepoint** (`DECISIONS.md` #840). Um `run` dentro de outro abre `transaction()` sobre o `trx` aberto
+  (`TransactionContext.begin`), que o Lucid cria como savepoint na mesma conexão
+  (_doc-lib/lucid.md#transactions, https://lucid.adonisjs.com/docs/transactions, "Savepoints"): o `left` do de dentro
+  desfaz só o que ele escreveu, o `left` do de fora desfaz os dois, e o mesmo código roda sob o
+  `withGlobalTransaction` dos testes (_doc-lib/adonisjs.md#guides/testing/resetting-state-between-tests). Isto
+  deixa um sub-fluxo com unidade própria rodar dentro da do chamador, sem segunda conexão que não enxerga a escrita
+  da primeira.
+- **A trilha de auditoria entra dentro do `run`** da operação que registra, junto da escrita
+  (`this.auditLogs.append({...})`, `backend.md` §4.17): o `left` desfaz a mudança e a entrada, e não sobra entrada de
+  mudança que não houve.
+- **Só com duas ou mais escritas.** Uma escrita já é atômica; a entrada de auditoria conta como a segunda.
 - **Garantia de que algo não acontece duas vezes tem mecanismo nomeado**: índice único no banco
   (a violação vira o resultado já existente, não erro), a transação ou o `Either` que impede.
   `find` antes do `insert` perde a corrida e não conta como garantia.

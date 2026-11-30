@@ -23,6 +23,9 @@ server.errorHandler(() => import('#exceptions/handler'))
  * the request URL.
  */
 server.use([
+  // First: every request runs inside the tenant context's request mark, so nothing of it declares
+  // every tenant, not even after leaving the `HttpContext` (DECISIONS.md #1013).
+  () => import('#middleware/tenant-request.middleware'),
   () => import('#middleware/force-json-response.middleware'),
   () => import('#middleware/container-bindings.middleware'),
   // Security headers before everything that can refuse: the CORS response,
@@ -52,6 +55,12 @@ router.use([
    * all the work, for a request that never had permission.
    */
   () => import('#middleware/origin.middleware'),
+  // Before the body and the session: a route parameter with a NUL or another control byte is
+  // 404 before anything binds it in a query (DECISIONS.md #967).
+  () => import('#middleware/route-params.middleware'),
+  // Deny by default, before the body: a route whose chain names no door (`auth`, `silentAuth`,
+  // `public`, `documentation`) is 401 for everyone (DECISIONS.md #1112).
+  () => import('#middleware/session-required.middleware'),
   () => import('@adonisjs/core/bodyparser_middleware'),
   () => import('@adonisjs/auth/initialize_auth_middleware'),
   () => import('#middleware/silent-auth.middleware'),
@@ -71,8 +80,17 @@ export const middleware = router.named({
    * `authz:check` reads to class the route as `optional` (DECISIONS.md #561).
    */
   silentAuth: () => import('#middleware/silent-auth.middleware'),
+  /**
+   * Marks the route that answers without a session. It does nothing to the request: the name is
+   * what `session-required.middleware.ts` reads to let the route through (DECISIONS.md #1112).
+   */
+  public: () => import('#middleware/public.middleware'),
+  // The permission of the account's groups, and the platform owner (_standards/backend.md §4.14).
+  can: () => import('#middleware/can.middleware'),
+  owner: () => import('#middleware/owner.middleware'),
   role: () => import('#middleware/role.middleware'),
   platform: () => import('#middleware/platform.middleware'),
+  staff: () => import('#middleware/staff.middleware'),
   publicTenant: () => import('#middleware/public-tenant.middleware'),
   customer: () => import('#middleware/customer.middleware'),
   credentialTenant: () => import('#middleware/credential-tenant.middleware'),

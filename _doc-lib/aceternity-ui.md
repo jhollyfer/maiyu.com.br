@@ -30,16 +30,16 @@ qualquer decisão com Aceternity UI.
 
 ### Instalação e licença
 
-- **Instalação por `npx shadcn@latest add @aceternity/<nome>`, com Tailwind configurado antes.** O guia de instalação do Tailwind é pré-requisito. [`#installation`](https://ui.aceternity.com/llms-full.txt)
-- **Componentes animados exigem `motion`; alguns 3D exigem também `three` e `@react-three/fiber`.** `three` é dependência nova: só com `_doc-lib/<lib>.md` e linha em `docs/DECISIONS.md`; sem isso, o componente não entra. [`#installation`](https://ui.aceternity.com/llms-full.txt)
-- **Licença própria, não OSS**: componentes gratuitos valem para projeto pessoal e comercial ilimitado; revender ou redistribuir como biblioteca concorrente é proibido. A página de licença trata o Pro: produto final pode ser vendido, mas o item não pode ser revendido em marketplace nem virar template para venda. Anote a fonte e o termo no topo do arquivo. [`#licence`](https://ui.aceternity.com/licence)
+- **Instalação por `npx shadcn@latest add @aceternity/<nome>`, com Tailwind configurado antes.** O guia de instalação do Tailwind é pré-requisito. [`#installation`](https://ui.aceternity.com/llms-full.txt) `aceternity-ui#1`
+- **Componentes animados exigem `motion`; alguns 3D exigem também `three` e `@react-three/fiber`.** `three` é dependência nova: só com `_doc-lib/<lib>.md` e linha em `docs/DECISIONS.md`; sem isso, o componente não entra. [`#installation`](https://ui.aceternity.com/llms-full.txt) `aceternity-ui#2`
+- **Licença própria, não OSS**: componentes gratuitos valem para projeto pessoal e comercial ilimitado; revender ou redistribuir como biblioteca concorrente é proibido. A página de licença trata o Pro: produto final pode ser vendido, mas o item não pode ser revendido em marketplace nem virar template para venda. Anote a fonte e o termo no topo do arquivo. [`#licence`](https://ui.aceternity.com/licence) `aceternity-ui#3`
 
 ### Conflito com a régua
 
-- **Framer Motion/Motion sem `LazyMotion`**: envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192).
-- **Ícone** que não seja Phosphor (`lucide-react`, `react-icons`) troca por Phosphor (`DECISIONS.md` #195).
-- **Primitivo de Radix** no código copiado vira Base UI ou o bloco não entra. Confira por componente.
-- **Pro (bloco, template, página)** fora de escopo sem decisão do dono: custo e licença por pessoa.
+- **Framer Motion/Motion sem `LazyMotion`**: envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192). `aceternity-ui#4`
+- **Ícone** que não seja Phosphor (`lucide-react`, `react-icons`) troca por Phosphor (`DECISIONS.md` #195). `aceternity-ui#5`
+- **Primitivo de Radix** no código copiado vira Base UI ou o bloco não entra. Confira por componente. `aceternity-ui#6`
+- **Pro (bloco, template, página)** fora de escopo sem decisão do dono: custo e licença por pessoa. `aceternity-ui#7`
 
 ---
 

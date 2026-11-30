@@ -127,11 +127,12 @@ export default class LucidMapping {
    * Whether the error the database returned is a violation of the `UNIQUE` index
    * (`unique_violation`, SQLSTATE `23505`).
    */
-  static isUniqueViolation(error: unknown): boolean {
+  static isUniqueViolation(error: unknown, constraint?: string): boolean {
     if (typeof error !== 'object' || error === null) return false
-    if (!('code' in error)) return false
+    if (!('code' in error) || error.code !== '23505') return false
+    if (constraint === undefined) return true
 
-    return error.code === '23505'
+    return 'constraint' in error && error.constraint === constraint
   }
 
   /**
@@ -154,11 +155,13 @@ export default class LucidMapping {
    */
   static async unlessUnique<Value>(
     work: Promise<Value>,
+    constraint?: string,
   ): Promise<Either<UniqueConflict, Value>> {
     try {
       return right(await work)
     } catch (error) {
-      if (LucidMapping.isUniqueViolation(error)) return left(UNIQUE_CONFLICT)
+      if (LucidMapping.isUniqueViolation(error, constraint))
+        return left(UNIQUE_CONFLICT)
 
       throw error
     }

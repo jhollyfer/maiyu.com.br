@@ -76,26 +76,36 @@ qualquer decisão ou implementação com Leaflet ou React Leaflet: projeto segue
 `_standards/` que contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página
 de onde saiu.
 
+```doclib
+{
+  "packages": ["leaflet","react-leaflet"],
+  "rules": [
+    {"id":"leaflet#4","kind":"import-banned","module":"react-leaflet/*","fix":"import de 'react-leaflet'","bad":"import { MapContainer } from 'react-leaflet/MapContainer'","good":"import { MapContainer, TileLayer } from 'react-leaflet'","severity":"warn"},
+    {"id":"leaflet#8","kind":"pattern-required","files":"**/*.tsx","when":"<TileLayer\\b","regex":"\\battribution=","fix":"attribution com o crédito do provedor","bad":"<TileLayer url=\"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png\" />","good":"<TileLayer attribution={osmAttribution} url=\"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png\" />","severity":"warn"}
+  ]
+}
+```
+
 ### SSR e montagem
 
-- **Nunca renderize o mapa no servidor: o módulo que importa `leaflet` ou `react-leaflet` só carrega no cliente.** O Leaflet chama o DOM no momento em que é carregado, e por isso o React Leaflet não é compatível com SSR. A doc não diz como carregar; na casa é `ClientOnly` + `lazy` ou rota `ssr: false` (`frontend.md` §9.2). [`#react-leaflet/start-introduction`](https://react-leaflet.js.org/docs/start-introduction/)
-- **Não ponha o `MapContainer` dentro de `<Activity>` do React.** O `Activity` roda os efeitos mantendo o elemento do contêiner, o que é incompatível com o ciclo do React Leaflet; para recriar o mapa, troque a `key` do `MapContainer`. [`#react-leaflet/start-introduction`](https://react-leaflet.js.org/docs/start-introduction/)
-- **Carregue o CSS do Leaflet e dê altura definida ao contêiner do mapa.** São as duas causas que a página de setup aponta para o mapa que não aparece. [`#react-leaflet/start-setup`](https://react-leaflet.js.org/docs/start-setup/)
-- **Instale `@types/leaflet` como devDependency e importe do ponto de entrada `react-leaflet`, não dos subcaminhos.** As definições de tipo só são exportadas pela entrada do pacote, e dependem dos tipos do Leaflet. [`#react-leaflet/start-installation`](https://react-leaflet.js.org/docs/start-installation/)
+- **Nunca renderize o mapa no servidor: o módulo que importa `leaflet` ou `react-leaflet` só carrega no cliente.** O Leaflet chama o DOM no momento em que é carregado, e por isso o React Leaflet não é compatível com SSR. A doc não diz como carregar; na casa é `ClientOnly` + `lazy` ou rota `ssr: false` (`frontend.md` §9.2). [`#react-leaflet/start-introduction`](https://react-leaflet.js.org/docs/start-introduction/) `leaflet#1`
+- **Não ponha o `MapContainer` dentro de `<Activity>` do React.** O `Activity` roda os efeitos mantendo o elemento do contêiner, o que é incompatível com o ciclo do React Leaflet; para recriar o mapa, troque a `key` do `MapContainer`. [`#react-leaflet/start-introduction`](https://react-leaflet.js.org/docs/start-introduction/) `leaflet#2`
+- **Carregue o CSS do Leaflet e dê altura definida ao contêiner do mapa.** São as duas causas que a página de setup aponta para o mapa que não aparece. [`#react-leaflet/start-setup`](https://react-leaflet.js.org/docs/start-setup/) `leaflet#3`
+- **Instale `@types/leaflet` como devDependency e importe do ponto de entrada `react-leaflet`, não dos subcaminhos.** As definições de tipo só são exportadas pela entrada do pacote, e dependem dos tipos do Leaflet. [`#react-leaflet/start-installation`](https://react-leaflet.js.org/docs/start-installation/) `leaflet#4`
 
 ### Props e acesso ao mapa
 
-- **Trate as props do `MapContainer` como imutáveis: só `children` muda depois do primeiro render.** Mudar `center`, `zoom` ou `className` depois não afeta a instância; para mover o mapa, chame o método do Leaflet pelo `useMap()`. [`#react-leaflet/api-map`](https://react-leaflet.js.org/docs/api-map/)
-- **Nos demais componentes, só a prop documentada como mutável atualiza a camada; o resto pede `key` nova.** As props criam a instância do Leaflet no primeiro render e não são reaplicadas. [`#react-leaflet/api-components`](https://react-leaflet.js.org/docs/api-components/)
-- **`useMap`, `useMapEvents` e `useMapEvent` só em descendente do `MapContainer`.** O mapa chega por contexto, criado pelo `MapContainer`. [`#react-leaflet/api-map`](https://react-leaflet.js.org/docs/api-map/)
+- **Trate as props do `MapContainer` como imutáveis: só `children` muda depois do primeiro render.** Mudar `center`, `zoom` ou `className` depois não afeta a instância; para mover o mapa, chame o método do Leaflet pelo `useMap()`. [`#react-leaflet/api-map`](https://react-leaflet.js.org/docs/api-map/) `leaflet#5`
+- **Nos demais componentes, só a prop documentada como mutável atualiza a camada; o resto pede `key` nova.** As props criam a instância do Leaflet no primeiro render e não são reaplicadas. [`#react-leaflet/api-components`](https://react-leaflet.js.org/docs/api-components/) `leaflet#6`
+- **`useMap`, `useMapEvents` e `useMapEvent` só em descendente do `MapContainer`.** O mapa chega por contexto, criado pelo `MapContainer`. [`#react-leaflet/api-map`](https://react-leaflet.js.org/docs/api-map/) `leaflet#7`
 
 ### Tiles, atribuição e acessibilidade
 
-- **Todo `TileLayer` leva `attribution` com o crédito exigido pelo provedor; com OpenStreetMap, `&copy; OpenStreetMap` com link para `openstreetmap.org/copyright`.** A atribuição é obrigatória pelo aviso de copyright do OSM, e a maioria dos outros provedores exige o mesmo. [`#examples/quick-start`](https://leafletjs.com/examples/quick-start/)
-- **Antes de usar os tiles do OSM em produção, leia e siga a Tile Usage Policy da OSM Foundation.** A página diz que os tiles do OSM servem para programar, e manda ler a política antes de produção. [`#examples/quick-start`](https://leafletjs.com/examples/quick-start/)
-- **Todo marcador tem `alt` ou `title` único e descritivo; em `DivIcon`, o rótulo vai no HTML do ícone.** É o nome acessível que o leitor de tela anuncia. [`#examples/accessibility`](https://leafletjs.com/examples/accessibility/)
-- **Mantenha o teclado e os padrões interativos do mapa; mapa só decorativo leva `inert` no contêiner.** O contêiner e os marcadores são operáveis por teclado por padrão, e mapa decorativo não pode ter descendente focável. [`#examples/accessibility`](https://leafletjs.com/examples/accessibility/)
-- **Mapa em tela de celular tem `<meta name="viewport" content="width=device-width, initial-scale=1">`.** Sem ele o navegador móvel não mostra a página no tamanho real. [`#examples/mobile`](https://leafletjs.com/examples/mobile/)
+- **Todo `TileLayer` leva `attribution` com o crédito exigido pelo provedor; com OpenStreetMap, `&copy; OpenStreetMap` com link para `openstreetmap.org/copyright`.** A atribuição é obrigatória pelo aviso de copyright do OSM, e a maioria dos outros provedores exige o mesmo. [`#examples/quick-start`](https://leafletjs.com/examples/quick-start/) `leaflet#8`
+- **Antes de usar os tiles do OSM em produção, leia e siga a Tile Usage Policy da OSM Foundation.** A página diz que os tiles do OSM servem para programar, e manda ler a política antes de produção. [`#examples/quick-start`](https://leafletjs.com/examples/quick-start/) `leaflet#9`
+- **Todo marcador tem `alt` ou `title` único e descritivo; em `DivIcon`, o rótulo vai no HTML do ícone.** É o nome acessível que o leitor de tela anuncia. [`#examples/accessibility`](https://leafletjs.com/examples/accessibility/) `leaflet#10`
+- **Mantenha o teclado e os padrões interativos do mapa; mapa só decorativo leva `inert` no contêiner.** O contêiner e os marcadores são operáveis por teclado por padrão, e mapa decorativo não pode ter descendente focável. [`#examples/accessibility`](https://leafletjs.com/examples/accessibility/) `leaflet#11`
+- **Mapa em tela de celular tem `<meta name="viewport" content="width=device-width, initial-scale=1">`.** Sem ele o navegador móvel não mostra a página no tamanho real. [`#examples/mobile`](https://leafletjs.com/examples/mobile/) `leaflet#12`
 
 ---
 

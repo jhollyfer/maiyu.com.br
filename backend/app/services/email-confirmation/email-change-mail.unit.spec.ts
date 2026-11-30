@@ -47,8 +47,11 @@ test.group('services > email-confirmation > mail (unit)', () => {
     const [sent] = mail.sent
     assert.equal(sent?.to, 'nova@mail.com')
     assert.equal(sent?.subject, 'Confirme o novo e-mail da sua conta')
-    assert.include(sent?.html ?? '', '<code>' + 'ab12'.repeat(16) + '</code>')
+    assert.match(sent?.html ?? '', /<code[^>]*>(?:ab12){16}<\/code>/)
     assert.include(sent?.html ?? '', '60 minutos')
+    assert.include(sent?.html ?? '', '<html lang="pt-BR">')
+    assert.include(sent?.text ?? '', 'ab12'.repeat(16))
+    assert.include(sent?.text ?? '', '60 minutos')
   })
 
   test('without SMTP nothing is sent', async ({ assert }) => {

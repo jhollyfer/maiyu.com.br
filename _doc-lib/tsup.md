@@ -34,7 +34,16 @@ npx tsdown-migrate --dry-run   # mostra o que muda, sem tocar em nada
 
 O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` #313).
 
-- **Não comece build novo com tsup; migre o existente para o tsdown.** O README declara o projeto sem manutenção ativa e indica o tsdown e o guia de migração. [`#README`](https://raw.githubusercontent.com/egoist/tsup/main/README.md)
+```doclib
+{
+  "packages": ["tsup"],
+  "rules": [
+    {"id":"tsup#1","kind":"dep-banned","deps":["tsup"],"fix":"tsdown (npx tsdown-migrate)","bad":"{\"devDependencies\":{\"tsup\":\"8.5.0\"}}","good":"{\"devDependencies\":{\"tsdown\":\"0.22.14\"}}","severity":"warn"}
+  ]
+}
+```
+
+- **Não comece build novo com tsup; migre o existente para o tsdown.** O README declara o projeto sem manutenção ativa e indica o tsdown e o guia de migração. [`#README`](https://raw.githubusercontent.com/egoist/tsup/main/README.md) `tsup#1`
 
 ---
 

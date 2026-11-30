@@ -3,6 +3,9 @@
 # (dev and test, separated for the same reason as DATABASE_URL), closed to
 # anonymous reads, and the application user with minimum scope. The root only exists
 # for this script; the application comes in with STORAGE_KEY/STORAGE_SECRET.
+# Listing (s3:ListBucket) is granted only on the test bucket: the storage e2e
+# proves that a lost race leaves no orphan object, and only a listing shows it;
+# the application never lists, so the dev bucket and production keep without it.
 #
 # Usage: minio-setup.sh <endpoint>. MINIO_ROOT_USER and MINIO_ROOT_PASSWORD are local
 # literals that `docker-compose.yml` (`x-minio-root`) passes in, not keys of `.env`
@@ -35,6 +38,11 @@ cat > /tmp/app-policy.json <<JSON
         "arn:aws:s3:::$STORAGE_BUCKET/*",
         "arn:aws:s3:::$STORAGE_BUCKET-test/*"
       ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::$STORAGE_BUCKET-test"]
     }
   ]
 }

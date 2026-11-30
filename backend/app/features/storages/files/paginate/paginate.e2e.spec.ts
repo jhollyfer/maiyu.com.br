@@ -199,8 +199,9 @@ test.group('storages > listagem', (group) => {
   })
 
   // The cost of the listing is locked (#382): two rows or twenty, the count is the same, and a
-  // refused query stops before the page is read.
-  test('the listing costs 6 queries, whatever the number of rows', async ({
+  // refused query stops before the page is read. One of them is `auth()` reading the account's
+  // permissions (DECISIONS.md #1070).
+  test('the listing costs 7 queries, whatever the number of rows', async ({
     client,
     assert,
   }) => {
@@ -212,11 +213,11 @@ test.group('storages > listagem', (group) => {
       assert,
       emitter,
       () => client.get('/storages').cookies(session),
-      6,
+      7,
     )
   })
 
-  test('a refused ?sort costs 4 queries, before any select', async ({
+  test('a refused ?sort costs 5 queries, before any select', async ({
     client,
     assert,
   }) => {
@@ -226,7 +227,7 @@ test.group('storages > listagem', (group) => {
       assert,
       emitter,
       () => client.get('/storages?sort=path').cookies(session),
-      4,
+      5,
     )
   })
 

@@ -59,23 +59,34 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com TanStack Virtual: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["@tanstack/react-virtual"],
+  "rules": [
+    {"id":"tanstack-virtual#1","kind":"import-banned","module":"@tanstack/virtual-core","fix":"@tanstack/react-virtual","bad":"import { Virtualizer } from '@tanstack/virtual-core'","good":"import { useVirtualizer } from '@tanstack/react-virtual'","severity":"warn"},
+    {"id":"tanstack-virtual#3","kind":"pattern-banned","files":"**/*.{ts,tsx}","regex":"\\bgetScrollElement\\s*:\\s*\\(\\s*\\)\\s*=>\\s*window\\b","fix":"useWindowVirtualizer","bad":"useVirtualizer({ count, estimateSize, getScrollElement: () => window })","good":"useWindowVirtualizer({ count, estimateSize })","severity":"warn"},
+    {"id":"tanstack-virtual#6","kind":"pattern-banned","files":"**/*.{ts,tsx}","regex":"\\bgetItemKey\\s*:\\s*\\(?\\s*([A-Za-z_$][\\w$]*)\\s*\\)?\\s*=>\\s*\\1\\s*[,}\\n]","fix":"getItemKey: (index) => messages[index].id","bad":"useVirtualizer({ count, getItemKey: (index) => index, estimateSize })","good":"useVirtualizer({ count, getItemKey: (index) => messages[index].id, estimateSize })","severity":"warn"}
+  ]
+}
+```
+
 ### Montagem
 
-- **O adaptador do React é `@tanstack/react-virtual`; `@tanstack/virtual-core` só sem framework.** O adaptador embrulha o núcleo e liga o elemento que rola. [`#installation`](https://tanstack.com/virtual/latest/docs/installation)
-- **A lista tem um elemento que rola com altura fixa e um elemento interno com a altura de `getTotalSize()`; cada item é posicionado à mão.** A lib não renderiza marcação nem estilo. [`#introduction`](https://tanstack.com/virtual/latest/docs/introduction)
-- **Rolagem pela janela usa `useWindowVirtualizer`, não `useVirtualizer` com `window`.** Ele já liga a janela como elemento que rola. [`#framework/react/react-virtual`](https://tanstack.com/virtual/latest/docs/framework/react/react-virtual)
-- **Com o aviso de `flushSync` no React 19, `useFlushSync: false`.** O padrão `true` força render síncrono na rolagem e dispara o aviso; desligado, o React agrupa as atualizações. [`#framework/react/react-virtual`](https://tanstack.com/virtual/latest/docs/framework/react/react-virtual)
+- **O adaptador do React é `@tanstack/react-virtual`; `@tanstack/virtual-core` só sem framework.** O adaptador embrulha o núcleo e liga o elemento que rola. [`#installation`](https://tanstack.com/virtual/latest/docs/installation) `tanstack-virtual#1`
+- **A lista tem um elemento que rola com altura fixa e um elemento interno com a altura de `getTotalSize()`; cada item é posicionado à mão.** A lib não renderiza marcação nem estilo. [`#introduction`](https://tanstack.com/virtual/latest/docs/introduction) `tanstack-virtual#2`
+- **Rolagem pela janela usa `useWindowVirtualizer`, não `useVirtualizer` com `window`.** Ele já liga a janela como elemento que rola. [`#framework/react/react-virtual`](https://tanstack.com/virtual/latest/docs/framework/react/react-virtual) `tanstack-virtual#3`
+- **Com o aviso de `flushSync` no React 19, `useFlushSync: false`.** O padrão `true` força render síncrono na rolagem e dispara o aviso; desligado, o React agrupa as atualizações. [`#framework/react/react-virtual`](https://tanstack.com/virtual/latest/docs/framework/react/react-virtual) `tanstack-virtual#4`
 
 ### Feed invertido (chat, log, saída de IA)
 
-- **Feed que cresce no fim usa ancoragem no fim (`anchorTo: 'end'`) e `scrollToEnd()` depois de montar.** É o contrato de rolagem do chat: o novo aparece embaixo, o histórico entra em cima. [`#chat`](https://tanstack.com/virtual/latest/docs/chat)
-- **Chave estável por `getItemKey` (o id da mensagem), nunca o índice.** Depois de um prepend todo item muda de índice, e a âncora não reencontra a mesma mensagem. [`#chat`](https://tanstack.com/virtual/latest/docs/chat)
-- **Seguir a saída nova só quando o usuário já está no fim (`followOnAppend`, com `scrollEndThreshold`).** Quem rolou para ler o histórico não é puxado de volta. [`#chat`](https://tanstack.com/virtual/latest/docs/chat)
+- **Feed que cresce no fim usa ancoragem no fim (`anchorTo: 'end'`) e `scrollToEnd()` depois de montar.** É o contrato de rolagem do chat: o novo aparece embaixo, o histórico entra em cima. [`#chat`](https://tanstack.com/virtual/latest/docs/chat) `tanstack-virtual#5`
+- **Chave estável por `getItemKey` (o id da mensagem), nunca o índice.** Depois de um prepend todo item muda de índice, e a âncora não reencontra a mesma mensagem. [`#chat`](https://tanstack.com/virtual/latest/docs/chat) `tanstack-virtual#6`
+- **Seguir a saída nova só quando o usuário já está no fim (`followOnAppend`, com `scrollEndThreshold`).** Quem rolou para ler o histórico não é puxado de volta. [`#chat`](https://tanstack.com/virtual/latest/docs/chat) `tanstack-virtual#7`
 
 ### Altura dos itens
 
-- **Altura que depende de imagem, embed, markdown em bloco ou CSS arbitrário se mede com `measureElement` (ou `resizeItem` quando o conteúdo carrega).** Estimativa por texto não acerta essas linhas. [`#pretext`](https://tanstack.com/virtual/latest/docs/pretext)
-- **Estimativa por texto (Pretext) usa exatamente a mesma fonte, `line-height`, `letter-spacing`, `white-space` e `word-break` do CSS, e é refeita depois de `document.fonts.ready` com `virtualizer.measure()`.** Medida feita antes da fonte carregar, ou com entrada diferente do CSS, erra a altura. [`#pretext`](https://tanstack.com/virtual/latest/docs/pretext)
+- **Altura que depende de imagem, embed, markdown em bloco ou CSS arbitrário se mede com `measureElement` (ou `resizeItem` quando o conteúdo carrega).** Estimativa por texto não acerta essas linhas. [`#pretext`](https://tanstack.com/virtual/latest/docs/pretext) `tanstack-virtual#8`
+- **Estimativa por texto (Pretext) usa exatamente a mesma fonte, `line-height`, `letter-spacing`, `white-space` e `word-break` do CSS, e é refeita depois de `document.fonts.ready` com `virtualizer.measure()`.** Medida feita antes da fonte carregar, ou com entrada diferente do CSS, erra a altura. [`#pretext`](https://tanstack.com/virtual/latest/docs/pretext) `tanstack-virtual#9`
 
 ---
 

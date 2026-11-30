@@ -27,6 +27,8 @@ export type RuntimeEnv = {
   readonly storageOrigin: string | undefined
   /** `SECURITY_CONTACT` (`mailto:` or `https:`), when set; absent, `security.txt` answers 404. */
   readonly securityContact: string | undefined
+  /** `GIT_COMMIT`, the commit of the build, when set; absent, `revision.txt` answers 404. */
+  readonly commit: string | undefined
 }
 
 /**
@@ -61,6 +63,8 @@ export function readRuntimeEnv(source: EnvSource): RuntimeEnv {
     indexable: source.SITE_ENV === INDEXABLE_SITE_ENV,
     storageOrigin: readStorageOrigin(source.STORAGE_PUBLIC_URL),
     securityContact: readSecurityContact(source.SECURITY_CONTACT),
+    // A blank value in the panel is a missing one, as in the backend reader.
+    commit: source.GIT_COMMIT?.trim() || undefined,
   }
 }
 

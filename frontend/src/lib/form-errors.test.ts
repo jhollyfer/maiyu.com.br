@@ -266,6 +266,42 @@ describe('httpErrorMessage', () => {
     expect(httpErrorMessage(httpError(undefined, 500))).toBe(SERVER_MESSAGE)
   })
 
+  it('writes the 403 and the 429 itself, the 429 with the wait the API announced', () => {
+    const forbidden = new HTTPError({
+      message: 'Acesso negado',
+      status: 403,
+      code: HTTPErrorCode.ACCESS_DENIED,
+    })
+    const limited = (retryAfter?: number) =>
+      new HTTPError({
+        message: 'x',
+        status: 429,
+        code: 'TOO_MANY_REQUESTS',
+        retryAfter,
+      })
+
+    expect(httpErrorMessage(forbidden)).toBe(m.kit_error_forbidden())
+    expect(httpErrorMessage(limited(3599))).toBe(
+      m.kit_error_rate_limited_in({ minutes: 60 }),
+    )
+    expect(httpErrorMessage(limited(10))).toBe(
+      m.kit_error_rate_limited_in({ minutes: 1 }),
+    )
+    expect(httpErrorMessage(limited())).toBe(m.kit_error_rate_limited())
+  })
+
+  it('tells the deadline and the cancellation apart from the server failure', () => {
+    const local = (code: string) =>
+      new HTTPError({ message: 'x', status: 0, code })
+
+    expect(httpErrorMessage(local(HTTPErrorCode.REQUEST_TIMEOUT))).toBe(
+      m.kit_error_timeout(),
+    )
+    expect(httpErrorMessage(local(HTTPErrorCode.REQUEST_ABORTED))).toBe(
+      m.kit_error_aborted(),
+    )
+  })
+
   it('when the error did not come from the API, keeps its own text', () => {
     expect(httpErrorMessage(new Error('arquivo.zip não é aceito'))).toBe(
       'arquivo.zip não é aceito',

@@ -13,11 +13,20 @@
 
 @plugin '@tailwindcss/typography';
 
-/*
- * The dark theme is a class on `<html>`, written by the kit's `ThemeProvider`, from the cookie, in
- * `__root.tsx` (`lib/theme.ts`). Without this line the class would fall into the void.
- */
-@custom-variant dark (&:is(.dark *));
+/* Dark by choice (`dark` on <html>, from the theme cookie, `lib/theme.ts`) or by the system when
+   nothing was chosen (neither `dark` nor `light`): the server HTML already paints the right theme,
+   with no script before paint (DECISIONS.md #915). _doc-lib/tailwindcss.md#dark-mode and
+   #adding-custom-styles (a variant with several rules, `@slot`). */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * ============================================================================
@@ -40,7 +49,7 @@
   --radius: 0.25rem;
   color-scheme: light;
 
-  --background: #f6f2ea;
+  --background: oklch(0.962 0.0115 84.58);
   --surface: #fffdf8;
   --foreground: #01111b;
 
@@ -125,89 +134,112 @@
   --shadow-tint: rgba(1, 17, 27, 0.18);
 
   --badge-neutral: #ede6d8;
-  --badge-neutral-fg: #01111b;
+  --badge-neutral-foreground: #01111b;
   --badge-info: #ede6d8;
-  --badge-info-fg: #01111b;
+  --badge-info-foreground: #01111b;
   --badge-success: #ede6d8;
-  --badge-success-fg: #01111b;
+  --badge-success-foreground: #01111b;
   --badge-warning: #ede6d8;
-  --badge-warning-fg: #01111b;
+  --badge-warning-foreground: #01111b;
+
+  /*
+   * The tokens the kit pieces read beyond shadcn, set on the site's editorial palette: the single
+   * accent stays `--highlight`, so `info` is the ink and a link is the ink with an underline
+   * (`link-underline`). Surfaces by role: `raised` is the card paper, `sunken` the muted paper and
+   * `invert` the night navy (its text is `text-background`).
+   */
+  --info: var(--foreground);
+  --info-foreground: var(--foreground);
+  --link: var(--foreground);
+  --surface-raised: var(--surface);
+  --surface-sunken: var(--muted);
+  --surface-invert: var(--navy);
 }
 
-/* The same site at night: the dark forest. */
-.dark {
-  color-scheme: dark;
+/* The same site at night: the dark forest. Through the variant and not `.dark {}`: the same block
+   serves the chosen dark and the system's. */
+:root {
+  @variant dark {
+    color-scheme: dark;
 
-  --background: #07120e;
-  --surface: #0e1a15;
-  --foreground: #e8f6ff;
+    --background: oklch(0.1697 0.0186 169.57);
+    --surface: #0e1a15;
+    --foreground: #e8f6ff;
 
-  --card: #0e1a15;
-  --card-foreground: #e8f6ff;
-  --popover: #0e1a15;
-  --popover-foreground: #e8f6ff;
+    --card: #0e1a15;
+    --card-foreground: #e8f6ff;
+    --popover: #0e1a15;
+    --popover-foreground: #e8f6ff;
 
-  --primary: #f1ece2;
-  --primary-foreground: #07120e;
+    --primary: #f1ece2;
+    --primary-foreground: #07120e;
 
-  --secondary: #14241e;
-  --secondary-foreground: #e8f6ff;
+    --secondary: #14241e;
+    --secondary-foreground: #e8f6ff;
 
-  --muted: #14241e;
-  --muted-foreground: #a6b5aa;
+    --muted: #14241e;
+    --muted-foreground: #a6b5aa;
 
-  --accent: #1b2a24;
-  --accent-foreground: #e8f6ff;
+    --accent: #1b2a24;
+    --accent-foreground: #e8f6ff;
 
-  --destructive: #fb80c1;
-  --destructive-foreground: #01111b;
+    --destructive: #fb80c1;
+    --destructive-foreground: #01111b;
 
-  --border: rgba(232, 246, 255, 0.1);
-  --input: rgba(232, 246, 255, 0.16);
-  --ring: #e8f6ff;
+    --border: rgba(232, 246, 255, 0.1);
+    --input: rgba(232, 246, 255, 0.16);
+    --ring: #e8f6ff;
 
-  --success: oklch(0.7 0.15 150);
-  --success-foreground: oklch(0.8 0.15 150);
-  --warning: oklch(0.8 0.15 85);
-  --warning-foreground: oklch(0.85 0.12 85);
-  --overlay: rgba(0, 0, 0, 0.6);
+    --success: oklch(0.7 0.15 150);
+    --success-foreground: oklch(0.8 0.15 150);
+    --warning: oklch(0.8 0.15 85);
+    --warning-foreground: oklch(0.85 0.12 85);
+    --overlay: rgba(0, 0, 0, 0.6);
 
-  --chart-1: #f1ece2;
-  --chart-2: #e0704f;
-  --chart-3: #a6b5aa;
-  --chart-4: #6f8277;
-  --chart-5: #fb80c1;
-  --sidebar: #0e1a15;
-  --sidebar-foreground: #e8f6ff;
-  --sidebar-primary: #f1ece2;
-  --sidebar-primary-foreground: #07120e;
-  --sidebar-accent: #1b2a24;
-  --sidebar-accent-foreground: #e8f6ff;
-  --sidebar-border: rgba(232, 246, 255, 0.1);
-  --sidebar-ring: #e8f6ff;
+    --chart-1: #f1ece2;
+    --chart-2: #e0704f;
+    --chart-3: #a6b5aa;
+    --chart-4: #6f8277;
+    --chart-5: #fb80c1;
+    --sidebar: #0e1a15;
+    --sidebar-foreground: #e8f6ff;
+    --sidebar-primary: #f1ece2;
+    --sidebar-primary-foreground: #07120e;
+    --sidebar-accent: #1b2a24;
+    --sidebar-accent-foreground: #e8f6ff;
+    --sidebar-border: rgba(232, 246, 255, 0.1);
+    --sidebar-ring: #e8f6ff;
 
-  --highlight: #e0704f;
-  --highlight-bar: #e0704f;
+    --highlight: #e0704f;
+    --highlight-bar: #e0704f;
 
-  --tint-mint: #0e1a15;
-  --tint-peach: #0e1a15;
-  --tint-mist: #0e1a15;
-  --tint-lime: #0e1a15;
-  --tint-green: #0e1a15;
-  --tint-peach-soft: #101d17;
+    --tint-mint: #0e1a15;
+    --tint-peach: #0e1a15;
+    --tint-mist: #0e1a15;
+    --tint-lime: #0e1a15;
+    --tint-green: #0e1a15;
+    --tint-peach-soft: #101d17;
 
-  --urucum: #e0704f;
+    --urucum: #e0704f;
 
-  --shadow-tint: rgba(0, 0, 0, 0.5);
+    --shadow-tint: rgba(0, 0, 0, 0.5);
 
-  --badge-neutral: #14241e;
-  --badge-neutral-fg: #e8f6ff;
-  --badge-info: #14241e;
-  --badge-info-fg: #e8f6ff;
-  --badge-success: #14241e;
-  --badge-success-fg: #e8f6ff;
-  --badge-warning: #14241e;
-  --badge-warning-fg: #e8f6ff;
+    --badge-neutral: #14241e;
+    --badge-neutral-foreground: #e8f6ff;
+    --badge-info: #14241e;
+    --badge-info-foreground: #e8f6ff;
+    --badge-success: #14241e;
+    --badge-success-foreground: #e8f6ff;
+    --badge-warning: #14241e;
+    --badge-warning-foreground: #e8f6ff;
+
+    --info: var(--foreground);
+    --info-foreground: var(--foreground);
+    --link: var(--foreground);
+    --surface-raised: var(--surface);
+    --surface-sunken: var(--muted);
+    --surface-invert: var(--primary);
+  }
 }
 
 @theme inline {
@@ -244,6 +276,16 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-link: var(--link);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-invert: var(--surface-invert);
+  /* `bg-brand` and `text-brand-foreground`: the `BrandMark` disc. The project's `--brand` when it
+     declares one, `--primary` otherwise. */
+  --color-brand: var(--brand, var(--primary));
+  --color-brand-foreground: var(--brand-foreground, var(--primary-foreground));
   /* `border-line` (filter outlines) and `bg-link-hover` (the hover of a list row). */
   --color-line: var(--border);
   --color-link-hover: var(--accent);
@@ -277,18 +319,20 @@
   --color-on-navy: var(--on-navy);
 
   --color-badge-neutral: var(--badge-neutral);
-  --color-badge-neutral-foreground: var(--badge-neutral-fg);
+  --color-badge-neutral-foreground: var(--badge-neutral-foreground);
   --color-badge-info: var(--badge-info);
-  --color-badge-info-foreground: var(--badge-info-fg);
+  --color-badge-info-foreground: var(--badge-info-foreground);
   --color-badge-success: var(--badge-success);
-  --color-badge-success-foreground: var(--badge-success-fg);
+  --color-badge-success-foreground: var(--badge-success-foreground);
   --color-badge-warning: var(--badge-warning);
-  --color-badge-warning-foreground: var(--badge-warning-fg);
+  --color-badge-warning-foreground: var(--badge-warning-foreground);
 
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
   --font-display: var(--font-sans);
+  /* `font-heading`: the titles of the registry's card, dialog, sheet, alert-dialog and empty. */
+  --font-heading: var(--font-sans);
   --font-serif: var(--font-sans);
   --font-brand: Michroma, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
@@ -335,6 +379,16 @@
   --text-supporting--line-height: 1.25rem;
   --text-title: 1.5rem;
   --text-title--line-height: 2rem;
+  /* The storefront scale of the kit pieces: `text-subtitle`, `text-heading`, `text-heading-lg`,
+     `text-display-lg`; `text-display` and `-xl` are the site's own, above. */
+  --text-subtitle: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  --text-subtitle--line-height: calc(1.75 / 1.25);
+  --text-heading: clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem);
+  --text-heading--line-height: calc(2.25 / 1.875);
+  --text-heading-lg: clamp(1.75rem, 1.4rem + 1.8vw, 2.25rem);
+  --text-heading-lg--line-height: calc(2.5 / 2.25);
+  --text-display-lg: clamp(2.5rem, 1.8rem + 3.4vw, 3.75rem);
+  --text-display-lg--line-height: 1;
 
   /* `min-h-page-state` (route pending and error), `min-h-stage-sm` (not-found). */
   --spacing-page-state: 50vh;
@@ -350,6 +404,15 @@
   --z-dropdown: 40;
   --z-toast: 50;
   --z-tooltip: 60;
+}
+
+/* Not `inline`: the class keeps `var(--container-*)`, so a project tunes the width in one place. */
+@theme {
+  /* The width of content by role, never `max-w-Nxl` on a screen (DECISIONS.md #1035): `max-w-form`,
+     `max-w-page` and `max-w-column`. Running text takes Tailwind's own `max-w-prose`. */
+  --container-form: 42rem;
+  --container-page: 72rem;
+  --container-column: 48rem;
 }
 
 @utility z-sticky {
@@ -379,6 +442,91 @@
 /* `grid-cols-table-header`: the title takes the line and the actions fit their width. */
 @utility grid-cols-table-header {
   grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* `grid-cols-shell-header`: back arrow, title and actions; `-stacked` below `sm`, where the actions
+   go under the first two. */
+@utility grid-cols-shell-header {
+  grid-template-columns: auto 1fr auto;
+}
+
+@utility grid-cols-shell-header-stacked {
+  grid-template-columns: auto 1fr;
+}
+
+/* `min-h-empty-state`: the empty or error block holds most of the viewport, so the footer does not
+   climb to the middle of the screen. */
+@utility min-h-empty-state {
+  min-height: 60dvh;
+}
+
+/* `max-h-dialog`: a dialog never grows past the window, and scrolls inside when its content does. */
+@utility max-h-dialog {
+  max-height: calc(100dvh - 2rem);
+}
+
+/* `link-underline`: a text link, underlined at rest, the underline firms up on hover. The color
+   comes from the caller. */
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  transition-property: text-decoration-color;
+  transition-duration: 150ms;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* `link-stretch`: stretches a link over its `relative` parent, so the whole `Entry` is the target. */
+@utility link-stretch {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* `animate-shimmer`: the light strip that crosses a loading skeleton (`background-size: 200%`, the
+   position from -200% to 200%). `currentColor`-free and neutral: the strip is white over the light
+   skeleton and dark over the dark one, never the brand. */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@utility animate-shimmer {
+  /* `background-image`, not the `background` shorthand: the skeleton's `bg-muted` stays under it. */
+  background-image: linear-gradient(
+    90deg,
+    oklch(1 0 0 / 0) 0%,
+    oklch(1 0 0 / 0.4) 50%,
+    oklch(1 0 0 / 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+
+  @variant dark {
+    background-image: linear-gradient(
+      90deg,
+      oklch(0.3 0 0 / 0) 0%,
+      oklch(0.3 0 0 / 0.3) 50%,
+      oklch(0.3 0 0 / 0) 100%
+    );
+    background-size: 200% 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 /* `focus-ring`: the keyboard focus of the controls the kit draws itself. */
@@ -414,7 +562,7 @@
   }
 
   html {
-    @apply scroll-smooth antialiased;
+    @apply motion-safe:scroll-smooth antialiased;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
@@ -458,17 +606,26 @@
 }
 
 /*
- * Respects whoever asked for less motion. A single rule, at the end, reaches everything,
- * including the animation someone adds tomorrow without remembering this.
+ * Reduced motion for every popup, sheet and menu of the registry at once (from lowcodejs,
+ * DECISIONS.md #1192). The `enter` and `exit` keyframes of `tw-animate-css` read the movement from
+ * these variables, so neutral values leave only the fade (`--tw-enter-opacity` is not touched).
+ * `!important` because the `zoom-in-95` and `slide-in-*` classes set them on the element itself;
+ * redefining the keyframes does not work, since Tailwind emits the theme keyframes after this file.
+ * Never a global kill of `animation-duration`: it also ends the spinner and the progress a person
+ * waits on (`frontend.md` §10.5).
  */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  * {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-enter-blur: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-rotate: 0 !important;
+    --tw-exit-blur: 0 !important;
   }
 }
 
@@ -523,6 +680,11 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: vision-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes vision-pulse {
@@ -540,4 +702,17 @@
   to {
     stroke-dashoffset: 0;
   }
+}
+
+/*
+ * Status toasts with Sonner's `richColors`, light theme: Sonner's own text tones sit under 4.5:1 over
+ * its own tinted backgrounds (success 4.29, info 4.35, error 4.36, warning 3.07). Same hues, a few
+ * points darker. The `.toaster` class of `ui/sonner.tsx` raises the specificity over the CSS Sonner
+ * injects at runtime (DECISIONS.md #915, from lowcodejs).
+ */
+[data-sonner-toaster][data-sonner-theme='light'].toaster {
+  --success-text: oklch(0.5209 0.156 146.73);
+  --info-text: oklch(0.5352 0.1723 255.02);
+  --warning-text: oklch(0.5457 0.1288 57.53);
+  --error-text: oklch(0.5505 0.2259 29.23);
 }

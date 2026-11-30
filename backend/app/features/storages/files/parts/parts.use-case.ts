@@ -9,11 +9,10 @@ import {
   type StoragesFileUploadResponse,
 } from '@maiyu/shared'
 
-import { FilePresenter } from '../files.presenter.ts'
-
 import type { IdentifierPayload } from '#core/validator'
 import type { Storage } from '#domain/storage/storage.entity'
 import HTTPException from '#exceptions/http.exception'
+import { FilePresenter } from '#features/_shared.file.presenter'
 import { UploadParts } from '#features/storages/_shared.parts'
 import { StorageRepository } from '#repositories/storage/storage.repository'
 import {

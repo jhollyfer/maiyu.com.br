@@ -27,6 +27,11 @@ const smtp: SMTPConfig = {
   // `secure` is implicit TLS, only port 465 uses it; on 587 the connection upgrades by
   // STARTTLS, and `secure` there hangs the handshake.
   secure: smtpPort === 465,
+  // Production relays must support STARTTLS unless they use implicit TLS on 465.
+  requireTLS:
+    Boolean(mailSmtpHost) &&
+    env.get('NODE_ENV') === 'production' &&
+    smtpPort !== 465,
 }
 
 // A relay without login (Mailpit in development) refuses an empty `auth`.

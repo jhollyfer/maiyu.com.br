@@ -7,7 +7,10 @@ import { StorageRepository } from '#repositories/storage/storage.repository'
 import { MultipartContract } from '#services/multipart/multipart.contract'
 import { StorageContract } from '#services/storage/storage.contract'
 import { makeWithMemory } from '#tests/container-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 import {
   FILE_ID,
   pendingFile,
@@ -27,6 +30,7 @@ async function setup() {
 }
 
 test.group('storages/files > delete (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('orphan file goes: binary and row', async ({ assert }) => {

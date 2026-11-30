@@ -81,78 +81,90 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com Motion (React): projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["motion","framer-motion"],
+  "rules": [
+    {"id":"motion#1","kind":"import-banned","module":["motion/react","framer-motion"],"names":["motion"],"fix":"import * as m from 'motion/react-m', dentro de LazyMotion","bad":"import { motion } from 'motion/react'","good":"import { LazyMotion, domAnimation } from 'motion/react'\nimport * as m from 'motion/react-m'","severity":"warn"},
+    {"id":"motion#2","kind":"pattern-required","files":"**/*.tsx","when":"<LazyMotion\\b","regex":"<LazyMotion\\b[^<]*\\bstrict\\b","fix":"<LazyMotion features={...} strict>","bad":"<LazyMotion features={domAnimation}><m.div /></LazyMotion>","good":"<LazyMotion features={domAnimation} strict><m.div /></LazyMotion>","severity":"warn"},
+    {"id":"motion#5","kind":"pattern-banned","files":"**/*.tsx","inStrings":true,"regex":"\\breducedMotion=(?:\\{\\s*)?['\"](?:always|never)['\"]","fix":"reducedMotion=\"user\" (ou a escolha do usuário, vinda do perfil)","bad":"<MotionConfig reducedMotion=\"never\">{children}</MotionConfig>","good":"<MotionConfig reducedMotion=\"user\">{children}</MotionConfig>","severity":"warn"},
+    {"id":"motion#41","kind":"config-pattern","file":"package.json","regex":"api\\.motion\\.dev/[^\"\\s]{0,300}token=","fix":"token em variável de ambiente (MOTION_TOKEN), fora do arquivo","bad":"{\"dependencies\":{\"motion-plus\":\"https://api.motion.dev/registry.tgz?package=motion-plus&version=2.0.0&token=abc123\"}}","good":"{\"dependencies\":{\"motion-plus\":\"2.0.0\"}}","severity":"warn"}
+  ]
+}
+```
+
 ### Bundle
 
-- **Use o componente `m` dentro de `LazyMotion` em vez de `motion`, carregando só o pacote de features necessário (`domAnimation` ou `domMax`).** O `motion` traz todas as features no bundle; `m` com `LazyMotion` deixa escolher o que entra e carregar sob demanda. [`#react-reduce-bundle-size`](https://motion.dev/docs/react-reduce-bundle-size.md) [`#react-lazy-motion`](https://motion.dev/docs/react-lazy-motion.md)
-- **`LazyMotion` leva `strict`.** Com ele, um `motion` renderizado dentro lança erro lembrando de usar `m`, porque misturar os dois quebra o ganho do code-splitting. [`#react-reduce-bundle-size`](https://motion.dev/docs/react-reduce-bundle-size.md) [`#react-lazy-motion`](https://motion.dev/docs/react-lazy-motion.md)
-- **No lazy loading, o import dinâmico devolve o export específico que contém o pacote de features.** A doc marca isso no exemplo como obrigatório. [`#react-reduce-bundle-size`](https://motion.dev/docs/react-reduce-bundle-size.md)
+- **Use o componente `m` dentro de `LazyMotion` em vez de `motion`, carregando só o pacote de features necessário (`domAnimation` ou `domMax`).** O `motion` traz todas as features no bundle; `m` com `LazyMotion` deixa escolher o que entra e carregar sob demanda. [`#react-reduce-bundle-size`](https://motion.dev/docs/react-reduce-bundle-size.md) [`#react-lazy-motion`](https://motion.dev/docs/react-lazy-motion.md) `motion#1`
+- **`LazyMotion` leva `strict`.** Com ele, um `motion` renderizado dentro lança erro lembrando de usar `m`, porque misturar os dois quebra o ganho do code-splitting. [`#react-reduce-bundle-size`](https://motion.dev/docs/react-reduce-bundle-size.md) [`#react-lazy-motion`](https://motion.dev/docs/react-lazy-motion.md) `motion#2`
+- **No lazy loading, o import dinâmico devolve o export específico que contém o pacote de features.** A doc marca isso no exemplo como obrigatório. [`#react-reduce-bundle-size`](https://motion.dev/docs/react-reduce-bundle-size.md) `motion#3`
 
 ### Acessibilidade e reduced motion
 
-- **`MotionConfig` na raiz com `reducedMotion="user"`.** O default é `"never"` (ignora a preferência); com `"user"` todo componente desliga transform e layout e mantém opacidade e cor. [`#react-accessibility`](https://motion.dev/docs/react-accessibility.md) [`#react-motion-config`](https://motion.dev/docs/react-motion-config.md)
-- **`"always"`/`"never"` só como escolha do usuário no perfil, ou para depurar.** A doc os apresenta como override por usuário e forçar para debug. [`#react-accessibility`](https://motion.dev/docs/react-accessibility.md) [`#react-motion-config`](https://motion.dev/docs/react-motion-config.md)
-- **Com reduced motion, troque deslocamento `x`/`y` por `opacity`, pare autoplay de vídeo de fundo e parallax (`useReducedMotion`).** A doc manda manter as transições que educam e evitar o que causa enjoo. [`#react-accessibility`](https://motion.dev/docs/react-accessibility.md) [`#react-use-reduced-motion`](https://motion.dev/docs/react-use-reduced-motion.md)
-- **Com CSP de `nonce`, passe o mesmo `nonce` ao `MotionConfig`.** É assim que os blocos `style` gerados pelo Motion passam pela política. [`#react-motion-config`](https://motion.dev/docs/react-motion-config.md)
-- **Texto dividido em letras mantém o texto original como `aria-label` do container.** Sem rótulo, o leitor de tela lê uma sequência de caracteres soltos; `splitText` já faz isso. [`#text-animation`](https://motion.dev/docs/text-animation.md)
-- **Elemento com evento de tap fica focável e dispara com `Enter`.** A doc define isso como o comportamento acessível dos gestos de tap. [`#react-gestures`](https://motion.dev/docs/react-gestures.md)
+- **`MotionConfig` na raiz com `reducedMotion="user"`.** O default é `"never"` (ignora a preferência); com `"user"` todo componente desliga transform e layout e mantém opacidade e cor. [`#react-accessibility`](https://motion.dev/docs/react-accessibility.md) [`#react-motion-config`](https://motion.dev/docs/react-motion-config.md) `motion#4`
+- **`"always"`/`"never"` só como escolha do usuário no perfil, ou para depurar.** A doc os apresenta como override por usuário e forçar para debug. [`#react-accessibility`](https://motion.dev/docs/react-accessibility.md) [`#react-motion-config`](https://motion.dev/docs/react-motion-config.md) `motion#5`
+- **Com reduced motion, troque deslocamento `x`/`y` por `opacity`, pare autoplay de vídeo de fundo e parallax (`useReducedMotion`).** A doc manda manter as transições que educam e evitar o que causa enjoo. [`#react-accessibility`](https://motion.dev/docs/react-accessibility.md) [`#react-use-reduced-motion`](https://motion.dev/docs/react-use-reduced-motion.md) `motion#6`
+- **Com CSP de `nonce`, passe o mesmo `nonce` ao `MotionConfig`.** É assim que os blocos `style` gerados pelo Motion passam pela política. [`#react-motion-config`](https://motion.dev/docs/react-motion-config.md) `motion#7`
+- **Texto dividido em letras mantém o texto original como `aria-label` do container.** Sem rótulo, o leitor de tela lê uma sequência de caracteres soltos; `splitText` já faz isso. [`#text-animation`](https://motion.dev/docs/text-animation.md) `motion#8`
+- **Elemento com evento de tap fica focável e dispara com `Enter`.** A doc define isso como o comportamento acessível dos gestos de tap. [`#react-gestures`](https://motion.dev/docs/react-gestures.md) `motion#9`
 
 ### Componente motion
 
-- **Componente passado a `motion.create()` repassa o `ref` ao elemento animado.** Sem o ref o Motion não acha o elemento. [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md)
-- **Nunca chame `motion.create()` dentro da função de render.** A doc proíbe explicitamente. [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md)
-- **Valor que muda a cada frame passa por motion value no `style`, não por estado React.** Motion value evita re-render. [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md) [`#react-svg-animation`](https://motion.dev/docs/react-svg-animation.md)
-- **Prefira motion value a animar variável CSS.** Animar o valor de variável CSS sempre dispara paint. [`#react-animation`](https://motion.dev/docs/react-animation.md)
-- **`times` tem o mesmo número de itens que os keyframes, com valores de 0 a 1.** A doc exige a correspondência. [`#react-transitions`](https://motion.dev/docs/react-transitions.md) [`#react-animation`](https://motion.dev/docs/react-animation.md)
+- **Componente passado a `motion.create()` repassa o `ref` ao elemento animado.** Sem o ref o Motion não acha o elemento. [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md) `motion#10`
+- **Nunca chame `motion.create()` dentro da função de render.** A doc proíbe explicitamente. [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md) `motion#11`
+- **Valor que muda a cada frame passa por motion value no `style`, não por estado React.** Motion value evita re-render. [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md) [`#react-svg-animation`](https://motion.dev/docs/react-svg-animation.md) `motion#12`
+- **Prefira motion value a animar variável CSS.** Animar o valor de variável CSS sempre dispara paint. [`#react-animation`](https://motion.dev/docs/react-animation.md) `motion#13`
+- **`times` tem o mesmo número de itens que os keyframes, com valores de 0 a 1.** A doc exige a correspondência. [`#react-transitions`](https://motion.dev/docs/react-transitions.md) [`#react-animation`](https://motion.dev/docs/react-animation.md) `motion#14`
 
 ### AnimatePresence e saída
 
-- **Filhos diretos de `AnimatePresence` têm `key` única e estável (id do item); o elemento que sai é filho direto.** É assim que ele acompanha presença e saída. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md) [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md)
-- **`AnimatePresence` fica fora do código que desmonta: o condicional vai dentro dele.** Se o próprio `AnimatePresence` desmonta, não há animação de saída. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md)
-- **Em `mode="popLayout"`, filho direto que é componente próprio repassa o `ref` ao nó DOM.** A doc exige o `forwardRef`; no React 19 o `ref` chega como prop. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md) [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md)
-- **Com `usePresence`, chame `safeToRemove` quando a saída manual terminar.** É o callback que libera a remoção do DOM. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md)
-- **Saída animada em componente do Base UI que controla a própria montagem (`Popover`, `ContextMenu`): eleve o `open`, ponha `keepMounted` no `Portal` e renderize o `Portal` condicional dentro de `AnimatePresence`, com o `motion` pelo `render`.** São os três passos que a doc exige. [`#base-ui`](https://motion.dev/docs/base-ui.md)
+- **Filhos diretos de `AnimatePresence` têm `key` única e estável (id do item); o elemento que sai é filho direto.** É assim que ele acompanha presença e saída. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md) [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md) `motion#15`
+- **`AnimatePresence` fica fora do código que desmonta: o condicional vai dentro dele.** Se o próprio `AnimatePresence` desmonta, não há animação de saída. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md) `motion#16`
+- **Em `mode="popLayout"`, filho direto que é componente próprio repassa o `ref` ao nó DOM.** A doc exige o `forwardRef`; no React 19 o `ref` chega como prop. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md) [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md) `motion#17`
+- **Com `usePresence`, chame `safeToRemove` quando a saída manual terminar.** É o callback que libera a remoção do DOM. [`#react-animate-presence`](https://motion.dev/docs/react-animate-presence.md) `motion#18`
+- **Saída animada em componente do Base UI que controla a própria montagem (`Popover`, `ContextMenu`): eleve o `open`, ponha `keepMounted` no `Portal` e renderize o `Portal` condicional dentro de `AnimatePresence`, com o `motion` pelo `render`.** São os três passos que a doc exige. [`#base-ui`](https://motion.dev/docs/base-ui.md) `motion#19`
 
 ### Layout
 
-- **Em animação de layout, a mudança vai por `style` ou `className`, não por `animate`/`whileHover`.** A prop `layout` cuida da animação. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md)
-- **Container rolável que contém layout animado recebe `layoutScroll`.** Sem ele a medição sai errada. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md) [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md)
-- **`borderRadius` e `boxShadow` de elemento com layout vão no `style` ou na prop de animação; o elemento não é `display: inline`.** A correção de distorção só vale assim, e o navegador não aplica `transform` em inline. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md)
-- **SVG não usa layout animation: anime atributos (`cx`...) direto.** SVG não tem sistema de layout. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md)
-- **Componentes que não re-renderizam juntos mas afetam o layout um do outro ficam num `LayoutGroup`.** É para isso que ele existe. [`#react-layout-group`](https://motion.dev/docs/react-layout-group.md) [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md)
-- **Micro-interação usa layout animation, não view transition.** View transition não é interrompível; layout animation responde na hora. [`#react-animate-view`](https://motion.dev/docs/react-animate-view.md)
-- **`name` de shared element em `AnimateView` é único por view e omitido quando não há par.** A doc exige a unicidade. [`#react-animate-view`](https://motion.dev/docs/react-animate-view.md)
+- **Em animação de layout, a mudança vai por `style` ou `className`, não por `animate`/`whileHover`.** A prop `layout` cuida da animação. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md) `motion#20`
+- **Container rolável que contém layout animado recebe `layoutScroll`.** Sem ele a medição sai errada. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md) [`#react-motion-component`](https://motion.dev/docs/react-motion-component.md) `motion#21`
+- **`borderRadius` e `boxShadow` de elemento com layout vão no `style` ou na prop de animação; o elemento não é `display: inline`.** A correção de distorção só vale assim, e o navegador não aplica `transform` em inline. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md) `motion#22`
+- **SVG não usa layout animation: anime atributos (`cx`...) direto.** SVG não tem sistema de layout. [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md) `motion#23`
+- **Componentes que não re-renderizam juntos mas afetam o layout um do outro ficam num `LayoutGroup`.** É para isso que ele existe. [`#react-layout-group`](https://motion.dev/docs/react-layout-group.md) [`#react-layout-animations`](https://motion.dev/docs/react-layout-animations.md) `motion#24`
+- **Micro-interação usa layout animation, não view transition.** View transition não é interrompível; layout animation responde na hora. [`#react-animate-view`](https://motion.dev/docs/react-animate-view.md) `motion#25`
+- **`name` de shared element em `AnimateView` é único por view e omitido quando não há par.** A doc exige a unicidade. [`#react-animate-view`](https://motion.dev/docs/react-animate-view.md) `motion#26`
 
 ### Gestos, arraste e reordenação
 
-- **Elemento que inicia arraste por `useDragControls` tem `touch-action: none`.** Sem isso o toque não funciona. [`#react-use-drag-controls`](https://motion.dev/docs/react-use-drag-controls.md)
-- **Pai com `transform` animado sob item arrastável é dirigido por motion value.** Senão cada frame vira mudança de layout nos filhos. [`#react-drag`](https://motion.dev/docs/react-drag.md)
-- **Para cortar a propagação de um gesto use a prop `propagate`.** É o mecanismo da doc para isso. [`#react-gestures`](https://motion.dev/docs/react-gestures.md)
-- **`Reorder.Group` recebe o array em `values` e `onReorder` atualiza esse estado; cada `Reorder.Item` casa com um item do array.** Sem atualizar `values` nada reordena. [`#react-reorder`](https://motion.dev/docs/react-reorder.md)
-- **Lógica de reordenação não depende de `onDragStart`/`onDrag`/`onDragEnd` do `Reorder`.** No teclado esses callbacks não disparam, porque não há ponteiro. [`#react-reorder`](https://motion.dev/docs/react-reorder.md)
-- **Hover via `whileHover`/`onHover`/`hover()` em vez de `:hover` quando o estado precisa ser confiável no toque.** O `:hover` do CSS deixa estado preso em toque. [`#react-hover-animation`](https://motion.dev/docs/react-hover-animation.md)
+- **Elemento que inicia arraste por `useDragControls` tem `touch-action: none`.** Sem isso o toque não funciona. [`#react-use-drag-controls`](https://motion.dev/docs/react-use-drag-controls.md) `motion#27`
+- **Pai com `transform` animado sob item arrastável é dirigido por motion value.** Senão cada frame vira mudança de layout nos filhos. [`#react-drag`](https://motion.dev/docs/react-drag.md) `motion#28`
+- **Para cortar a propagação de um gesto use a prop `propagate`.** É o mecanismo da doc para isso. [`#react-gestures`](https://motion.dev/docs/react-gestures.md) `motion#29`
+- **`Reorder.Group` recebe o array em `values` e `onReorder` atualiza esse estado; cada `Reorder.Item` casa com um item do array.** Sem atualizar `values` nada reordena. [`#react-reorder`](https://motion.dev/docs/react-reorder.md) `motion#30`
+- **Lógica de reordenação não depende de `onDragStart`/`onDrag`/`onDragEnd` do `Reorder`.** No teclado esses callbacks não disparam, porque não há ponteiro. [`#react-reorder`](https://motion.dev/docs/react-reorder.md) `motion#31`
+- **Hover via `whileHover`/`onHover`/`hover()` em vez de `:hover` quando o estado precisa ser confiável no toque.** O `:hover` do CSS deixa estado preso em toque. [`#react-hover-animation`](https://motion.dev/docs/react-hover-animation.md) `motion#32`
 
 ### Scroll e viewport
 
-- **`useScroll` com conteúdo que muda de tamanho usa `trackContentSize: true`.** Sem isso ele só atualiza no próximo evento de scroll. [`#react-use-scroll`](https://motion.dev/docs/react-use-scroll.md)
-- **Em iframe de outra origem, `margin` de `useInView`/`whileInView` exige `root` explícito.** Por segurança do navegador a margem não vale sem ele. [`#react-use-in-view`](https://motion.dev/docs/react-use-in-view.md)
+- **`useScroll` com conteúdo que muda de tamanho usa `trackContentSize: true`.** Sem isso ele só atualiza no próximo evento de scroll. [`#react-use-scroll`](https://motion.dev/docs/react-use-scroll.md) `motion#33`
+- **Em iframe de outra origem, `margin` de `useInView`/`whileInView` exige `root` explícito.** Por segurança do navegador a margem não vale sem ele. [`#react-use-in-view`](https://motion.dev/docs/react-use-in-view.md) `motion#34`
 
 ### Motion values e hooks
 
-- **`.on()` de motion value dentro de componente vai em `useEffect` (ou use `useMotionValueEvent`).** Assim o handler segue o ciclo de vida do componente. [`#react-motion-value`](https://motion.dev/docs/react-motion-value.md) [`#react-use-motion-value-event`](https://motion.dev/docs/react-use-motion-value-event.md)
-- **`useTransform`: faixas de entrada e saída do mesmo tamanho, entrada sempre crescente ou decrescente, saída do mesmo tipo.** A doc exige as três condições. [`#react-use-transform`](https://motion.dev/docs/react-use-transform.md)
-- **Fonte de `useSpring` é número ou string com unidade.** A doc exige esse tipo. [`#react-use-spring`](https://motion.dev/docs/react-use-spring.md)
-- **O `scope` de `useAnimate` vai num elemento HTML/SVG ou num componente `motion`.** A doc exige esse alvo. [`#react-use-animate`](https://motion.dev/docs/react-use-animate.md)
+- **`.on()` de motion value dentro de componente vai em `useEffect` (ou use `useMotionValueEvent`).** Assim o handler segue o ciclo de vida do componente. [`#react-motion-value`](https://motion.dev/docs/react-motion-value.md) [`#react-use-motion-value-event`](https://motion.dev/docs/react-use-motion-value-event.md) `motion#35`
+- **`useTransform`: faixas de entrada e saída do mesmo tamanho, entrada sempre crescente ou decrescente, saída do mesmo tipo.** A doc exige as três condições. [`#react-use-transform`](https://motion.dev/docs/react-use-transform.md) `motion#36`
+- **Fonte de `useSpring` é número ou string com unidade.** A doc exige esse tipo. [`#react-use-spring`](https://motion.dev/docs/react-use-spring.md) `motion#37`
+- **O `scope` de `useAnimate` vai num elemento HTML/SVG ou num componente `motion`.** A doc exige esse alvo. [`#react-use-animate`](https://motion.dev/docs/react-use-animate.md) `motion#38`
 
 ### Texto e número
 
-- **Contador, preço e contagem regressiva animam o número e formatam na saída (`Intl.NumberFormat`), não dividem em spans de caractere.** Quebrar em caracteres joga fora a informação do número. [`#text-animation`](https://motion.dev/docs/text-animation.md)
-- **Em texto dividido, anime `transform` e `opacity`; evite `blur` alto.** Blur em camadas pequenas sobrepostas fica caro de GPU. [`#text-animation`](https://motion.dev/docs/text-animation.md)
+- **Contador, preço e contagem regressiva animam o número e formatam na saída (`Intl.NumberFormat`), não dividem em spans de caractere.** Quebrar em caracteres joga fora a informação do número. [`#text-animation`](https://motion.dev/docs/text-animation.md) `motion#39`
+- **Em texto dividido, anime `transform` e `opacity`; evite `blur` alto.** Blur em camadas pequenas sobrepostas fica caro de GPU. [`#text-animation`](https://motion.dev/docs/text-animation.md) `motion#40`
 
 ### Motion+
 
-- **Token do Motion+ nunca vai em `package.json`, lockfile ou outro arquivo commitado; fica em variável de ambiente.** O token é segredo. [`#react-motion-ui-installation`](https://motion.dev/docs/react-motion-ui-installation.md)
-- **No pnpm 11+, o token sai de `pnpm config set "//api.motion.dev/npm/:_authToken" "$MOTION_TOKEN"` (config de usuário), não de `_authToken` no `.npmrc` do projeto.** O pnpm recusa expandir a variável no `.npmrc` commitado e responde 401. [`#react-motion-ui-installation`](https://motion.dev/docs/react-motion-ui-installation.md)
-- **`Gallery.Image` e `Gallery.Video` exigem `alt` (`""` para imagem decorativa; no vídeo vira `aria-label`).** É prop obrigatória. [`#react-gallery`](https://motion.dev/docs/react-gallery.md)
+- **Token do Motion+ nunca vai em `package.json`, lockfile ou outro arquivo commitado; fica em variável de ambiente.** O token é segredo. [`#react-motion-ui-installation`](https://motion.dev/docs/react-motion-ui-installation.md) `motion#41`
+- **No pnpm 11+, o token sai de `pnpm config set "//api.motion.dev/npm/:_authToken" "$MOTION_TOKEN"` (config de usuário), não de `_authToken` no `.npmrc` do projeto.** O pnpm recusa expandir a variável no `.npmrc` commitado e responde 401. [`#react-motion-ui-installation`](https://motion.dev/docs/react-motion-ui-installation.md) `motion#42`
+- **`Gallery.Image` e `Gallery.Video` exigem `alt` (`""` para imagem decorativa; no vídeo vira `aria-label`).** É prop obrigatória. [`#react-gallery`](https://motion.dev/docs/react-gallery.md) `motion#43`
 
 ---
 

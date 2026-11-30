@@ -1,0 +1,12 @@
+{
+  "not_found": "Account not found",
+  "privileged": "You cannot change an account whose role is equal to or above yours",
+  "self": "You cannot change the role or the status of your own account, nor archive it",
+  "role_forbidden": "You cannot grant this role",
+  "already_archived": "The account is already archived",
+  "not_archived": "The account is not archived",
+  "email_taken": "An account with this e-mail already exists",
+  "email_taken_field": "This e-mail already belongs to another account.",
+  "phone_taken": "An account with this mobile already exists",
+  "phone_taken_field": "This mobile already belongs to another account."
+}

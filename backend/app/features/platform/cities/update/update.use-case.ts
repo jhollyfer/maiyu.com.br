@@ -30,10 +30,15 @@ export default class PlatformCityUpdateUseCase {
       if (await this.cities.slugTaken(fields.slug, params.id))
         return left(CityRefusal.slugTaken(this.i18n))
 
-      const updated = city.update(fields, new Date())
+      const updated = city.update(
+        { ...fields, isDefault: fields.isDefault ?? false },
+        new Date(),
+      )
       if (updated.isLeft())
         return left(CityRefusal.http(updated.value, this.i18n))
 
+      // One default at most (DECISIONS.md #845): the new one takes the place of the old.
+      if (city.snapshot().isDefault) await this.cities.clearDefault(city.id)
       await this.cities.save(city)
 
       return right(CityPresenter.present(city))

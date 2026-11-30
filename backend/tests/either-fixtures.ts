@@ -14,3 +14,16 @@ export function rightOf<L, R>(result: Either<L, R>): R {
 
   return result.value
 }
+
+/**
+ * The left side of the result, the pair of `rightOf`: a `right` fails the test. The refusal spec
+ * reads the `HTTPException` (status, code) without an `if (result.isRight())` before each assert.
+ */
+export function leftOf<L, R>(result: Either<L, R>): L {
+  if (result.isRight())
+    throw new Error(
+      `esperava left, veio right: ${JSON.stringify(result.value)}`,
+    )
+
+  return result.value
+}

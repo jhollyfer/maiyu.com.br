@@ -1,12 +1,13 @@
-import { QueryErrorResetBoundary } from '@tanstack/react-query'
 import type { LinkProps } from '@tanstack/react-router'
 import * as React from 'react'
-import { ErrorBoundary } from 'react-error-boundary'
 
 import { MaiyuCredit } from '#/components/common/maiyu-credit/maiyu-credit'
+import { OfflineNotice } from '#/components/common/offline-notice/offline-notice'
 import { ProfileIncompleteNotice } from '#/components/common/profile-incomplete-notice/profile-incomplete-notice'
 import { NotFoundPageServerError } from '#/components/common/route-status/not-found-page-server-error'
+import { QueryBoundary } from '#/components/common/route-status/query-boundary'
 import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
+import { usePanelSidebarOpen } from '#/hooks/use-panel-sidebar-open'
 import { cn } from '#/lib/cn'
 import { PanelMenu } from '#/lib/panel-menu'
 import type { PanelMenuGroup } from '#/lib/panel-menu'
@@ -72,15 +73,22 @@ export function PanelShell({
     profileFieldLabels,
     profileTo,
   }
+  // Controlada: a rota com `staticData.focus` recolhe a sidebar sem gravar a escolha de ninguém.
+  const sidebar = usePanelSidebarOpen()
 
   return (
     // `h-svh`, não `min-h-svh`: uma altura que cresce não limita ninguém, e a `PageShell` das telas
     // nunca conseguiria fixar o rodapé. A altura fixa dá o teto, e o que rola é a área de cada tela.
-    <SidebarProvider data-slot="panel-shell" className="h-svh overflow-hidden">
+    <SidebarProvider
+      data-slot="panel-shell"
+      className="h-svh overflow-hidden"
+      open={sidebar.open}
+      onOpenChange={sidebar.onOpenChange}
+    >
       <PanelShellContext value={value}>
         <a
           href={'#'.concat(MAIN_ID)}
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:ring-2 focus:ring-ring"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-supporting focus:font-medium focus:ring-2 focus:ring-ring"
         >
           {m.kit_panel_skip_to_content()}
         </a>
@@ -110,16 +118,26 @@ export function PanelShellInset({
   )
 }
 
+type PanelShellContentProps = React.ComponentProps<'div'> & {
+  /** O rodapé da área. Por padrão traz o crédito; `null` deixa o rodapé para a casca que o compõe. */
+  readonly footer?: React.ReactNode
+}
+
 /**
- * A área que rola, com o crédito da Maiyu no fim (`frontend.md` §8). Um erro de query que escapa de
- * uma tela cai aqui e não no limite do router: o painel continua de pé, e "Tentar de novo" limpa o
- * erro guardado no cache do Query antes de remontar, senão o limite mostraria o antigo.
+ * A área que rola, com o crédito da Maiyu no fim por padrão (`frontend.md` §8). Um erro de query que escapa de
+ * uma tela cai no `QueryBoundary` do kit e não no limite do router (`frontend.md` §5): o painel continua de
+ * pé, "Tentar de novo" limpa o erro guardado no cache do Query antes de remontar, e trocar de tela sai do
+ * erro sem clique (`resetKeys` com o caminho). No topo, o
+ * `OfflineNotice` (DECISIONS.md #829): a faixa de "sem conexão", que só aparece sem rede.
  */
 export function PanelShellContent({
   className,
   children,
+  footer = (
+    <MaiyuCredit className="mt-auto justify-center pt-4 text-supporting text-muted-foreground" />
+  ),
   ...props
-}: React.ComponentProps<'div'>): React.JSX.Element {
+}: PanelShellContentProps): React.JSX.Element {
   const { profilePending, profileFieldLabels, profileTo } =
     usePanelShellContext('PanelShellContent')
 
@@ -132,24 +150,18 @@ export function PanelShellContent({
       )}
       {...props}
     >
+      <OfflineNotice />
       <ProfileIncompleteNotice
         missing={profilePending}
         labels={profileFieldLabels}
         to={profileTo}
       />
-      <QueryErrorResetBoundary>
-        {({ reset }) => (
-          <ErrorBoundary
-            onReset={reset}
-            fallbackRender={({ resetErrorBoundary }) => (
-              <NotFoundPageServerError onRetry={resetErrorBoundary} />
-            )}
-          >
-            {children}
-          </ErrorBoundary>
-        )}
-      </QueryErrorResetBoundary>
-      <MaiyuCredit className="mt-auto justify-center pt-4 text-sm text-muted-foreground" />
+      <QueryBoundary
+        fallback={(retry) => <NotFoundPageServerError onRetry={retry} />}
+      >
+        {children}
+      </QueryBoundary>
+      {footer}
     </div>
   )
 }

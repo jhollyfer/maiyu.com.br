@@ -3,6 +3,11 @@ import type { routes } from './index.ts'
 
 export interface ApiDefinition {
   healthCheck: typeof routes['health_check']
+  public: {
+    instance: {
+      version: typeof routes['public.instance.version']
+    }
+  }
   documentation: {
     openapi: {
       show: typeof routes['documentation.openapi.show']
@@ -58,6 +63,43 @@ export interface ApiDefinition {
     members: {
       save: typeof routes['platform.members.save']
       delete: typeof routes['platform.members.delete']
+    }
+  }
+  administration: {
+    users: {
+      paginate: typeof routes['administration.users.paginate']
+      create: typeof routes['administration.users.create']
+      bulkUpdate: typeof routes['administration.users.bulk-update']
+      show: typeof routes['administration.users.show']
+      update: typeof routes['administration.users.update']
+      archive: typeof routes['administration.users.archive']
+      unarchive: typeof routes['administration.users.unarchive']
+      delete: typeof routes['administration.users.delete']
+    }
+    userGroups: {
+      list: typeof routes['administration.user-groups.list']
+      save: typeof routes['administration.user-groups.save']
+    }
+    permissionGroups: {
+      paginate: typeof routes['administration.permission-groups.paginate']
+      create: typeof routes['administration.permission-groups.create']
+      bulkArchive: typeof routes['administration.permission-groups.bulk-archive']
+      show: typeof routes['administration.permission-groups.show']
+      update: typeof routes['administration.permission-groups.update']
+      archive: typeof routes['administration.permission-groups.archive']
+      unarchive: typeof routes['administration.permission-groups.unarchive']
+      delete: typeof routes['administration.permission-groups.delete']
+    }
+    permissions: {
+      list: typeof routes['administration.permissions.list']
+    }
+  }
+  lookup: {
+    users: {
+      paginate: typeof routes['lookup.users.paginate']
+    }
+    permissionGroups: {
+      paginate: typeof routes['lookup.permission-groups.paginate']
     }
   }
   storages: {

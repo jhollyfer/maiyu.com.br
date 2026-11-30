@@ -1,6 +1,7 @@
 import { test } from '@japa/runner'
 
 import { Credential, CredentialSecret } from '#core/credential'
+import { TokenDigest } from '#core/token-digest'
 
 test.group('core > credential (unit)', () => {
   test('a human code is trimmed and upper-cased, so how it was typed does not matter', ({
@@ -43,15 +44,15 @@ test.group('core > credential (unit)', () => {
   test('the stored form is the SHA-256 of the secret, never the secret', ({
     assert,
   }) => {
-    const stored = CredentialSecret.digest('s3cr3t')
+    const stored = TokenDigest.of('s3cr3t')
 
     assert.match(stored, /^[0-9a-f]{64}$/)
     assert.notInclude(stored, 's3cr3t')
-    assert.equal(stored, CredentialSecret.digest('s3cr3t'))
+    assert.equal(stored, TokenDigest.of('s3cr3t'))
   })
 
   test('only the right secret matches its hash', ({ assert }) => {
-    const stored = CredentialSecret.digest('s3cr3t')
+    const stored = TokenDigest.of('s3cr3t')
 
     assert.isTrue(CredentialSecret.matches('s3cr3t', stored))
     assert.isFalse(CredentialSecret.matches('s3cr3T', stored))
@@ -65,10 +66,7 @@ test.group('core > credential (unit)', () => {
     assert.isFalse(CredentialSecret.matches('s3cr3t', ''))
     assert.isFalse(CredentialSecret.matches('s3cr3t', 'not-hex'))
     assert.isFalse(
-      CredentialSecret.matches(
-        's3cr3t',
-        CredentialSecret.digest('s3cr3t').slice(2),
-      ),
+      CredentialSecret.matches('s3cr3t', TokenDigest.of('s3cr3t').slice(2)),
     )
     // The placeholder the miss compares against is a digest like any other, and still no secret opens it.
     assert.isFalse(CredentialSecret.matches('no credential', null))

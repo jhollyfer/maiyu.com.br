@@ -41,7 +41,10 @@ de migrar tudo de uma vez, mais tarde, sob pressão.
   pelo menos `minimumReleaseAge` minutos, 1440 por padrão desde o 11: a versão de hoje entra amanhã
   (_doc-lib/pnpm.md#supply-chain-security). A casa mantém o padrão, que é defesa contra pacote
   comprometido e não contradiz a regra; correção de segurança urgente entra por
-  `minimumReleaseAgeExclude`, com o motivo ao lado, nunca zerando a opção.
+  `minimumReleaseAgeExclude`, com o motivo ao lado (`# GHSA-…`), nunca zerando a opção; a versão
+  excluída existe no lock, e a linha sai quando a versão passa da idade (`release-age-stale:` no `--check`,
+  `releaseAgeProblems` em `scripts/sync-to-project.mjs`: acusa a linha sem motivo, a que exclui o pacote inteiro
+  e a versão que saiu do lock; _doc-lib/pnpm.md#settings/dependency-resolution).
 
 **Exceções registradas** (`DECISIONS.md` #121). Major que reescreve a API do próprio core da
 casa é decisão, não atualização de rotina: o critério é **o código continuar funcionando**.
@@ -76,8 +79,8 @@ Dentro do Adonis, o que o framework já traz vence lib de fora.
 | i18n | **Paraglide JS** (`@inlang/paraglide-js`) no frontend; **`@adonisjs/i18n`** no backend Adonis (mensagens do VineJS e erros de negócio, `i18n.md` §3) | `react-i18next`, `next-intl`, `i18next`, Paraglide no backend |
 | teste do backend | **Japa** (funcional e unitário do Adonis) + **Vitest** (`shared/` e unitário puro); no lowcodejs só Vitest | Jest, Mocha, AVA |
 | teste de ponta a ponta | **Playwright** (`@playwright/test`) em todo frontend | Cypress, Puppeteer, Selenium |
-| build do backend | o do Adonis (`node ace build`); **tsup** no backend Fastify | `tsc` solto, webpack, esbuild à mão |
-| fila | **`@adonisjs/queue`** no Adonis, com a versão **fixada** (a doc o marca como experimental), adapter `redis` em produção e worker em processo separado (`node ace queue:work`); BullMQ só no lowcodejs | BullMQ, Bee-Queue, Agenda em projeto Adonis; `setInterval` como agendador |
+| build do backend | o do Adonis (`node ace build`); **tsdown** no backend Fastify (`tsdown.config.ts` do kit + `tsdown.project.ts` do projeto, `DECISIONS.md` #983) | `tsc` solto, webpack, esbuild à mão, tsup (sem manutenção, _doc-lib/tsup.md) |
+| fila | **`@adonisjs/queue`** no Adonis, com a versão **fixada** (a doc o marca como experimental), adapter `redis` com `REDIS_URL` ou `database` para SMTP sem Redis. Worker em processo separado (`node ace queue:work`). BullMQ só no lowcodejs | BullMQ, Bee-Queue, Agenda em projeto Adonis; `setInterval` como agendador |
 | hash de senha | **Argon2** (`argon2id`): driver `argon` no Adonis, `crypto.argon2` no Fastify (`backend.md` §5.6, item 6) | `bcrypt`, `bcryptjs`, `scrypt` novo, MD5/SHA puro |
 | data e hora | **Luxon** (`luxon`, `DateTime`), no backend e no frontend | `date-fns`, `dayjs`, `moment`, `Date` cru em regra de negócio |
 | ícones | **Phosphor** (`@phosphor-icons/react`; `"iconLibrary": "phosphor"` no `components.json`, _doc-lib/shadcn.md) | `lucide-react`, `react-icons`, `@tabler/icons-react`, SVG de ícone colado à mão |
@@ -108,6 +111,15 @@ Um repositório por produto, com **pnpm workspace** na raiz: `pnpm-workspace.yam
 o pacote compartilhado, a correção acontece num arquivo só e some o espelho + script de paridade.
 
 - `shared/` só tem código puro: nada de banco, HTTP ou framework (`architecture.md` §2).
+- **`name` de cada `package.json`** é `@<projeto>/backend`, `@<projeto>/frontend` e `@<projeto>/shared`
+  (`DECISIONS.md` #355; cobrança `package-name:` no `--check`, `packageNameProblems` em
+  `scripts/sync-to-project.mjs`, com o escopo lido do `shared/package.json`).
+- **O bloco `scripts` vem do kit nos três pacotes** (`DECISIONS.md` #1142): o do backend Adonis mora no
+  esqueleto `_templates/code/backend/package.json`; o do frontend e o do `shared/`, em
+  `_templates/code/<app>/kit.scripts.json`, que o sync leva para o app. Script do kit ausente ou diferente é
+  `scripts-diverge:` no `--check`; script a mais é do projeto (o `dev` com a porta dele, comando de produto).
+  `test:unit` e `typecheck` do frontend não repetem o `i18n:compile`, que o `check` já rodou; o `lint` o
+  mantém (#861), para rodar sozinho num clone novo.
 - **`shared/` nunca se publica**: nem npm, nem registry privado, nem imagem Docker própria. Ele
   chega aos dois apps pelo `workspace:*` no desenvolvimento e dentro da imagem de cada app na
   entrega (§8.2). Imagem só existe para o que roda: backend e frontend. `"private": true` no
@@ -206,7 +218,7 @@ framework; o piso acima se soma por cima e nunca é afrouxado.
 | Perfil | Base | Resolução | Extra |
 |---|---|---|---|
 | Backend AdonisJS | `"extends": "@adonisjs/tsconfig/tsconfig.app.json"` | a do preset (`NodeNext`) | alias pelo campo `imports` do `package.json` (`#features/*`) |
-| Backend Fastify | sem preset | `"module": "ESNext"`, `"moduleResolution": "bundler"` (o build é `tsup`) | `experimentalDecorators` + `emitDecoratorMetadata` (DI por decorator, _doc-lib/fastify-decorators.md#Services and dependency injection); `"types": ["node"]` |
+| Backend Fastify | sem preset | `"module": "ESNext"`, `"moduleResolution": "bundler"` (o build é `tsdown`) | `experimentalDecorators` + `emitDecoratorMetadata` (DI por decorator, _doc-lib/fastify-decorators.md#Services and dependency injection); `"types": ["node"]` |
 | Frontend | `"extends": "nitro/tsconfig"` | `"moduleResolution": "bundler"` | `"verbatimModuleSyntax": false` (a única flag do piso que o frontend desliga: a doc do TanStack Start diz que ligada ela pode vazar bundle de servidor para o cliente, _doc-lib/tanstack-start.md#build-from-scratch, `DECISIONS.md` #319); `"jsx": "react-jsx"`, `"noEmit": true`, `"types": ["vite/client"]`; alias `#/*` no `package.json#imports` **e** repetido em `compilerOptions.paths`: o runner do Playwright só lê `paths` do tsconfig (_doc-lib/playwright.md#docs/test-typescript) |
 | `shared/` | sem preset | `"module": "NodeNext"`, `"moduleResolution": "NodeNext"` | import relativo com extensão: o que compila em `NodeNext` também compila em `bundler`, então o pacote serve aos dois consumidores |
 
@@ -335,7 +347,8 @@ export default defineConfig([
       // promise solta é rejeição sem dono; promise onde se espera void é erro silencioso.
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
-      // externo → alias interno (`#…`, `@<projeto>/shared`) → relativo, linha em branco entre grupos.
+      // `node:` → externo → alias interno (`#…`, `@<projeto>/shared`) → relativo, linha em branco
+      // entre grupos. É a mesma descrição do comentário e da config do kit (`eslint.config.js`).
       'import-x/order': [
         'error',
         {
@@ -345,6 +358,8 @@ export default defineConfig([
             { pattern: '#**', group: 'internal' },
             { pattern: '@<projeto>/**', group: 'internal' },
           ],
+          // o padrão tira `external` dos pathGroups, e o `@<projeto>/shared` nunca chegaria a `internal`.
+          pathGroupsExcludedImportTypes: ['builtin'],
           'newlines-between': 'always',
           alphabetize: { order: 'asc' },
         },
@@ -417,7 +432,10 @@ export default defineConfig([
 entra em config nova (_doc-lib/eslint.md#packages/typescript-eslint). O script de lint de todo app
 é `"lint": "eslint . --max-warnings 0"`: o ESLint sai com 0 quando só há aviso, e sem a flag o
 `max-lines` não reprova nada (_doc-lib/eslint.md#docs/latest/use/command-line-interface,
-#docs/latest/rules/max-lines).
+#docs/latest/rules/max-lines). No frontend ele compila as mensagens antes,
+`"lint": "pnpm i18n:compile && eslint . --max-warnings 0"`: o ESLint tipado lê `#/paraglide/messages`,
+que só existe depois do `i18n:compile`, e num clone novo o `lint` sozinho reprovava cada `m.*()`; o
+`sync --check` cobra o script (`scripts-diverge`, `DECISIONS.md` #861).
 
 **`@vinejs/vine` por pasta** *(`DECISIONS.md` #241)*: os globs do bloco acima são os do monorepo da
 casa; o projeto Fastify aponta o `files` do backend para a pasta real dele. Projeto Adonis mantém só
@@ -449,6 +467,15 @@ fazendo `new XService()`) passa em revisão sem ninguém ver; o linter sempre ol
 
 O que o linter não cobra e continua na revisão (§10.2): `Merge<A,B>` no lugar de `A & B`, lookup no
 lugar de 3+ `if/else if`, função coesa. Não finja que estão automatizadas.
+
+**`.then` se cobra por lint** (`backend.md` §2, item 8): `THEN_RULE` no `no-restricted-syntax` do bloco comum dos
+três pacotes, ao lado do `new`, com a única saída `Promise.resolve().then(fn)` (agenda microtarefa, não encadeia
+resultado). O `*.unit.spec.ts` do backend desliga o `no-restricted-syntax` inteiro (#116) e com ele o `.then`.
+A saída do registry no frontend fica fora do `.then`, como fica do `no-ternary` (§4.2); o `new` continua
+cobrado nela (`DECISIONS.md` #1063). O backend Fastify recebe as duas pelo `eslint.config.js` do kit
+(`_templates/code/backend.fastify/eslint.config.js`): `THEN_RULE` no bloco geral e no do relógio (que substitui
+o `no-restricted-syntax`) e `PARENT_OF_PARENT` no `no-restricted-imports`, com o mesmo texto do kit Adonis,
+conferido pelo `scripts/kit-lint-rules.test.mjs` (`DECISIONS.md` #1176).
 
 ### 4.2 Frontend: o que soma ao comum
 
@@ -538,7 +565,7 @@ vai para `shared/`, que é código puro e não exporta ferramenta (`architecture
   de lint: o `.pin()` esquecido se cobra pelo `disallowPinnedTests` (§10.1).
 - `components/ui/` e os arquivos que o registry do shadcn escreve (`hooks/use-mobile.ts`,
   `hooks/use-highlighted-code.ts`, `lib/highlighter.tsx`) ficam fora do estilo da casa no ESLint do kit
-  (ordem de import, `no-ternary`, `as`, regras de a11y e `any`): são saída do registry, comparada pelo
+  (ordem de import, `no-ternary`, `.then`, `as`, regras de a11y e `any`): são saída do registry, comparada pelo
   `shadcn --diff`, e editada só pelo patch `// casa:` (`frontend.md` §6, `DECISIONS.md` #391). O resto
   das regras e o typecheck valem.
 
@@ -582,7 +609,8 @@ O `install.mjs` decide o que pular pelo que falta, não por `NODE_ENV`: sem `.gi
 novo ou numa worktree (`.git` é arquivo), instala o hook. O `pre-commit` já roda por app tocado
 (`touches`); achado do `pattern:check` de outro app não barra o commit.
 
-**`commit-msg`** chama `pnpm exec commitlint --edit "$1"`. `.commitlintrc.json` estende
+**`commit-msg`**: o arquivo é o `_templates/code/root/.husky/commit-msg` do kit, que chega pelo sync;
+esta régua não o copia. Ele chama `pnpm exec commitlint --edit "$1"`. `.commitlintrc.json` estende
 `@commitlint/config-conventional`: tipo em inglês (`feat`, `fix`, `refactor`), descrição em pt-BR,
 assunto no imperativo, em minúscula (o `subject-case` da base reprova sentence case) e sem ponto
 final. O cabeçalho tem até 72 caracteres *(opinião da casa)*: a base fixa `header-max-length` em
@@ -613,28 +641,19 @@ não basta: ferramenta de agente injeta o trailer por padrão.
    camadas 2 e 3 existem.
 2. **Hook `commit-msg`** recusa o commit antes de ele existir:
 
-   ```sh
-   # .husky/commit-msg
-   pnpm exec commitlint --edit "$1" || exit 1
-   if grep -qiE '^(co-authored-by|claude-session):|generated with|noreply@anthropic\.com|anthropic\.com/claude' "$1"; then
-     echo "commit-msg: trailer ou marca de agente na mensagem; o autor é só o dono do repositório" >&2
-     exit 1
-   fi
-   author=$(git var GIT_AUTHOR_IDENT)
-   case "$author" in
-     *"<jhollyfer.fr@gmail.com>"*) ;;
-     *) echo "commit-msg: autor fora do permitido: $author" >&2; exit 1 ;;
-   esac
-   ```
+   o `_templates/code/root/.husky/commit-msg` do kit, que roda o commitlint, procura a marca de agente só
+   nas linhas que não são comentário (`grep -v '^#'`: o modelo de mensagem do git cita trailer como
+   exemplo) e confere o autor contra o e-mail do dono. O arquivo é a fonte; a régua não repete o trecho.
 
 3. **Antes de abrir o PR** (§7), o agente roda `git log --format='%an <%ae>%n%B' origin/<base>..HEAD`
    e o mesmo `grep`; achou trailer de agente ou autor diferente, reescreve antes do push. Pega o
    commit feito com `--no-verify` ou numa máquina sem o hook.
 
 4. **Depois de abrir ou editar o PR pela ferramenta**, o agente relê o corpo publicado. A integração
-   do GitHub da sessão acrescenta sozinha um rodapé "Generated by Claude Code", que a camada 1 não
-   cobre; o corpo é reeditado sem ele na hora (`DECISIONS.md` #310; comportamento observado no
-   academy, sem página).
+   do GitHub da sessão acrescenta sozinha um rodapé "Generated by Claude Code" ao **corpo do PR**, que
+   a camada 1 não cobre. **O rodapé do corpo é tolerado** *(decisão do dono, `DECISIONS.md` #833, que
+   revê a #310)*: o agente não o reedita; o dono o tira se quiser. A regra de autor único vale para o
+   **commit**, que fica limpo (camadas 1 a 3). O corpo continua sem nome de agente além desse rodapé.
 
 Commit que já entrou com a marca é corrigido reescrevendo o histórico da branch (`git rebase` com
 `--exec`/`filter-branch`), nunca deixado para depois; na `main` compartilhada, só com o dono.
@@ -647,7 +666,8 @@ Commit que já entrou com a marca é corrigido reescrevendo o histórico da bran
 - **Nome da branch** é `<tipo>/<escopo>-<assunto-curto>` em minúsculas e hífen, com o mesmo tipo:
   `feat/orders-reserva-estoque`, `fix/auth-cookie-samesite`, `chore/deps-zod-4-6`.
 - **Nunca `claude`, `anthropic`, `codex`, `cursor` ou nome de outro agente** no título do PR, no
-  nome da branch, no corpo do PR ou no assunto do commit. Branch que a ferramenta cria com prefixo de
+  nome da branch, no assunto do commit ou no texto que o agente escreve no corpo do PR (o rodapé que a
+  plataforma anexa sozinha é tolerado, #833). Branch que a ferramenta cria com prefixo de
   agente (`claude/...`) é renomeada antes do push (`git branch -m`), e o PR sai da branch renomeada.
 - **Conferência antes de abrir o PR**: o agente passa título e branch pelo mesmo critério, no
   terminal, e só abre o PR se os três passarem:
@@ -678,7 +698,10 @@ Commit que já entrou com a marca é corrigido reescrevendo o histórico da bran
   página oficial não conferida, não coberto pelo `_doc-lib`)*.
 
 **`pre-commit`, por app, filtrado por pasta, com o alvo rápido** (X1, `DECISIONS.md` #113 C9): roda
-o `check` e a suíte **unitária** só do app que o commit toca; o `commit-msg` roda o commitlint. É o
+o `check` só do app que o commit toca, que já roda o unitário: o hook roda `check` **ou** `test:unit`,
+nunca os dois. O `pre-commit` do kit chama o `test:unit` à parte só quando o `check` do app ainda não o
+tem, para o projeto que não migrou o script não perder o unitário (`DECISIONS.md` #1060); o
+`commit-msg` roda o commitlint. É o
 que roda em todo commit. A suíte E2E fica na sessão antes do PR (§7): precisa de banco e serviços em
 container e deixaria o hook lento o bastante para ser pulado com `--no-verify`.
 
@@ -712,6 +735,11 @@ reproduz, corrige e abre outro PR. "Fiz o merge" não é "pronto" (§10.1).
 # .husky/pre-commit
 staged=$(git diff --cached --name-only)
 
+# decisões da _doc-lib cobráveis por texto, uma vez, só no conteúdo staged (§11)
+if [ -f scripts/doclib-check.mjs ]; then
+  node scripts/doclib-check.mjs --staged || exit 1
+fi
+
 touches() {
   printf '%s\n' "$staged" | grep -q "^$1/"
 }
@@ -733,12 +761,11 @@ Nome dos scripts, igual nos três pacotes: `check` (a fórmula de §7, que já r
 
 **Autoria**: autor e committer de todo commit são `Jhollyfer Rodrigues <jhollyfer.fr@gmail.com>`
 (`git config user.name/user.email` no clone). Nenhum agente aparece como autor ou coautor: mensagem
-sem `Co-Authored-By`, `Claude-Session` ou "Generated with"; PR sem rodapé de ferramenta. Commit que
-entrou assim é reescrito (autor + mensagem) e a branch recebe `--force-with-lease`.
-A ferramenta de PR do agente (MCP do GitHub) pode acrescentar sozinha um rodapé "Generated by" com
-link de sessão: depois de criar ou editar a PR, o agente lê o corpo (`pull_request_read`) e tira o
-rodapé pelo `update_pull_request` do MCP, também de comentário; editar pelo `gh api` o recoloca
-(achados do jhollyfer.com.br, 2026-11-09, e do maiyu.com.br, 2026-11-11).
+sem `Co-Authored-By`, `Claude-Session` ou "Generated with". Commit que entrou assim é reescrito
+(autor + mensagem) e a branch recebe `--force-with-lease`. O rodapé "Generated by" com link de sessão
+que a ferramenta de PR (MCP do GitHub) anexa ao **corpo do PR** é tolerado: o agente não o tira nem
+reedita (o dono o tira se quiser; `DECISIONS.md` #833, que revê o achado do jhollyfer.com.br e do
+maiyu.com.br de 2026-11-09 e 11). O commit nunca o leva.
 
 **Conflito de merge** se resolve pela intenção dos dois lados (commit e PR de cada um), nunca por
 `--abort` nem escolhendo um lado inteiro; depois, `check` e testes antes do commit de merge.
@@ -767,8 +794,8 @@ merge fica fora dele e vira outro PR (`DECISIONS.md` #310).
 ## 7. Portões antes do PR *(opinião da casa)*
 
 **Não há GitHub Actions em projeto da casa** (`DECISIONS.md` #298): nem CI de PR, nem workflow de
-push, de imagem ou de deploy. Os portões rodam em dois lugares. O hook local (§6) roda o `check` e a
-suíte unitária do app tocado em todo commit, e o commitlint na mensagem. A sessão do agente roda o
+push, de imagem ou de deploy. Os portões rodam em dois lugares. O hook local (§6) roda o `check` do app
+tocado (que inclui o unitário) em todo commit, e o commitlint na mensagem. A sessão do agente roda o
 resto, uma vez, antes de abrir o PR, e o resultado vai no corpo dele. O merge na `main` dispara o
 *Auto Deploy* do Coolify (§8.3). **Nada disso chama o `maiyu-pattern`**: nem clone, nem
 `sync:check`, nem script de lá (`backend.md` §11). A cópia da régua commitada no projeto basta.
@@ -788,9 +815,9 @@ os passos abaixo apontam para cá.
 
 ```
 backend  = build:deps + format:check + lint + typecheck + adonisjs:check (Adonis) + openapi:check + pattern:check
-           + authz:check (+ validators:check no Adonis) + test:unit
+           + authz:check (+ validators:check no Adonis) + di:check + test:unit
 frontend = build:deps + i18n:compile + i18n:check + lint + typecheck + format:check + test:unit
-shared   = lint + typecheck + test:unit
+shared   = lint + typecheck + format:check + test:unit
 ```
 
 O build de um app roda sempre com o filtro de dependências, `pnpm --filter "{./frontend}..." build`
@@ -822,8 +849,7 @@ Adonis lê o `.env.test` quando é `test`. Num clone sem `.env`, rode com `NODE_
    pelo **estado** (o banco aceita conexão, o bucket existe e responde), não por `sleep`
 4. `pnpm --filter ./backend test:e2e` *(teste)* contra esses serviços, nunca contra ambiente
    compartilhado
-5. `pnpm --filter ./backend di:check` (boota a aplicação; usa os mesmos serviços)
-6. `pnpm --filter ./backend build`: typecheck de dev e build de produção usam configs diferentes o
+5. `pnpm --filter ./backend build`: typecheck de dev e build de produção usam configs diferentes o
    bastante para um passar e o outro falhar
 
 **Frontend**, na ordem:
@@ -863,10 +889,8 @@ Projeto só frontend não define `E2E_API_URL`: o config não sobe a API, não c
 `cleanup` e não cria as contas por papel (`e2e/support/env.ts`, `withBackend`). O modo vem do valor da
 chave (vazia ou ausente é sem backend; liga-se por valor, nunca por chave, `AGENTS.md`), e as specs
 públicas rodam sem API e sem banco; `scripts/e2e-config.test.ts` cobre os dois modos (`DECISIONS.md` #501).
-A fixture `watch` (`e2e/support/test.ts`) reprova `pageerror`, `console.error` e todo 5xx da API; o spec
-do erro de servidor esperado o declara pela opção `expectedApiErrors` (status e padrão do endereço, só
-naquele teste) e o erro declarado que não acontece reprova (`e2e/support/expected-api-errors.ts`,
-`scripts/e2e-expected-api-errors.test.ts`, `frontend.md` §11.2, `DECISIONS.md` #731).
+O que reprova todo spec sem asserção própria (a rede de erros da fixture `errors`) e como o spec declara o
+erro que espera: `frontend.md` §11.2.
 
 **O projeto `cleanup` do `playwright.config.ts` apaga o que a rodada criou.** Ele é o `teardown` do `setup` e roda
 `e2e/cleanup.teardown.ts`, que chama `node ace e2e:cleanup` (contas do `e2e:accounts` e linhas marcadas com
@@ -929,6 +953,31 @@ se cria depois que o S3 responde.
 **Suíte vermelha**: ler a saída, achar o trecho que falhou, e só então mexer. Nunca rodar de novo às
 cegas, nunca ramo `if (process.env.CI)` para passar.
 
+**A rodada E2E antes do PR cabe em 30 min.** Passou disso, o PR roda o recorte `@critica` inteiro e o resto
+pela área tocada (`--only-changed origin/main` + `--grep`), e o corpo do PR diz o recorte
+(`frontend/scripts/e2e-config.test.ts` do kit reprova `globalTimeout` ausente ou acima de 30 min, `DECISIONS.md`
+#1148). Nenhuma preparação do E2E mexe em Redis, banco ou limiter da API: o config não tem `globalSetup` nem
+`globalTeardown` (a preparação é o projeto `setup`, `playwright#3`) e nenhum arquivo de `e2e/` usa
+`docker exec`, `redis-cli`, shell de banco nem cliente de banco, Redis ou limiter
+(`frontend/scripts/e2e-global-setup.test.ts` do kit, estático, roda no `test:unit`).
+
+**`di:check` entra no `check` dos dois perfis** (`DECISIONS.md` #1061), antes do `test:unit`: só constrói pelo
+container, sem banco (cerca de 3 s no esqueleto do kit Adonis com a máquina carregada; medição na #1061), e pega
+no commit o binding que só quebraria no boot. O `check` do modelo do kit já o
+traz, mas o `backend/package.json` é ponto de extensão (no Fastify, é do projeto): quem já existe acrescenta
+`pnpm di:check` à mão no PR do sync (`MIGRATIONS.md`, "o kit cumpre o que cobra"), e o `--check` do sync ainda
+não acusa a falta (`scripts-diverge:` do backend; peça de kit prevista: lote AA). Enquanto o `check` do projeto
+não o tiver, `pnpm --filter ./backend di:check` roda na rodada antes do PR, depois do `test:e2e`. **Piso de
+cobertura único da casa** nos dois perfis (`DECISIONS.md` #1040), o do lowcodejs: `statements` 60,
+`branches` 48, `functions` 73, `lines` 63 em `coverage.thresholds`, e `test:coverage` roda antes do PR.
+
+**O passo "repositório inteiro" da rodada** tem comando escrito: `pnpm audit --prod --audit-level=high` e
+`gitleaks detect --log-opts origin/main..HEAD` (o gitleaks ainda não tem entrada em `_doc-lib`: entra no
+índice antes de virar contrato).
+
+**PR do Dependabot passa pela mesma rodada** da sessão (check, suítes, audit), com o resultado no corpo,
+antes do merge. **PR de sync do kit** leva a evidência de suíte; print só quando o kit mudou tela.
+
 **Hook `SessionStart`** do agente (sessão na nuvem), quando o projeto tiver: idempotente, não
 interativo, e validado rodando lint num arquivo e um teste.
 
@@ -947,6 +996,15 @@ app constrói dentro e o dono trocou o recurso do Coolify para GitHub App (§8.3
 tirar antes derruba a publicação (`DECISIONS.md` #371). Depois, tirar o check do Actions da proteção
 de branch (§9) e apagar os secrets do Actions.
 
+**Trava do tenant** (`DECISIONS.md` #1140): com o kit sem o núcleo de tenant (nenhuma migration do kit cria
+`tenants`) e o projeto citando `tenants` nas migrations dele, o sync sai 2 sem escrever nada e o `--check`
+lista `tenant-pendente:`. Kit sem o núcleo é nenhuma migration dele criar `tenants` no `up()`; a que a derruba
+não conta. Destrava com as duas chaves juntas: a migração de dado do projeto (uma migration cujo `up()` lê
+`tenant_memberships` e insere em `user_groups`; comentário e `down()` não contam) e `--tenant=migrado`, que
+grava no manifesto o arquivo e o sha256 dela depois do deploy conferido em produção. O sync refaz o sha a
+cada rodada: migration trocada depois do registro volta a travar. `--so-regua` e `--perfil=codigo` não travam. O que cada projeto faz está
+em `MIGRATIONS.md`, "Trava do tenant no sync".
+
 **O sync também cobra e limpa:** o `tsconfig.json` e o `tsconfig.build.json` do `shared/`, que são do kit
 (`code-diverge:` e reescritos no sync; o build da imagem depende deles, `DECISIONS.md` #790), arquivo que o
 kit removeu ou renomeou (`REMOVED_CODE` em `scripts/kit-manifest.mjs`: aparece como `sobra:` e sai no
@@ -954,6 +1012,14 @@ sync, mesmo fora das pastas espelhadas) e `--com-backend`, que cria `backend/` n
 frontend que ganhou API (sem a flag ele continua sem). O `kit-check` ainda prova o build do
 frontend numa árvore só com os `COPY` do `Dockerfile-production`, sem `.git`, e reprova se o
 `styles-*.css` que o SSR referencia não existe em `.output/public` (`--sem-build` pula, `--so-build` roda só ela). Achado da prova: sem `.git` (como no Docker) o Tailwind v4 perde as fontes no ambiente SSR e o CSS referenciado não é o emitido (404); o `styles.css` precisa de `@import 'tailwindcss' source('./')`.
+
+**Peça de bloco opcional só entra com o bloco ligado**: o sync não leva o arquivo de um bloco desligado, e a
+peça que o kit não consome em lugar nenhum é bloco, não núcleo. A busca global chegava morta ao adacaibs por
+estar no núcleo; passou a ser o bloco `global-search` de `OPTIONAL_CODE` (`scripts/kit-manifest.mjs`,
+`DECISIONS.md` #1145): entra com `--com=global-search`, e no projeto com blocos já gravados que não a usa o
+sync a tira (`sobra:`). Enquanto uma rota ainda importar qualquer arquivo do bloco, ele acusa
+`extra-in-use:` em todos e não apaga nenhum: bloco em uso não sai pela metade. **Skill entra pelo sync**: o
+projeto não tem `skills-lock.json` (sobra no `--check`).
 
 **Código que tem de ser igual em todo projeto da stack** mora em `_templates/code/<caminho>`: o sync
 grava em `<caminho>` no projeto e o `--check` reprova divergência (`code-diverge:`). Só o arquivo que
@@ -981,7 +1047,13 @@ com o mesmo número (hoje backend e frontend, contagem impressa pelo `--check`):
 `--check` lista `env-diverge: <arquivo>: <chave> a mais | a menos | fora de ordem` (a chave comentada não conta onde o modelo a tem ativa) e acusa o `backend/start/env.ts` que perdeu o `EnvBlocks.assert` ou afrouxou chave obrigatória, também para o
 `.env.test`, o `.env.production` e o `.env.e2e.example` (`fora do catálogo`), e imprime
 `env: <arquivo> N chaves (modelo M)`: N igual a M em todo projeto em dia. Chave nova entra no modelo
-do upstream e chega a todos pelo sync; o projeto liga o bloco pelo valor, nunca pela chave. Valor que não é segredo nem muda entre ambientes não é chave: vai versionado no ponto de extensão do projeto (o primeiro tenant e o cliente único, em `config/tenant.project.ts`, `backend.md` §6.2, `DECISIONS.md` #782); o catálogo do backend tem 29 chaves.
+do upstream e chega a todos pelo sync; o projeto liga o bloco pelo valor, nunca pela chave. Valor que não é segredo nem muda entre ambientes não é chave: vai versionado no ponto de extensão do projeto (o primeiro tenant e o cliente único, em `config/tenant.project.ts`, `backend.md` §6.2, `DECISIONS.md` #782). O número de chaves não se escreve na régua: o `--check` o imprime.
+**Um `.env.example` por app** (`backend/`, `frontend/`); a raiz não tem (`env-duplicado:` no `--check`,
+`envDuplicateProblems` em `scripts/sync-to-project.mjs`). O
+perfil Fastify tem o próprio catálogo, `_templates/backend.fastify/.env.example`: o sync compara com ele o
+`backend/.env.example` e o `.env.test` do backend que não tem `@adonisjs/core` (`env-diverge:`), e cria o
+arquivo a partir dele (`envModel` em `scripts/sync-to-project.mjs`, `DECISIONS.md` #1144). O catálogo do
+perfil tem só o que o kit Fastify lê; chave nova entra junto com a peça do kit que a lê.
 
 - **`main`**: o merge dispara o *Auto Deploy* do Coolify (§8.3).
 - **`develop`**: sem deploy. Se o projeto tiver homologação, ela é um recurso próprio no Coolify,
@@ -1059,7 +1131,13 @@ e empacota tudo, sem depender de `.output/`, `build/` ou `dist/` vindos de fora 
   não levar um artefato velho da máquina de quem rodou o build; `.env` de verdade, com segredo, nunca
   entra.
 - Sem publicação em registry: a imagem nasce e fica no servidor do Coolify. Multi-arch, cache
-  `type=gha` e tag por SHA no Docker Hub saíram com os workflows (`DECISIONS.md` #290, #298).
+  `type=gha` e tag por SHA no Docker Hub saíram com os workflows (`DECISIONS.md` #290, #298). Nem o
+  produto distribuído para self-host publica imagem: nenhum projeto publica no Docker Hub, e os workflows
+  de publicação do lowcodejs saem (`DECISIONS.md` #1027).
+- **O digest de `node:24-alpine` é um só** nos Dockerfiles do projeto e igual ao do kit no dia do sync (o
+  `--check` compara a linha `FROM` de todo `Dockerfile*` da raiz e de cada app com a do
+  `Dockerfile-production` do kit e acusa `from-diverge: <arquivo>:<linha>`; `fromProblems` em
+  `scripts/sync-to-project.mjs`).
 
 ### 8.3 Deploy pelo Coolify
 
@@ -1114,6 +1192,18 @@ configurado assim:
      cai no antigo, com as variáveis velhas, e o defeito parece intermitente;
   4. rodar a conferência de produção de §10.1.
   *(Coolify 4.6, lido no painel; página oficial não conferida.)*
+- **Comando que se repete é *Scheduled Task* do recurso da API** (`DECISIONS.md` #949): retenção e
+  expiração (`storages:prune`, `audit:purge`, `idempotency:purge`, `charges:expire`) não têm agendador
+  dentro da aplicação (`backend.md` §4.12) nem `start/scheduler.ts` do `@adonisjs/queue`. A lista de cada
+  projeto sai de `node <maiyu-pattern>/scripts/scheduled-tasks.mjs <projeto>`, que lê os comandos que o
+  projeto tem (os do núcleo e os dos blocos ligados, `SCHEDULED_COMMANDS` do `kit-manifest.mjs`), com
+  comando, cron e timeout, e vai para o `docs/ARCHITECTURE.md` §9.1; com `--check` o mesmo script confere
+  que a seção cita cada comando com o cron e o timeout da lista (`DECISIONS.md` #1149). No painel: o comando como roda no
+  container (`node ace audit:purge`, sem `docker exec`), o cron no fuso do servidor (o da casa,
+  `DECISIONS.md` #393), o timeout da lista, e um *Execute now* conferido em *Recent executions* antes de
+  confiar na agenda; comando que apaga dado roda antes com `--dry-run` pelo *Terminal* do recurso
+  (_doc-lib/coolify.md#applications/operations/scheduled-tasks,
+  https://coolify.io/docs/applications/operations/scheduled-tasks).
 - **Rollback decidido antes do deploy.** Toda entrega com migration registra no PR (ou na linha de
   `docs/TASKS.md`) o gatilho de rollback e o passo: no Coolify, a aba *Rollback* do recurso, com as
 imagens anteriores guardadas no servidor, ou o redeploy do commit anterior (página oficial não
@@ -1130,10 +1220,32 @@ conferida). Isso só funciona se
   `REDIS_URL` (e o `DATABASE_URL`) usa a URL **interna** que o Coolify mostra no recurso, com o
   banco e a API na mesma rede (mesmo projeto e ambiente, ou a rede do Docker ligada no recurso);
   nenhum mapeamento de porta do Redis para o host (nada de `3000:6379` nas portas do recurso); e nada de
-  `--cap-add SYS_ADMIN` nem outra capacidade extra nas opções do container. Com `REDIS_URL` presente,
-  o recurso do worker (`node ace queue:work`, mesmo repositório e `Dockerfile-production` da API,
-  sem healthcheck HTTP e sem domínio) existe antes do deploy que liga a fila (`backend.md` §4.12).
+  `--cap-add SYS_ADMIN` nem outra capacidade extra nas opções do container. Antes de ligar SMTP, rode
+  as migrations do bloco e configure o worker (`node ace queue:work`, mesmo repositório,
+  `Dockerfile-production`, `APP_KEY` e configuração de fila da API, sem healthcheck HTTP nem domínio).
+  Se estiver atualizando um ambiente Redis, atualize o worker antes da API para que ele leia os novos
+  envelopes criptografados e os jobs antigos (`backend.md` §4.12).
   (_doc-lib/coolify.md#databases.)
+
+**Conferência de produção pelo script do kit**: `scripts/prod-check.sh <api> <web> <sha>` espera até 2 min,
+confere `/health-check` 200 e `commit == sha` nos dois apps (a API no `GET /version`, o frontend no
+`/revision.txt`, `architecture.md` §7), e o agente cola a saída no relato. O script é do kit
+(`_templates/code/root/scripts/prod-check.sh`, só `sh` e `curl`; `DECISIONS.md` #1146): `sh scripts/prod-check.sh
+https://api.<dominio> https://<dominio> "$(git rev-parse origin/main)"`, sai 0 com as quatro linhas `ok`, 1
+com o que cada rota respondeu quando a espera acaba. Nada do hook, do build ou do deploy o chama.
+
+**Readiness é comando, não rota** (`DECISIONS.md` #1025): `node ace health:ready` confere banco, Redis, bucket
+e migrations sem pendente, e entra no fim do *Post-deployment command*; o efeito do exit diferente de zero
+no Coolify se confere na doc dele antes de ligar (peça de kit prevista: lote AA).
+
+**Backup** (`DECISIONS.md` #1038): primeiro se confere se o backup agendado do Coolify cobre banco e storage
+juntos, com restauração ensaiada; só se não cobrir, o comando `backup:run` do kit.
+
+**Chave de ENV renomeada ou removida** entra no `CHANGELOG.md` como `QUEBRA:` com o par antigo → novo, e o PR
+lista a troca a fazer no Coolify. O sync guarda no manifesto (`env` em `.maiyu/kit-extension-points.json`) as
+chaves do catálogo que o projeto já teve; a que saiu do `.env.example` e do catálogo sem uma linha `QUEBRA:`
+que a cite em `docs/CHANGELOG.md` é `env-quebra:` no `--check`, e continua lembrada até a linha existir
+(`envKeysSeen` em `scripts/sync-to-project.mjs`, `DECISIONS.md` #1143).
 
 ### 8.4 `docker-compose.yml`
 
@@ -1249,24 +1361,8 @@ mc admin policy attach local app-rw --user "$STORAGE_KEY" || true
 - **Dependabot** (`.github/dependabot.yml`): um bloco `npm` por pacote do workspace e um
   `docker`, sem o ecossistema `github-actions`, porque não há workflow (`DECISIONS.md` #355); semanal, `open-pull-requests-limit: 5`, um grupo para patch. Major do
   TypeScript ignorada (§0); major do `mongodb` passa normalmente. *Comportamento do Dependabot com
-  pnpm workspace: página oficial não conferida.*
-
-  ```yaml
-  version: 2
-  updates:
-    - package-ecosystem: npm
-      directories: [/backend, /frontend, /shared, /]
-      schedule: { interval: weekly }
-      open-pull-requests-limit: 5
-      groups:
-        patches: { update-types: [patch] }
-      ignore:
-        - dependency-name: typescript
-          update-types: [version-update:semver-major]
-    - package-ecosystem: docker
-      directories: [/backend, /frontend]
-      schedule: { interval: weekly }
-  ```
+  pnpm workspace: página oficial não conferida.* O arquivo é o `_templates/code/root/.github/dependabot.yml`
+  do kit, que chega pelo sync (o bloco `docker` cobre também `/backend/infra/minio`); a régua não o copia.
 
 - **`.gitignore` na raiz**, obrigatório, cada bloco com um comentário dizendo o motivo. Ignora
   `node_modules/`, `build/`, `.output/`, `.env` (o `.env.example` e o `.env.test` são versionados,
@@ -1323,12 +1419,16 @@ Processo das etapas 5 a 7 do `AGENTS.md`. As skills (`systematic-debugging`,
   com o healthcheck verde**, os dois feitos ou acompanhados pelo agente até o fim e relatados (§6,
   §7, §8.3, `DECISIONS.md` #298): a rodada de §7 no `HEAD` empurrado, com o resultado no corpo do PR,
   prova portões e suítes; o deploy `finished` no Coolify e o `/health-check` de cada app respondendo
-  `200` provam que o merge virou entrega. Vermelho em qualquer um é tarefa do agente na hora
-  (§10.3).
+  `200`, com o `GET /version` da API respondendo o commit do merge, provam que o merge virou entrega.
+  Vermelho em qualquer um é tarefa do agente na hora (§10.3).
 - **Depois do primeiro deploy e de toda troca de infraestrutura** (recurso novo no Coolify, proxy,
   Cloudflare, Redis, domínio), pronto inclui a conferência em produção, feita pelo agente e
   relatada com o comando e o resultado (`DECISIONS.md` #296):
   - `curl -fsS <endereço>/health-check` da API e do frontend, `200` nos dois;
+  - `curl -fsS <api>/version`: o `commit` é o do merge que acabou de entrar (`DECISIONS.md` #963). `null` é
+    imagem construída sem o valor (falta `GIT_COMMIT=$SOURCE_COMMIT` no recurso do Coolify); outro SHA é o
+    deploy que não trocou o container. O frontend responde o mesmo commit no corpo de `/revision.txt`; os
+    dois health e os dois commits saem de uma vez por `sh scripts/prod-check.sh <api> <web> <sha>` (§8.3);
   - preflight CORS com credenciais: `curl -i -X OPTIONS <api>/<rota de escrita>` com `Origin` do
     frontend e `Access-Control-Request-Method: POST`, esperando `Access-Control-Allow-Origin` igual à
     origem (nunca `*`) e `Access-Control-Allow-Credentials: true`;
@@ -1338,6 +1438,11 @@ Processo das etapas 5 a 7 do `AGENTS.md`. As skills (`systematic-debugging`,
     privada respondendo depois dele.
   O E2E local não substitui essa conferência: ele roda sem Cloudflare, Redis de produção nem
   Coolify, e uma suíte E2E inteira verde convive com cadastro e login quebrados em produção.
+- **Validação em produção só com conta demo ou de teste** *(decisão do dono, `DECISIONS.md` #834)*:
+  o agente usa conta de demonstração ou de teste (`E2E-` no nome, `@example.com` no e-mail) e nada
+  de gente real. Não paga Pix (a cobrança de teste é recusada na conferência, nunca confirmada);
+  nunca roda `e2e:cleanup` contra produção (ele apaga por marcador e por conta, §7);
+  não baixa comprovante nem documento real, de nenhum usuário.
 - **Verificar não amplia escopo**: ao verificar não se edita produto nem se acrescenta teste fora do
   critério. Achado vira linha em `docs/TASKS.md`.
 - **Atalho de teste é proibido** e cobrado (§4, §7): `.only`, `.skip` ou `test.fixme` sem motivo e
@@ -1449,12 +1554,16 @@ terceiro.
   cenário de exploração nem valor de segredo.
 - Falso positivo sai com motivo, como em `_findings/README.md` (`descartado: <motivo>`).
 
-### 10.5 Modelo por etapa: Sonnet executa, Opus aconselha, Haiku busca *(opinião da casa, `DECISIONS.md` #787)*
+### 10.5 Modelo por papel: Fable orquestra, Opus faz, Haiku busca *(opinião da casa, `DECISIONS.md` #857, que revê a #853)*
 
-A sessão de trabalho e as sub-sessões rodam em **Sonnet 5.5** (`claude-sonnet-5-5`) com **Opus 5.5**
-(`claude-opus-5-5`) como **advisor** e esforço `high`. O Opus não conduz a sessão: é consultado nos
-pontos em que um erro de rumo custa mais. Busca e auditoria de leitura vão para os agentes Haiku da
-casa. Etapas: 1, 3 e 7 pedem o julgamento do advisor; 4 a 6 são do Sonnet.
+| Papel | Modelo | Faz | Não faz |
+|---|---|---|---|
+| Regente geral e regente de projeto | **Fable 5.2** (`claude-fable-5-2`) | plano, divisão em fatias, briefs, decisões pesadas (arquitetura, segurança, migração de dado, `the-jury`), revisão final difícil, integração e merge | código de produção, correção, ajuste |
+| Sub-sessão e subagente que implementa, corrige, ajusta ou verifica | **Opus 5.5** (`claude-opus-5-5`), esforço `high` | construção (etapa 4), correção (5), verificação (6) e revisão (7); o verificador é outro Opus, nunca o autor (§10.1) | plano do projeto, decisão de arquitetura sem a regente |
+| Busca, `grep`, consulta de doc, auditoria de diff | **Haiku 5.5** (`claude-haiku-5-5`) | os agentes só de leitura de `.claude/agents/` (`search`, `grep`, `docs`, `audit`), que o sync espelha | editar |
+
+Sonnet não tem papel na casa. Com Opus executando, o advisor deixa de ser necessário; se a sessão tiver
+um, ele não substitui o verificador independente.
 
 Como se cobra:
 
@@ -1463,50 +1572,29 @@ Como se cobra:
 
   ```json
   {
-    "model": "sonnet",
-    "advisorModel": "opus",
-    "effortLevel": "high",
+    "model": "opus",
     "env": {
       "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
-      "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
       "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
-    }
+    },
+    "modelSettings": { "opus": { "effortLevel": "high" } }
   }
   ```
 
-  O `effortLevel` de topo não vale para o Opus 5.5 (a doc pede o esforço por modelo em `modelSettings`); no bloco acima ele vale porque a sessão é Sonnet (https://code.claude.com/docs/en/model-config).
-
-  As três `ANTHROPIC_DEFAULT_*` fixam a versão (alias acompanha a versão nova sozinho; trocar vira
-  decisão registrada). o modo de plano com troca de modelo e a variável de modelo único de subagente não se usam: o modelo de cada
-  subagente vem do `model` do frontmatter dos agentes da casa ou do parâmetro da chamada. Ordem da
-  doc: parâmetro da chamada > `model` do frontmatter > `CLAUDE_CODE_SUBAGENT_MODEL` > modelo do pai.
-  Sonnet 5.5 aceita como advisor Fable, Opus 5 ou mais novo e Sonnet 5.5; o subagente herda o advisor.
-  `/advisor off` ou `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1` o desligam (a casa não desliga).
-- **Os três momentos de consulta.** O advisor é decidido pelo modelo e não há setting que o force;
-  por isso a régua o pede no prompt e nas instruções: (1) **antes de fechar o plano**; (2) **quando o
-  mesmo erro de teste ou de compilação falha duas vezes**; (3) **antes de declarar pronto ou
-  commitar**. O advisor não substitui o verificador independente (§10.1): quem escreveu não confere
-  o próprio trabalho. **Na nuvem, o advisor vem do `.claude/settings.json` do projeto**: a sub-sessão nasce de
-  `create_session`, que não recebe `--advisor`, e o container não tem `~/.claude/settings.json`; com
-  `"advisorModel": "opus"` no settings do projeto a ferramenta aparece (provado em 2026-11-19 nas
-  regentes do adacaibs e do simple-hub; sem a chave, nenhuma ferramenta advisor, Claude Code 2.1.328).
-  Ela pode sumir no meio da sessão. Sem ela, os três momentos chamam um subagente revisor com
-  `model: "opus"`, que lê o plano, o erro ou o diff e devolve parecer curto.
-- **Subagente:** busca, `grep`, consulta de doc e auditoria de diff vão aos agentes Haiku só de leitura
-  de `.claude/agents/`, que o sync espelha: `search` (onde fica algo), `grep` (chamadores e usos),
-  `docs` (entrada em `_doc-lib` + página oficial, com a citação) e `audit` (diff contra `_standards/`,
-  em worktree, Bash só de leitura). Implementar, corrigir e verificar continuam em Sonnet:
-  `model: "sonnet"` na chamada. Subagente de plano ou de revisão final que precise do Opus recebe
-  `model: "opus"` na chamada.
-- **Sessões orquestradas (§10.7):** a regente geral roda em **Opus 5.5** e só planeja, decide,
-  distribui e revisa; nunca escreve código nem cria sub-sessão de projeto. A regente de cada projeto
-  roda em **Sonnet 5.5** com advisor Opus. A sub-sessão (shared, backend, frontend) nasce com
-  `create_session` e `model: "claude-sonnet-5-5"` explícito (sem o campo herda o modelo de quem a
-  criou) e **é criada pela regente do projeto, nunca pela geral**: criada pela geral ela não fica
-  aninhada à regente na barra lateral (lição de 2026-11-16). Sub-sessão no modelo errado é recriada: o
-  contexto passa pelo brief, que traz o `docs/MEMORY.md`, as branches e os PRs, e a antiga só é
-  arquivada depois de conferido que não tem nada só local. A regente confere o modelo pelo
-  `get_session` (`session_context.model` e `external_metadata.last_served_model`).
+  O `effortLevel` do Opus 5.5 vai em `modelSettings` (https://code.claude.com/docs/en/model-config). As
+  `ANTHROPIC_DEFAULT_*` fixam a versão; trocar vira decisão registrada. O modelo de cada subagente vem
+  do parâmetro da chamada ou do `model` do frontmatter. Ordem da doc: parâmetro da chamada > `model` do
+  frontmatter > `CLAUDE_CODE_SUBAGENT_MODEL` > modelo do pai.
+- **Subagente:** quem implementa, corrige ou verifica recebe `model: "opus"` na chamada; busca e
+  leitura vão aos agentes Haiku da casa.
+- **Sessões orquestradas (§10.7):** a regente geral e a de cada projeto rodam em Fable
+  (`create_session` com `model: "claude-fable-5-2"`), e só planejam, decidem, distribuem, revisam e
+  integram. A sub-sessão (shared, backend, frontend, verificador) nasce com `create_session` e
+  `model: "claude-opus-5-5"` explícito (sem o campo herda o modelo de quem a criou) e **é criada pela
+  regente do projeto, nunca pela geral**, para ficar aninhada a ela (lição de 2026-11-16). Sub-sessão no
+  modelo errado é recriada pelo brief (`docs/MEMORY.md`, branches, PRs); a antiga só é arquivada depois
+  de conferido que não tem nada só local. A regente confere o modelo pelo `get_session`
+  (`session_context.model` e `external_metadata.last_served_model`).
 
 #### Code Mode (opcional, só na máquina do dono)
 
@@ -1556,11 +1644,33 @@ Camadas, cada uma com a sua ferramenta:
 | Camada | Quem | Ferramenta |
 |---|---|---|
 | Regente geral (entre projetos e upstream) | a sessão em que o dono conversa | `send_message` para as regentes de projeto, quadro em `_standards/_map/<rodada>/QUADRO.md` |
-| Regente do projeto | uma sessão por projeto (`create_session` com o repositório dele) | quebra cada fase do plano em itens, despacha, revisa, abre a PR; não executa item; roda em Sonnet com advisor Opus e é ela quem cria as sub-sessões (§10.5) |
-| Sub-sessões shared, backend e frontend | uma sessão por pasta do projeto, abertas pela regente (`create_session`, mesmo repositório); projeto sem uma das pastas não tem a sub-sessão dela | executam todo item de resolução, correção e melhoria do seu lado, com seus subagentes; reportam à regente do projeto |
+| Regente do projeto | uma sessão por projeto (`create_session` com o repositório dele) | quebra cada fase do plano em itens, despacha, revisa, abre a PR; não executa item; roda em Fable 5.2 e é ela quem cria as sub-sessões em Opus 5.5 (§10.5) |
+| Sub-sessões shared, backend, frontend e design | uma sessão por papel, abertas pela regente (`create_session`, mesmo repositório, Opus 5.5); projeto sem uma das pastas não tem a sub-sessão dela | executam todo item de resolução, correção e melhoria do seu lado, com seus subagentes; reportam à regente do projeto. Responsabilidades na tabela abaixo |
 | Item G (fase 2 ou 3 do plano, feature) | subagentes do projeto | `tlc-plan` (plano aprovado pelo dono) e `tlc-implement` (lotes, verificador independente, provas por script) |
 | Item P ou M | um subagente por item | `superpowers:subagent-driven-development`, worktree e branch próprias (#311) |
 | Mapeamento ou auditoria em massa | fan-out de leitura | `Workflow` (fatia por projeto e lado, cético que tenta refutar cada achado grave, consolidação) |
+
+Responsabilidade de cada papel na sessão orquestrada de projeto (`DECISIONS.md` #858). Cada um só
+mexe no que é seu; o que cruza a fronteira volta à regente.
+
+| Papel | Modelo | É dele | Não é dele | Métrica (portão da régua) |
+|---|---|---|---|---|
+| **Regente (orquestrador)** | Fable 5.2 | plano e fatias (`tlc-spec-driven`), briefs, ordem e paralelismo, decisões pesadas (`the-jury`), conversa com o dono, integração na `main`, `docs/TASKS.md` e `docs/MEMORY.md` | código de produção | toda fatia com veredito APROVADO de cada papel que ela toca antes da integração |
+| **Shared** | Opus 5.5 | contrato de cada fatia em `shared/`: enums, schemas Zod, respostas, códigos de erro, com unitário; entrega primeiro e libera backend e frontend | rota, tela | `validators:check` verde, unitário do shared, zero `any`/`as`/`!` |
+| **Backend** | Opus 5.5 | migration aditiva, domínio, repositório, use-case, policy, controller, validator VineJS (par do Zod), rota, OpenAPI e authz-baseline, auditoria e idempotência, unitário e funcional com isolamento A×B | contrato do `shared/`, tela | `check`, unitário, funcional com A×B e 403 por papel, `authz:check`, `openapi:generate` sem diff, `pattern:check` |
+| **Frontend** | Opus 5.5 | rota e guarda de área, query/mutation (Tuyau no `request()` + schema do `shared/`), telas com as peças do kit, i18n nos idiomas do projeto, os quatro estados | regra de negócio, decisão visual sem o design | `check`, unitário, build, `pattern:check`, E2E na fase final |
+| **Design (UI/UX)** | Opus 5.5 | `docs/DESIGN.md` e tema, pipeline craft (§10.11 de `frontend.md`), propostas com `craft-explore`, fluxo do usuário, `craft-critique`, axe, prints 1280/375; aprova ou reprova toda tela antes da integração | regra de negócio, peça do kit (vai ao upstream) | `craft-critique` sem bloqueio, axe sem serious/critical em claro e escuro, prints 1280/375, lista anti-slop de `frontend.md` §10.8 limpa |
+| **Formulários** | Opus 5.5 | todo formulário: `FormShell` + React Hook Form + `zodResolver` com o schema do `shared/`, campos `Field*` do kit, par VineJS no backend, mensagens i18n, estados de envio, erro de campo vindo da API | regra de negócio, contrato novo | nenhum `<form>` ou input à mão, `use-field-validation` testado, erro 422 da API aparece no campo, `validators:check` verde |
+| **Kit e componentes** | Opus 5.5 | fidelidade ao kit: sync, shadcn sobre Base UI, reuso das peças de `components/common` e `lib/`, ponto de extensão no lugar certo; defeito de kit vai à fila do upstream com arquivo:linha | editar arquivo do kit no projeto | `sync-to-project --check` zerado (`diverge`, `sobra`, `falta`, `env-diverge`, `extension-stale`, `migration-missing`), check de componentes (#806) verde, zero duplicata de peça do kit |
+| **Segurança** | Opus 5.5 | `/claude-security` "Scan codebase" na entrada e "Scan changes" em `high` em toda fatia que toca rota, policy, sessão, upload, webhook, ENV ou SQL; `_findings/<projeto>.md`; segredo e dado pessoal; headers, CORS, rate limit e CSP do kit | aplicar patch sem TDD (passa à sub-sessão dona do arquivo) | zero achado alto ou crítico aberto, nenhum segredo ou PII versionado, catálogo de ENV igual ao do kit |
+| **Documentação** | Opus 5.5 | `docs/` do projeto pela tabela de `documentation.md` §4 e §5 (PRD, USER-FLOWS, ARCHITECTURE, ENV, SECURITY, TEST-PLAN, DECISIONS, CHANGELOG, TASKS, MEMORY), rastreio RF/UC → teste, `AGENTS.md` dos apps, texto para humano pelo `humanizer` | padrão ou arquitetura (é do upstream) | cada arquivo de `docs/` em dia com o código, todo RF/UC do PRD com teste em `TEST-PLAN.md` §3, `CHANGELOG` `[Não lançado]` com o que o usuário percebe |
+| **Verificador** | Opus 5.5, nunca o autor | roda as métricas do papel verificado, `code-pattern`/`audit` no diff | corrigir | veredito APROVADO ou REPROVADO com arquivo:linha, pelas métricas da linha do papel |
+
+**Título de toda sessão e sub-sessão** (`create_session` e `set_session_title`): `[projeto][papel][slug]`, minúsculo e curto, sem espaço dentro do colchete. Papéis: `regente`, `shared`, `backend`, `frontend`, `design`, `forms`, `kit`, `sec`, `docs`, `verif`. Exemplo: `[commerce][backend][estorno-motivo]`. Quando a tarefa da sessão muda, o slug muda (`DECISIONS.md` #862).
+
+Projeto pequeno pode juntar papéis numa mesma sub-sessão (formulários com frontend, documentação com a
+regente, kit com frontend); a regente decide e registra no `docs/MEMORY.md`. A métrica de cada papel
+não muda.
 
 Regras:
 
@@ -1611,3 +1721,203 @@ Regras:
 Ferramenta de terceiro (claude-flow/Ruflo, Agent Army e parecidas) não entra: o TLC cobre a porta de
 verificação e a checagem de tarefa marcada como pronta sem prova, e as sessões e o `Workflow` cobrem o
 paralelismo.
+
+### 10.8 Execução por código: só a resposta entra no contexto *(opinião da casa, a partir de "Code execution with MCP" da Anthropic; `DECISIONS.md` #857)*
+
+O agente não chama ferramenta por ferramenta trazendo cada saída para a conversa: escreve código que
+chama as ferramentas no sandbox e devolve só o resultado. Seis regras:
+
+1. **Ferramenta como arquivo, carregada sob demanda.** Schema de ferramenta, skill e doc entram quando
+   a tarefa usa (ToolSearch, skill por nome, entrada do `_doc-lib`); nunca "por garantia".
+2. **Filtrar antes de ler.** Saída grande (log, planilha, listagem, diff, resposta de API) passa por
+   script no sandbox (`ctx_execute`, `ctx_batch_execute`, `rtk`) que conta, filtra ou corta; só o
+   resumo ou as linhas que importam entram no contexto.
+3. **Laço no código.** Esperar deploy, health, CI ou fila é script ou `Monitor` com condição de saída e
+   limite de tempo; o modelo não acorda a cada verificação.
+4. **Dado privado mascarado.** Log, dump ou export de produção passa por máscara no sandbox antes de
+   entrar no contexto (`[EMAIL_1]`, `[PHONE_1]`, `[CPF_1]`, `[TOKEN_1]`); o dado real vai de ferramenta
+   para ferramenta sem passar pelo modelo. Segredo nunca entra, nem mascarado.
+5. **Guardar o que funciona.** Script que se repete vira `scripts/` ou skill **no upstream**, por PR,
+   com `SKILL.md`; nunca skill solta no projeto (o sync espelha `.claude/skills/`, #226).
+6. **Sandbox primeiro.** Tudo acima roda no sandbox do context-mode ou em processo isolado; shell cru
+   com saída grande na conversa é desvio.
+
+### 10.9 Economia nas sessões e sub-sessões *(opinião da casa; decisão do dono de 27/11, `DECISIONS.md` #920)*
+
+O §10.5 diz quem faz o quê e o §10.8 diz como a saída entra no contexto. Este diz quanto cada sessão
+gasta. Vale para regente e sub-sessão, e entra no brief de cada uma:
+
+1. **Poucas ao mesmo tempo.** Os papéis do §10.7 continuam todos, mas no máximo três sub-sessões rodam
+   ao mesmo tempo por regente; os outros papéis esperam a vez ou rodam como subagente da sub-sessão mais
+   próxima (§10.7). A que terminou é arquivada; sessão ociosa ou de "leitura de referência" que já
+   entregou o relatório não fica aberta.
+2. **Mesma área, mesma sessão.** O trabalho seguinte de uma área vai à sub-sessão que já tem o contexto
+   (`send_message`), não a uma nova. O brief aponta (arquivo:linha, sha, caminho do relatório); nunca
+   cola conteúdo.
+3. **Leitura pelo trecho.** Nada de arquivo inteiro: `grep -n` e o trecho. `_doc-lib`, só a entrada
+   (`AGENTS.md`, "Leitura barata da doc"). Saída grande pelo §10.8.
+4. **Busca no Haiku.** Busca, `grep`, consulta de doc e auditoria de diff vão aos agentes `search`,
+   `grep`, `docs` e `audit` (§10.5).
+5. **Teste no tamanho da fase.** Enquanto a fatia anda, só `check` e o unitário do que mudou. Antes do
+   PR, as suítes que o §10.1 exige; num plano de várias fases, o E2E completo roda uma vez, na fase
+   final, como o §10.1 manda. Rodar a suíte inteira a cada passo é desvio.
+6. **Verificador no diff.** O verificador lê o diff do PR, não o repositório, e roda as métricas do papel
+   verificado (§10.7); o relatório tem até dez linhas, veredito na primeira. A reverificação lê só o
+   diff da correção e roda só as métricas que ela toca.
+7. **Relatório curto.** Até cinco linhas por fatia: sha, o que entrou, o que ficou de fora, defeito de
+   kit. Sem narrar passo. Para a regente acima vão só o sha de cada merge e o bloqueio real.
+8. **Sem espera ativa do modelo.** Nada de `sleep`, de conferir de novo a cada turno nem de mensagem
+   "ainda rodando": espera-se a notificação. Quando não há notificação (deploy, health, CI), a espera é
+   script ou `Monitor` com condição de saída e limite de tempo (§10.8, regra 3).
+
+## 11. `doclib:check`: a doc que vira regra *(opinião da casa sobre como cobrar a `_doc-lib`; `DECISIONS.md` #1080)*
+
+A seção "Decisões que a doc impõe" de cada `_doc-lib/<lib>.md` é contrato (`AGENTS.md`, "Autoridade"). O
+que dela se confere por texto vira regra, escrita no próprio arquivo da lib, e o kit a cobra no commit e
+na sessão do agente. O resto continua na revisão.
+
+### 11.1 Id de decisão
+
+Cada bala da seção termina com o id `` `<lib>#<n>` `` (`zod#15`). O número não se reaproveita: decisão que
+sai fica riscada (`~~...~~`) com o id. O id é o que commit, PR, comentário de "por quê" e achado citam,
+junto da entrada (`_doc-lib/zod.md#v4/changelog`) e da URL oficial, que o checador tira da própria bala.
+Lib que ganha o primeiro id ganha em todas as balas: o validador reprova bala sem id numa lib que já os tem.
+
+### 11.2 Bloco ` ```doclib `
+
+Logo abaixo do parágrafo de abertura da seção, um bloco cercado `doclib` com JSON (Node lê sem
+dependência). `packages` liga a lib ao app: as regras só rodam no app cujo `package.json` declara um
+deles. `rules` tem uma regra por decisão cobrável, uma por linha:
+
+| Campo | Para quê |
+|---|---|
+| `id` | o id da bala (`zod#15`); uma regra por id |
+| `kind` | um dos sete abaixo; conjunto fechado, sem regra em código |
+| `severity` | `warn` lista e passa; `error` reprova o commit e o `check`, e o `maiyu-guard` nega a escrita (kinds estáticos) |
+| `files` / `file` | glob relativo ao app (padrão `**/*.{ts,tsx,js,jsx,mjs,cjs}`); `ignore` tira caminhos |
+| `when` | regex que o arquivo tem de conter para a regra valer (o import da lib, por exemplo) |
+| `inStrings` | `true` quando o desvio mora dentro de string (classe, nome de campo, seletor): sem ele, em arquivo de teste o miolo das strings não conta, porque a fixture cita o código que testa |
+| `fix` | a troca, curta, impressa no achado |
+| `bad` / `good` | fixture: o `bad` tem de reprovar e o `good` passar; string, ou objeto para os kinds de JSON |
+| `covered` | no lugar de `kind`: a regra já existe (`pattern-check/<id>`, `eslint/<trecho do config>`, `file/<caminho do kit>`, `doclib/<id>`) e não se reescreve |
+
+| `kind` | Confere | Campos |
+|---|---|---|
+| `import-banned` | import de módulo proibido, ou de nomes dele | `module` (string, lista ou prefixo `x/*`), `names` |
+| `pattern-banned` | regex que não pode aparecer (comentário não conta) | `regex`, `flags` |
+| `pattern-required` | regex que o arquivo tem de ter | `regex` |
+| `dep-banned` | dependência proibida no `package.json` do app | `deps` |
+| `dep-version` | versão exata ou mínima | `deps`, `exact`, `min` |
+| `json` | valor num JSON (tsconfig com comentário aceito); chave ausente passa, salvo `required: true`; valor herdado por `extends` não se julga | `file`, `path`, `equals` / `notEquals` / `matches`, `required` |
+| `config-pattern` | regex num arquivo de config, banido ou exigido (`present: true`) | `file`, `regex` |
+
+Fronteira com o resto: o que depende de **onde** o arquivo está (camada, pasta) é do `pattern:check`; o
+que precisa de AST ou tipo é ESLint; o que é da **lib** (API, import, versão, opção) é do bloco. Decisão
+que só a revisão julga não entra no bloco; fica no aviso de sessão e no checklist da revisão (§10.2).
+
+**`doc:` no `pattern:check`.** A regra do catálogo do kit (`backend/scripts/pattern-check.rules.ts`) que **é**
+uma bala de "Decisões que a doc impõe" declara `doc: ['<lib>#<n>']`, e o achado dela sai com uma linha a
+mais, `doc lucid#4  _doc-lib/lucid.md#configuration  https://lucid.adonisjs.com/docs/configuration`, além
+da seção de `_standards/`. A entrada e a URL vêm de `scripts/doclib-check.mjs --cite <id>...` da raiz, o
+único leitor da `_doc-lib/`; projeto sem o runner vê o id e o arquivo da lib, e o check reprova igual. As
+duas pontas se amarram, e o validador reprova uma sem a outra: `doc:` cujo id não é bala, `doc:` sem
+`covered: pattern-check/<regra>` no bloco da lib, `covered: pattern-check/<regra>` sem o `doc:` de volta e o
+mesmo id em duas regras. Regra da casa (`or-fail`, `vine-string-trim`, `minio-outside-local`) não tem
+`doc:`: a decisão é de `_standards/`, não de bala da doc (`DECISIONS.md` #1132).
+
+### 11.3 Onde roda
+
+- `scripts/doclib-check.mjs` (kit, `_templates/code/root/`), sem dependência, lê a `_doc-lib/` local que o
+  sync espelha. `pnpm doclib:check` (script da raiz, `node scripts/doclib-check.mjs`) roda nos arquivos
+  versionados e entra no `check` da raiz, logo na rodada antes do PR (§10.1); `--app=<app>` filtra.
+- `.husky/pre-commit` do kit roda `--staged` uma vez por commit, sobre o conteúdo do índice, antes do
+  `check` de cada app, que não o chama de novo.
+- `maiyu-guard`: no `Edit`/`Write` de arquivo que importa a lib, mostra uma vez por sessão os títulos das
+  decisões dela com id; e nega a escrita que viola regra `error` de kind estático (`import-banned`,
+  `pattern-banned`, `config-pattern`). O `--hook` responde num de quatro estados, cada um com o seu código
+  de saída, e só o segundo nega a escrita:
+
+  | `status` | Sai | O que o plugin faz |
+  |---|---|---|
+  | `ok` | 0 | escreve; tira o arquivo da lista dos sem conferência |
+  | `denied` (regra violada) | 1 | nega a escrita com o id, a entrada e a URL |
+  | `failed` (o hook falhou: bloco que não lê, exceção) | 2 | escreve, avisa o modelo e põe o arquivo na lista |
+  | `timeout` (passou de 10 s; `--budget=<ms>`) | 3 | escreve, avisa o modelo e põe o arquivo na lista |
+
+  Falha do próprio hook nunca nega escrita. A linha de status do plugin mostra a lista dos arquivos escritos
+  sem conferência e some quando ela esvazia. O arquivo sai dela quando passa limpo numa escrita seguinte, ou
+  quando a rodada inteira do `pnpm doclib:check` termina sem erro e o git o rastreia: a rodada lê
+  `git ls-files`, então arquivo novo, fora do índice, continua listado até entrar no índice e a rodada rodar
+  de novo (`DECISIONS.md` #1131, #1135).
+- Upstream: `node scripts/doclib-rules-check.mjs` valida os blocos (id único e presente numa bala, kind,
+  severity, regex que compila, `bad` que reprova e `good` que passa, `covered` que existe, com a regra do
+  ESLint pelo nome inteiro). Cada `regex` e `when` roda num processo filho contra entradas adversariais de
+  256 KB (letra, espaço, `\w`, o `bad` e o `good` repetidos) e um `a…a!` curto, e contra as **sementes do
+  próprio padrão**: cada literal, a amostra de cada classe (`\d` vira `0`, `[x-z]` vira `x` e `z`) e cada
+  sequência de literais seguidos, repetidos 28 vezes com cauda que falha e até 256 KB. O teto é de 50 ms de
+  CPU por entrada (`process.cpuUsage`, a menor de três medidas: máquina ocupada não reprova regra boa), e o
+  `vm` corta a entrada em 200 ms, então a rodada tem fim e lista todos os culpados. Reprova o quantificador
+  ambíguo (`\w*x`, `(a+)+$`, `(x+x+)+y`, `(\d+)*x`) e a classe que não exclui o começo do próprio padrão
+  (`<Tag[^>]*\bprop` é quadrática em `<Tag<Tag…`; escreva `[^<>]*`) (`DECISIONS.md` #1130).
+  O runner não tem regex que atravesse a cláusula de import nem máscara quadrática, e lista os arquivos com
+  `git ls-files -z` (nome com acento entra).
+  `--doc-lib=<dir>` no runner experimenta a régua nova contra um projeto antes do sync.
+- Upstream, no gate do kit: `node scripts/kit-check.mjs --with <projeto-de-prova>` roda o
+  `doclib-rules-check` antes de montar o projeto e, com ele montado, o `doclib:check` do kit sobre os
+  arquivos do próprio kit, com a `_doc-lib/` do upstream. Regra `error` que o kit viola reprova o gate, com
+  o arquivo, o id, a entrada e a URL; achado `warn` sai como `aviso:`. A lib vale no app cujo `package.json`
+  a declara, como num projeto, e arquivo do projeto de prova fora do kit não conta (`DECISIONS.md` #1133).
+
+### 11.4 Ciclo de uma regra
+
+Regra nova entra como `warn` e passa um ciclo de sync assim: o projeto vê o achado, que vira linha de
+`docs/TASKS.md`. No ciclo seguinte o upstream troca para `error`. É o upstream que decide; o projeto não
+tem arquivo de exceção nem desliga regra. Toda decisão nova ou alterada na passada do `doc-lib-check`
+sai classificada: cobrável por texto (entra no bloco com `bad`/`good`) ou só revisão.
+
+A troca é uma palavra no bloco (`"severity":"warn"` vira `"error"`), e o que ela liga já está provado em
+`scripts/doclib-check.test.mjs` com a mesma regra nas duas severidades: o runner sai 1, o `pre-commit`
+reprova o commit, o `check` da raiz para no `pnpm doclib:check` e o `--hook` nega a escrita. Antes de
+trocar uma regra, quatro condições (`DECISIONS.md` #1134):
+
+1. o `kit-check` não lista `aviso:` de doclib com o id dela (senão o kit reprova no próprio gate);
+2. cada projeto do catálogo zerou o achado dela no `pnpm doclib:check` (a linha de `docs/TASKS.md`);
+3. cada projeto já recebeu por sync o runner dos quatro estados, e o `maiyu-guard` da máquina é o do
+   mesmo ciclo: plugin antigo com runner novo lê o código 1 como falha e deixa escrever (#1131);
+4. a raiz de cada projeto tem `doclib:check` e o `check` começa por ele: o `doclib-script:` do
+   `sync --check` deixa de ser informativo no mesmo PR da troca.
+
+### 11.5 Regra nova de lint ou de teste de contrato: aviso por um ciclo *(palavra do dono, `DECISIONS.md` #1251)*
+
+O critério do §11.4 vale para toda cobrança nova do kit, não só para o `doclib`: **regra de lint ou teste
+de contrato que reprova código de projeto entra como aviso por um ciclo de sync e vira erro no seguinte.**
+O motivo é o mesmo: com erro no primeiro sync, um projeto em produção com centenas de achados fica sem
+conseguir fazer commit até zerar todos. O aviso lista os achados em toda rodada e não reprova o `check`
+nem o `pre-commit`; o achado vira linha de `docs/TASKS.md`. O projeto não escolhe a severidade nem desliga
+a regra, e durante o ciclo corrige o código em vez de escrever `eslint-disable` para ela.
+
+**O kit se cobra em erro desde o primeiro dia.** O kit tem zero achado e continua com zero: o `kit-check`
+e os testes do upstream reprovam se o kit violar uma regra que no projeto ainda é aviso.
+
+| | No projeto, primeiro ciclo | No kit |
+|---|---|---|
+| **ESLint** | a regra não está em `eslint.config.js`, que o `lint` roda com `--max-warnings 0` (um `warn` ali reprovaria do mesmo jeito). Ela está só em `eslint.notice.config.js`, como `warn`, e o `lint` termina em `pnpm lint:notice` (`eslint . --config eslint.notice.config.js`, sem `--max-warnings`): lista e sai 0. Esse config não lê tipo, então a rodada custa segundos | `eslint.enforce.config.js` carrega o config inteiro com ela em `error`. É o que o `kit-check` e os testes de lint do kit (`scripts/eslint-*.test.ts`, `eslint-config.unit.spec.ts`) leem |
+| **Teste de contrato** (Vitest) | o teste pede a lista a `FirstCycle.findings('<regra>', achados)` (`frontend/src/lib/first-cycle.ts`), que escreve `aviso: <regra>: <achado>` no `stderr` e devolve vazio: o teste passa | com `KIT_RULE_CYCLE=enforce` a lista volta inteira e o teste reprova; o esqueleto do kit é cobrado por `scripts/kit-theme.test.mjs`, no `node --test scripts/*.test.mjs` |
+
+O modo do lint é o arquivo de config, não variável de ambiente: `eslint/first-cycle.js` (o mesmo arquivo nos
+quatro apps do kit) tem `FirstCycle.when(...)`, que só devolve a regra enquanto o `eslint.enforce.config.js`
+está carregando, e `FirstCycle.notice({...})`, que monta o config do aviso com as mesmas isenções de
+arquivo do config completo (_doc-lib/eslint.md#docs/latest/use/configure/configuration-files,
+https://eslint.org/docs/latest/use/configure/configuration-files).
+
+**A virada para erro** é do upstream, num PR só para ela, quando as condições do §11.4 valem para a regra
+(cada projeto do catálogo zerou o achado no `lint:notice` ou no aviso do teste, e já recebeu por sync o
+mecanismo deste parágrafo). Quem troca: a sessão que abre o ciclo seguinte de sync, com o "sim" do dono no
+PR. O que troca: no lint, a regra sai de `FirstCycle.when(...)` e do `notice` e volta à lista fixa do
+`eslint.config.js` (para o `slop`, `...FirstCycle.when(...slop)` vira `...slop` e o `slopNotice` sai); no
+teste, a chamada `FirstCycle.findings(...)` vira a lista direta. No mesmo PR, a linha da regra em
+`_standards/MIGRATIONS.md` ("Regras no primeiro ciclo") muda de "aviso" para "erro desde <data>", e a
+`DECISIONS.md` ganha a entrada da virada. Regra que nasce depois entra na mesma tabela.
+
+O `doclib:check` (§11.4) é o terceiro caso do mesmo critério e não muda: lá o aviso é a `severity` do bloco.
+

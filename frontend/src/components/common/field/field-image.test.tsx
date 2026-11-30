@@ -6,6 +6,7 @@ import type { Resolver, ResolverResult } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AppField } from '#/integrations/react-hook-form/app-field'
+import { m } from '#/paraglide/messages'
 
 import { FieldImage } from './field-image'
 
@@ -24,12 +25,14 @@ const resolver: Resolver<Values> = async (
 function Form({
   upload,
   onValid,
+  required,
 }: {
   readonly upload: (
     file: File,
     signal: AbortSignal,
   ) => Promise<{ readonly id: string; readonly url: string }>
   readonly onValid: (values: Values) => void
+  readonly required?: boolean
 }): React.JSX.Element {
   const form = useForm<Values>({
     defaultValues: { avatarId: null },
@@ -46,6 +49,7 @@ function Form({
       <AppField name="avatarId" control={form.control}>
         <FieldImage
           label="Foto"
+          required={required}
           uploadLabel="Enviar foto"
           preview={{ alt: 'Foto atual', fallback: 'JR' }}
           upload={upload}
@@ -63,6 +67,16 @@ function fileInput(container: HTMLElement): HTMLInputElement {
 }
 
 describe('FieldImage', () => {
+  it('a required field keeps aria-required off the button and says it in the name (axe aria-allowed-attr)', () => {
+    render(<Form upload={vi.fn()} onValid={vi.fn()} required />)
+
+    const trigger = screen.getByRole('button', {
+      name: new RegExp(`Foto.*${m.kit_field_required()}`),
+    })
+    expect(trigger.hasAttribute('aria-required')).toBe(false)
+    expect(trigger.textContent).toContain('Enviar foto')
+  })
+
   it('an invalid submit focuses the upload button: the Controller ref reaches it', async () => {
     const onValid = vi.fn()
     render(<Form upload={vi.fn()} onValid={onValid} />)

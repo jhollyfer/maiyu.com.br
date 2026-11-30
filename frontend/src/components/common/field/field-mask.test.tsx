@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import type { Resolver, ResolverResult } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -91,5 +91,35 @@ describe('FieldMask', () => {
     expect(screen.getByLabelText('CPF').getAttribute('inputmode')).toBe(
       'numeric',
     )
+  })
+})
+
+function PhoneForm(): React.JSX.Element {
+  const form = useForm<{ phone: string }>({ defaultValues: { phone: '' } })
+  const phone = useWatch({ control: form.control, name: 'phone' })
+
+  return (
+    <>
+      <AppField name="phone" control={form.control}>
+        <FieldMask label="Celular" mask="phone-br" />
+      </AppField>
+      <output aria-label="cru">{phone}</output>
+    </>
+  )
+}
+
+describe('FieldMask phone-br', () => {
+  it.each([
+    ['+55 97 98431-7149', '(97) 98431-7149', '97984317149'],
+    ['55 97 98431-7149', '(97) 98431-7149', '97984317149'],
+    ['(97) 98431-7149', '(97) 98431-7149', '97984317149'],
+  ])('colar %s grava o DDD certo', (pasted, shown, raw) => {
+    render(<PhoneForm />)
+    const input = screen.getByLabelText('Celular')
+
+    fireEvent.paste(input, { clipboardData: { getData: () => pasted } })
+
+    expect(input).toHaveProperty('value', shown)
+    expect(screen.getByLabelText('cru').textContent).toBe(raw)
   })
 })
