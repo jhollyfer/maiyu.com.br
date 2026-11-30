@@ -1,45 +1,25 @@
+import { PROJECT_CITIES } from '#database/data/cities.project'
+
+/** A city the seed creates: the fields of the `cities` table the owner's CRUD also takes. */
+export type SeedCity = {
+  readonly name: string
+  readonly state: string
+  readonly slug: string
+  readonly timeZone: string
+  readonly latitude: number
+  readonly longitude: number
+  readonly south: number
+  readonly west: number
+  readonly north: number
+  readonly east: number
+  /** The city `/` opens for a visitor who has none (DECISIONS.md #845); at most one. */
+  readonly isDefault?: boolean
+}
+
 /**
- * The cities the platform is born with (DECISIONS.md #390). Others enter through the owner's CRUD,
- * never here. The center is the town's; the box is the urban area the map opens on and the
- * geographic checks accept, not the municipality, whose limits reach hundreds of kilometers of
- * forest. The three towns of the Alto Solimões frontier keep the Acre clock (UTC-5), the
- * `America/Eirunepe` zone of the IANA database.
+ * The cities the platform is born with (DECISIONS.md #390): the project's list, `cities.project.ts`
+ * (DECISIONS.md #849). Others enter through the owner's CRUD, never here. The kit's own specs do not
+ * read this list: they build their cities in `tests/tenants-fixtures.ts`, so a project changes its
+ * towns without breaking them.
  */
-export const SEED_CITIES = [
-  {
-    name: 'Benjamin Constant',
-    state: 'AM',
-    slug: 'benjamin-constant',
-    timeZone: 'America/Eirunepe',
-    latitude: -4.3831,
-    longitude: -70.0311,
-    south: -4.4,
-    west: -70.06,
-    north: -4.36,
-    east: -70.0,
-  },
-  {
-    name: 'Atalaia do Norte',
-    state: 'AM',
-    slug: 'atalaia-do-norte',
-    timeZone: 'America/Eirunepe',
-    latitude: -4.3717,
-    longitude: -70.1917,
-    south: -4.39,
-    west: -70.21,
-    north: -4.35,
-    east: -70.17,
-  },
-  {
-    name: 'Tabatinga',
-    state: 'AM',
-    slug: 'tabatinga',
-    timeZone: 'America/Eirunepe',
-    latitude: -4.2525,
-    longitude: -69.9383,
-    south: -4.28,
-    west: -69.97,
-    north: -4.21,
-    east: -69.9,
-  },
-] as const
+export const SEED_CITIES: ReadonlyArray<SeedCity> = PROJECT_CITIES

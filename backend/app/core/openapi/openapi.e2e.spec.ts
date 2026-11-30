@@ -65,6 +65,13 @@ function toOpenApiPath(pattern: string): string {
   return pattern.replace(/:(\w+)/g, '{$1}')
 }
 
+/**
+ * Routes a spec registers on the global router for itself live under this reserved prefix
+ * (`/__test/...`); they are not part of the API, so the comparison skips them. Only the spec
+ * registers them: no controller or `start/routes.ts` may use the prefix.
+ */
+const TEST_ROUTE_PREFIX = '/__test/'
+
 /** Every registered operation: path and verb, without the `HEAD`s the framework generates. */
 function registeredOperations(): Array<{ path: string; method: string }> {
   const operations: Array<{ path: string; method: string }> = []
@@ -72,6 +79,7 @@ function registeredOperations(): Array<{ path: string; method: string }> {
   for (const route of Object.values(router.toJSON()).flat()) {
     const path = toOpenApiPath(route.pattern)
 
+    if (route.pattern.startsWith(TEST_ROUTE_PREFIX)) continue
     if (openapi.ignore.includes(path) || openapi.ignore.includes(route.pattern))
       continue
 
@@ -152,6 +160,34 @@ test.group('documentation > the document describes the router', () => {
       [],
       `operations with no success response described: ${silent.join(', ')}`,
     )
+  })
+
+  test('the routes behind `can()` declare the 403 the permission answers', async ({
+    assert,
+  }) => {
+    // The generator derives the 403 only from `role()`; until it reads `can()` (the batch that
+    // moves every kit route to it), each of these controllers declares it in `docs.errors`
+    // (DECISIONS.md #1165).
+    const guarded = [
+      '/administration/permission-groups',
+      '/administration/permissions',
+      '/administration/users/{id}/groups',
+    ]
+    const { paths } = await readDocument()
+    const operations = Object.entries(paths)
+      .filter(([path]) => guarded.some((prefix) => path.startsWith(prefix)))
+      .flatMap(([path, methods]) =>
+        Object.entries(methods).map(([method, operation]) => ({
+          name: `${method.toUpperCase()} ${path}`,
+          responses: Object.keys(operation.responses),
+        })),
+      )
+    const silent = operations
+      .filter((operation) => !operation.responses.includes('403'))
+      .map((operation) => operation.name)
+
+    assert.lengthOf(operations, 11)
+    assert.deepEqual(silent, [], `no 403 declared: ${silent.join(', ')}`)
   })
 
   test('each operation identifier is unique', async ({ assert }) => {

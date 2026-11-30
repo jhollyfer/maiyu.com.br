@@ -5,6 +5,7 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import { ACTIVE_STATUS } from '@maiyu/shared'
 
 import { TenantConfig } from '#config/tenant'
+import { TenantScope } from '#core/tenant-scope'
 import City from '#models/city'
 import Tenant from '#models/tenant'
 
@@ -16,7 +17,12 @@ import Tenant from '#models/tenant'
  * Runs after `city.seed.ts` (the files run in name order).
  */
 export default class extends BaseSeeder {
+  /** The system's run (`TenantScope.system`, DECISIONS.md #1010): it creates the first tenant, outside any request. */
   override async run() {
+    await TenantScope.system(() => this.populate())
+  }
+
+  private async populate(): Promise<void> {
     const { seed } = await app.container.make(TenantConfig)
 
     if (!seed) {

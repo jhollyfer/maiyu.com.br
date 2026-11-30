@@ -1,6 +1,9 @@
+import type { DateTime } from 'luxon'
+
 import {
   SessionRepository,
   type RefreshGrant,
+  type ReuseMark,
   type SessionTokens,
 } from '#repositories/session/session.repository'
 
@@ -13,8 +16,8 @@ export class SessionMemoryRepository extends SessionRepository {
   readonly issued: string[] = []
   readonly revokedAll: string[] = []
   private readonly refresh = new Map<string, RefreshGrant>()
-  /** Reuse marks, by fingerprint (here the plain value itself): the owner. */
-  private readonly consumed = new Map<string, string>()
+  /** Reuse marks, by fingerprint (here the plain value itself). */
+  private readonly consumed = new Map<string, ReuseMark>()
   private sequence = 0
 
   /** Test arrangement: a valid refresh token for the account. */
@@ -71,15 +74,18 @@ export class SessionMemoryRepository extends SessionRepository {
     return this.refresh.get(value) ?? null
   }
 
-  async consume(grant: RefreshGrant): Promise<boolean> {
+  async consume(grant: RefreshGrant, at: DateTime): Promise<boolean> {
     if (!(await this.revoke(grant.userId, grant.identifier))) return false
 
-    this.consumed.set(grant.fingerprint, grant.userId)
+    this.consumed.set(grant.fingerprint, {
+      userId: grant.userId,
+      consumedAt: at,
+    })
 
     return true
   }
 
-  async findReused(value: string): Promise<string | null> {
+  async findReused(value: string): Promise<ReuseMark | null> {
     return this.consumed.get(value) ?? null
   }
 }

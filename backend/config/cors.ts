@@ -1,6 +1,7 @@
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/cors'
 
+import { CORS_PROJECT } from '#config/cors.project'
 import env from '#start/env'
 
 /**
@@ -65,9 +66,11 @@ const corsConfig = defineConfig({
    * explicit list is what makes a new header enter by decision and not by accident.
    *
    * `content-type` and `accept` are the minimum of any JSON request;
-   * `x-request-id` is what the log correlates.
+   * `x-request-id` is what the log correlates; `idempotency-key` is what the idempotency
+   * middleware reads, and without it here a cross-origin client never gets to send it. The
+   * project's own headers come from `config/cors.project.ts`, declared and not patched in at boot.
    */
-  headers: ['content-type', 'accept', 'x-request-id'],
+  headers: ['content-type', 'accept', 'x-request-id', ...CORS_PROJECT.headers],
 
   /**
    * Response headers exposed to the browser.
@@ -95,3 +98,24 @@ const corsConfig = defineConfig({
 })
 
 export default corsConfig
+
+/**
+ * The kit's own signed routes, before the project's: the payment gateway's webhook, authenticated
+ * by its token (DECISIONS.md #922).
+ */
+const KIT_SIGNED_ROUTES: ReadonlyArray<string> = []
+
+/**
+ * The routes the origin barrier lets a signed server-to-server write through (the kit's and
+ * `CORS_PROJECT`, `config/cors.project.ts`), read here and nowhere else (`_standards/backend.md`
+ * §6.2). A class so the container hands it to `OriginMiddleware` and a spec swaps it, as
+ * `TenantConfig`.
+ */
+export class OriginConfig {
+  constructor(
+    readonly signedRoutes: ReadonlyArray<string> = [
+      ...KIT_SIGNED_ROUTES,
+      ...CORS_PROJECT.signedRoutes,
+    ],
+  ) {}
+}

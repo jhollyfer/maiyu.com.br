@@ -59,7 +59,17 @@ export default class E2eAccounts extends BaseCommand {
     return [...E2eSkeletonAccounts.roleNames, ...E2E_GROUP_NAMES]
   }
 
+  /**
+   * Across every tenant on purpose (`TenantScope.system`, DECISIONS.md #1010): the accounts and their memberships span tenants, and `ProjectE2eAccounts.link` may write through the repositories. Outside a
+   * request nothing is assumed, and a scoped read with no declaration throws.
+   */
   override async run() {
+    const { TenantScope } = await import('#core/tenant-scope')
+
+    await TenantScope.system(() => this.provision())
+  }
+
+  private async provision(): Promise<void> {
     // An allow list, not a deny list: any environment that is not one of these two (production,
     // staging, a typo) is refused. The process environment wins over `.env`, so whoever starts
     // this process decides, and the caller must not override `NODE_ENV`. The database host must

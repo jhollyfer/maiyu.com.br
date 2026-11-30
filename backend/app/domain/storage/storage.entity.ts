@@ -1,4 +1,5 @@
 import {
+  StorageTypeCatalog,
   UPLOAD_STATUS,
   left,
   right,
@@ -9,52 +10,20 @@ import {
 import type { StorageError } from './storage.errors.ts'
 
 /**
- * The signatures (magic bytes) of each accepted type: the `Content-Type` and the
- * extension are the client's declaration, and the content is what proves it
- * (_standards/backend.md §5.4). Each alternative is a list of byte sequences
- * at a position, and all of the list must match; the type matches
- * when some alternative matches.
+ * The types whose web version replaces the upload (optional block `image-processing`,
+ * DECISIONS.md #968). GIF stays out: re-encoding would drop the animation.
  */
-type Signature = {
-  readonly offset: number
-  readonly bytes: ReadonlyArray<number>
-}
+export const OPTIMIZABLE_MIMETYPES: ReadonlySet<string> = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+])
 
-const TEXT = new TextEncoder()
-
-const SIGNATURES: Readonly<
-  Record<string, ReadonlyArray<ReadonlyArray<Signature>>>
-> = {
-  'image/jpeg': [[{ offset: 0, bytes: [0xff, 0xd8, 0xff] }]],
-  'image/png': [
-    [{ offset: 0, bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] }],
-  ],
-  'image/gif': [
-    [{ offset: 0, bytes: Array.from(TEXT.encode('GIF87a')) }],
-    [{ offset: 0, bytes: Array.from(TEXT.encode('GIF89a')) }],
-  ],
-  'image/webp': [
-    [
-      { offset: 0, bytes: Array.from(TEXT.encode('RIFF')) },
-      { offset: 8, bytes: Array.from(TEXT.encode('WEBP')) },
-    ],
-  ],
-  'application/pdf': [[{ offset: 0, bytes: Array.from(TEXT.encode('%PDF-')) }]],
-  'audio/mpeg': [
-    [{ offset: 0, bytes: Array.from(TEXT.encode('ID3')) }],
-    [{ offset: 0, bytes: [0xff, 0xfb] }],
-    [{ offset: 0, bytes: [0xff, 0xf3] }],
-    [{ offset: 0, bytes: [0xff, 0xf2] }],
-  ],
-  'audio/mp4': [[{ offset: 4, bytes: Array.from(TEXT.encode('ftyp')) }]],
-  'audio/ogg': [[{ offset: 0, bytes: Array.from(TEXT.encode('OggS')) }]],
-  'audio/wav': [
-    [
-      { offset: 0, bytes: Array.from(TEXT.encode('RIFF')) },
-      { offset: 8, bytes: Array.from(TEXT.encode('WAVE')) },
-    ],
-  ],
-}
+/**
+ * The end of the key of an object that is already the web version: the state that makes the
+ * optimization idempotent without a column of its own (DECISIONS.md #968).
+ */
+const OPTIMIZED_SUFFIX = '.web.webp'
 
 export type StorageProps = {
   readonly id: string
@@ -72,12 +41,13 @@ export type StorageProps = {
    * outside a request, or whose uploader account is gone.
    */
   readonly uploadedBy: string | null
-  readonly filename: string
+  /** The object key; it moves once, to the sealed copy, on `complete` (`relocate`). */
+  filename: string
   readonly originalName: string
   readonly mimetype: string
   /** The size the client declared when opening the upload. */
   readonly size: number
-  readonly path: string
+  path: string
   status: UploadStatus
   uploadId: string | null
   readonly partSize: number | null
@@ -119,7 +89,7 @@ export class Storage {
     if (!Number.isSafeInteger(input.size) || input.size < 1)
       return left({ code: 'STORAGE_SIZE_INVALID', size: input.size })
 
-    if (!(input.mimetype in SIGNATURES))
+    if (!StorageTypeCatalog.isMimetype(input.mimetype))
       return left({
         code: 'STORAGE_TYPE_UNSUPPORTED',
         mimetype: input.mimetype,
@@ -185,6 +155,22 @@ export class Storage {
   }
 
   /**
+   * Points the row at the sealed copy of the object (DECISIONS.md #951). The
+   * single-part URL signed on `POST /storages` writes to the staged key until it
+   * expires, so what `complete` checks is a copy under a fresh key, and the row
+   * keeps that copy: a later `PUT` on the staged key changes nothing served.
+   * Only a `PENDING` file moves; a confirmed one keeps the key it was checked at.
+   */
+  relocate(key: string): Storage {
+    if (this.isUploaded()) return this
+
+    this.props.filename = key
+    this.props.path = key
+
+    return this
+  }
+
+  /**
    * Whether the file can go. `PENDING` is an upload in progress and always can: it
    * cannot be referenced. `UPLOADED` in use, no: deleting would empty
    * whatever references it with no error at all, because the keys are `SET NULL`.
@@ -197,11 +183,70 @@ export class Storage {
   }
 
   /**
-   * The start of the object matches the signature of the declared type. A type without
-   * a known signature does not confirm: the allowlist and the table go together.
+   * Whether the confirmed file still waits for its web version: a live `UPLOADED` image of a
+   * type in `OPTIMIZABLE_MIMETYPES` whose object is not the web version yet.
+   *
+   * A file an end customer sent (`customerId`) is kept byte for byte: it is what a Pix receipt is
+   * (DECISIONS.md #397, #400), and the receipt is tied to one charge by the SHA-256 of its bytes.
+   * Re-encoding it would give the same receipt a second digest, so it could pay two charges.
+   */
+  isOptimizable(): boolean {
+    return (
+      this.isUploaded() &&
+      this.props.deletedAt === null &&
+      this.props.customerId === null &&
+      OPTIMIZABLE_MIMETYPES.has(this.props.mimetype) &&
+      !this.props.path.endsWith(OPTIMIZED_SUFFIX)
+    )
+  }
+
+  /**
+   * The same file pointing to its web version, written beside the original under the original key
+   * plus `.web.webp` (`acme/t-1/abc.png` -> `acme/t-1/abc.png.web.webp`). The original is untouched
+   * until the row moves, so a read in between still gets a valid object; and the key is derived, so
+   * a run that finds the row already moved still knows which original to delete
+   * (`replacedPath`). `null` when there is nothing to optimize. The label keeps the user's name
+   * with the extension of what is now served.
+   */
+  optimized(output: { readonly size: number }, now: Date): Storage | null {
+    if (!this.isOptimizable()) return null
+
+    const path = `${this.props.path}${OPTIMIZED_SUFFIX}`
+    // The extension is what follows the last dot after the first character (`.hidden` has none).
+    const base = this.props.originalName.replace(/(?<=.)\.[^.]*$/, '')
+
+    return new Storage({
+      ...this.props,
+      filename: path,
+      path,
+      mimetype: 'image/webp',
+      originalName: `${base}.webp`,
+      size: output.size,
+      updatedAt: now,
+    })
+  }
+
+  /**
+   * The key of the original a web version replaced, derived from its own key; `null` when the file
+   * is not a web version. Deleting it is idempotent, so whoever finds the row already moved deletes
+   * it again: a deletion that failed after the row moved does not leave the GPS copy behind.
+   */
+  replacedPath(): string | null {
+    if (!this.props.path.endsWith(OPTIMIZED_SUFFIX)) return null
+
+    return this.props.path.slice(0, -OPTIMIZED_SUFFIX.length)
+  }
+
+  /**
+   * The start of the object matches the signature of the declared type: the content is what proves
+   * the type, the `Content-Type` and the extension are the client's declaration
+   * (_standards/backend.md §5.4). Each alternative is a list of byte sequences at a position, all
+   * of which must match, and the type matches when some alternative does. The table is the
+   * `shared/` catalog (`StorageTypeCatalog`, the kit's types plus the project's); a type outside
+   * it has no signature and does not confirm.
    */
   private matchesSignature(head: Uint8Array): boolean {
-    const alternatives = SIGNATURES[this.props.mimetype] ?? []
+    const alternatives = StorageTypeCatalog.signature(this.props.mimetype)
 
     return alternatives.some((rules) =>
       rules.every((rule) =>

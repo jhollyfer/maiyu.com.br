@@ -6,6 +6,8 @@ import { SessionRepository } from '#repositories/session/session.repository'
 import { UnitOfWork } from '#repositories/unit-of-work/unit-of-work'
 import { MemoryUnitOfWork } from '#repositories/unit-of-work/unit-of-work.memory'
 import { UserRepository } from '#repositories/user/user.repository'
+import { ClockContract } from '#services/clock/clock.contract'
+import { ClockFake } from '#services/clock/clock.fake'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
 import { insideHttpContext } from '#tests/http-context-fixtures'
@@ -20,13 +22,15 @@ const GRANT = { userId: USER_ID, identifier: '7' }
 async function setup() {
   const doubles = identityDoubles()
   doubles.sessions.withRefresh('refresh-ok', GRANT)
+  const clock = new ClockFake()
   const useCase = await makeWithMemory(AuthenticationSessionRefreshUseCase, [
     [UserRepository, doubles.users],
     [SessionRepository, doubles.sessions],
     [UnitOfWork, new MemoryUnitOfWork()],
+    [ClockContract, clock],
   ])
 
-  return { ...doubles, useCase }
+  return { ...doubles, clock, useCase }
 }
 
 test.group('authentication/sessions > refresh (unit)', (group) => {
@@ -46,15 +50,18 @@ test.group('authentication/sessions > refresh (unit)', (group) => {
     assert.deepEqual(sessions.issued, [USER_ID])
   })
 
-  test('when a consumed refresh comes back, revokes the whole family and is 401 AUTHENTICATION_REQUIRED', async ({
+  test('when a consumed refresh comes back after the grace, revokes the whole family and is 401 AUTHENTICATION_REQUIRED', async ({
     assert,
   }) => {
-    const { users, sessions, useCase } = await setup()
+    const { users, sessions, clock, useCase } = await setup()
     await seedUser(users)
     await sessions.issue(USER_ID)
     const rotated = rightOf(
       await useCase.execute({ refreshToken: 'refresh-ok' }),
     )
+    clock.advance({
+      seconds: AuthenticationSessionRefreshUseCase.REUSE_GRACE_SECONDS + 1,
+    })
 
     const replay = await useCase.execute({ refreshToken: 'refresh-ok' })
 
@@ -65,6 +72,28 @@ test.group('authentication/sessions > refresh (unit)', (group) => {
     assert.deepEqual(sessions.revokedAll, [USER_ID])
     assert.equal(sessions.liveRefresh(USER_ID), 0)
     assert.isNull(await sessions.readRefresh(rotated.refreshToken))
+  })
+
+  test('when the spent refresh comes back inside the grace (the other tab), is 401 and the family stays', async ({
+    assert,
+  }) => {
+    const { users, sessions, clock, useCase } = await setup()
+    await seedUser(users)
+    const rotated = rightOf(
+      await useCase.execute({ refreshToken: 'refresh-ok' }),
+    )
+    clock.advance({
+      seconds: AuthenticationSessionRefreshUseCase.REUSE_GRACE_SECONDS,
+    })
+
+    const late = await useCase.execute({ refreshToken: 'refresh-ok' })
+
+    assert.deepInclude(late.value, {
+      status: 401,
+      code: 'AUTHENTICATION_REQUIRED',
+    })
+    assert.deepEqual(sessions.revokedAll, [])
+    assert.isNotNull(await sessions.readRefresh(rotated.refreshToken))
   })
 
   test('a valid refresh rotates without revoking the other sessions', async ({
@@ -103,16 +132,20 @@ test.group('authentication/sessions > refresh (unit)', (group) => {
   test('a rotation committed between the two reads is still caught as reuse', async ({
     assert,
   }) => {
-    const { users, sessions, useCase } = await setup()
+    const { users, sessions, clock, useCase } = await setup()
     await seedUser(users)
     const readRefresh = sessions.readRefresh.bind(sessions)
     let parallel = ''
     sessions.readRefresh = async (value) => {
-      // Another request with the same token rotates and commits before this read.
+      // Another request with the same token rotates and commits before this read, and this
+      // one is a copy presented past the grace: the mark must still be found.
       sessions.readRefresh = readRefresh
       parallel = rightOf(
         await useCase.execute({ refreshToken: value }),
       ).refreshToken
+      clock.advance({
+        seconds: AuthenticationSessionRefreshUseCase.REUSE_GRACE_SECONDS + 1,
+      })
       return readRefresh(value)
     }
 

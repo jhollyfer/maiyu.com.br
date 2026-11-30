@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   applySetCookie,
+  inboundCookie,
   mergeCookieHeader,
   requestScope,
   runInRequestScope,
@@ -36,6 +37,40 @@ describe('mergeCookieHeader', () => {
       mergeCookieHeader(undefined, ['access-token=s:abc==.hmac; Path=/']),
     ).toBe('access-token=s:abc==.hmac')
   })
+
+  /** The API deletes a cookie with an expired `Set-Cookie`; the replay must not send it empty (#896). */
+  it('drops the pair the API deleted with Max-Age=0', () => {
+    expect(
+      mergeCookieHeader('access-token=s:old.aaa; other=1', [
+        'access-token=; Path=/; HttpOnly; Max-Age=0',
+      ]),
+    ).toBe('other=1')
+  })
+
+  it('drops the pair the API deleted with an Expires in the past', () => {
+    expect(
+      mergeCookieHeader('refresh-token=s:old.ccc; other=1', [
+        'refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+      ]),
+    ).toBe('other=1')
+  })
+
+  it('Max-Age wins over Expires, as RFC 6265 says', () => {
+    expect(
+      mergeCookieHeader(undefined, [
+        'access-token=s:new.bbb; Max-Age=60; Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+      ]),
+    ).toBe('access-token=s:new.bbb')
+  })
+
+  it('keeps a cookie whose Expires is in the future or unreadable', () => {
+    expect(
+      mergeCookieHeader(undefined, [
+        'a=1; Expires=Fri, 01 Jan 2100 00:00:00 GMT',
+        'b=2; Expires=not-a-date',
+      ]),
+    ).toBe('a=1; b=2')
+  })
 })
 
 describe('applySetCookie', () => {
@@ -51,6 +86,35 @@ describe('applySetCookie', () => {
 
   it('when the response has no Set-Cookie, it answers the incoming header', () => {
     expect(applySetCookie('other=1', new Response(null))).toBe('other=1')
+  })
+
+  it('makes the rotated cookies available to subsequent queries of that document only', async () => {
+    function visitor(mark: string) {
+      return runInRequestScope(async () => {
+        const input = `access-token=old-${mark}; refresh-token=prev-${mark}; locale=pt-br`
+        const response = new Response()
+        response.headers.append(
+          'set-cookie',
+          `access-token=new-${mark}; Path=/`,
+        )
+        response.headers.append(
+          'set-cookie',
+          `refresh-token=next-${mark}; Path=/`,
+        )
+
+        const replay = applySetCookie(input, response)
+        await Promise.resolve()
+
+        return { replay, nextQuery: inboundCookie() }
+      })
+    }
+    const [first, second] = await Promise.all([visitor('a'), visitor('b')])
+
+    const cookieA = 'access-token=new-a; refresh-token=next-a; locale=pt-br'
+    const cookieB = 'access-token=new-b; refresh-token=next-b; locale=pt-br'
+    expect(first).toEqual({ replay: cookieA, nextQuery: cookieA })
+    expect(second).toEqual({ replay: cookieB, nextQuery: cookieB })
+    expect(inboundCookie()).toBeUndefined()
   })
 })
 

@@ -25,7 +25,17 @@ export default class DemoPurgeCommand extends BaseCommand {
   @flags.boolean({ description: 'Only say what would be deleted' })
   declare dryRun: boolean
 
+  /**
+   * Across every tenant on purpose (`TenantScope.system`, DECISIONS.md #1010): the demo spans its tenants, and `DemoProject.purge` may read through the repositories. Outside a
+   * request nothing is assumed, and a scoped read with no declaration throws.
+   */
   override async run() {
+    const { TenantScope } = await import('#core/tenant-scope')
+
+    await TenantScope.system(() => this.purge())
+  }
+
+  private async purge(): Promise<void> {
     if (this.dryRun) {
       const { tenants, files, accounts } = await DemoPurge.preview()
       this.logger.info(

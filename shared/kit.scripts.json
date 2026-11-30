@@ -1,0 +1,12 @@
+{
+  "build": "tsc -p tsconfig.build.json",
+  "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+  "lint": "eslint . --max-warnings 0 && pnpm lint:notice",
+  "lint:notice": "eslint . --config eslint.notice.config.js",
+  "format": "prettier --write .",
+  "format:check": "prettier --check .",
+  "typecheck": "tsc --noEmit",
+  "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test:unit",
+  "test:unit": "vitest run",
+  "test:changed": "vitest run --changed origin/main"
+}

@@ -7,12 +7,7 @@ import type { Infer } from '#core/validator'
  */
 const cityFields = {
   name: vine.string().trim().minLength(1).maxLength(120),
-  state: vine
-    .string()
-    .trim()
-    .minLength(2)
-    .maxLength(2)
-    .regex(/^[A-Z]{2}$/),
+  state: Rule.uf(),
   slug: Rule.slug(),
   timeZone: Rule.timeZone(),
   latitude: vine.number().min(-90).max(90),
@@ -21,6 +16,7 @@ const cityFields = {
   west: vine.number().min(-180).max(180),
   north: vine.number().min(-90).max(90),
   east: vine.number().min(-180).max(180),
+  isDefault: vine.boolean().optional(),
 }
 
 export const CitiesCreateValidator = vine.create(cityFields)

@@ -6,7 +6,10 @@ import { StorageRepository } from '#repositories/storage/storage.repository'
 import { StorageContract } from '#services/storage/storage.contract'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 import {
   FILE_ID,
   storageDoubles,
@@ -24,6 +27,7 @@ async function setup() {
 }
 
 test.group('storages/files > download (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('returns the signed URL with the original name', async ({ assert }) => {

@@ -12,12 +12,14 @@ import * as React from 'react'
  * markup, and markup goes by slot.
  */
 export type ImageFieldContextValue = {
-  /** The image to show: the freshly uploaded one, or the one already saved. */
+  /** The image to show: the file just chosen (a local object URL), or the one already saved. */
   shown: string | null | undefined
   /** Is there anything to remove? Governs whether the remove button appears. */
   hasImage: boolean
   /** Is the file uploading? Locks both buttons and swaps the icon for a spinner. */
   isPending: boolean
+  /** The percentage the upload in flight last reported; `null` outside one or before the first report. */
+  progress: number | null
   /** Opens the native file picker, which is hidden inside `ImageField`. */
   openPicker: () => void
   /** Points the field at `null` and deletes the orphan, if any. */

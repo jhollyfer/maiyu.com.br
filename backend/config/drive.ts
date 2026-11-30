@@ -22,6 +22,23 @@ import env from '#start/env'
 export const bucket = env.get('STORAGE_BUCKET')
 
 /**
+ * How long, in milliseconds, opening the connection to the bucket may take. Five seconds is
+ * far above a healthy handshake, even between regions, and short enough that a bucket that does
+ * not answer frees the request instead of holding it.
+ */
+export const CONNECTION_TIMEOUT = 5_000
+
+/**
+ * How long, in milliseconds, one call to the bucket may take from the request until the response
+ * headers arrive, sending the request body included: in `@smithy/node-http-handler` the timer starts
+ * with the request and is cleared when the response comes in (after the body was written), so it does
+ * not cover reading the response body (a `GetObject` stream). Two minutes, and not seconds: a server
+ * side copy of a large object (the sealed copy of the single-part upload) only answers when it ends,
+ * and an upload of the processed image sends its whole body inside the window.
+ */
+export const REQUEST_TIMEOUT = 120_000
+
+/**
  * The bucket connection, exported because it has **two** consumers: the
  * FlyDrive below, and the `MultipartService`, which talks to the AWS SDK
  * directly - FlyDrive does not expose multipart (`CreateMultipartUpload` and company).
@@ -44,6 +61,22 @@ export const clientConfig: S3ClientConfig = {
   // the bucket checks it against that value and refuses the `PUT`. With `WHEN_REQUIRED`
   // the checksum only enters where the operation requires it, and none of ours does.
   requestChecksumCalculation: 'WHEN_REQUIRED',
+
+  // Every call to the bucket has a time ceiling (`_standards/backend.md` §5.3, §5.4). The SDK
+  // default is **no timeout** (`connectionTimeout` and `requestTimeout` are 0 in
+  // `NodeHttpHandlerOptions`), so a slow or hung bucket would hold the request and the socket pool
+  // until the process fell over. The options object is the short form of `requestHandler`, which the
+  // client turns into its `NodeHttpHandler` (_doc-lib/aws-sdk-s3.md#supplemental-docs/CLIENTS,
+  // https://github.com/aws/aws-sdk-js-v3/blob/main/supplemental-docs/CLIENTS.md, "Node.js
+  // `requestHandler`"); it lives here, and not as a `signal` per `send`, because this one object is
+  // shared and FlyDrive takes no signal per call (_doc-lib/flydrive.md#services/s3).
+  requestHandler: {
+    connectionTimeout: CONNECTION_TIMEOUT,
+    requestTimeout: REQUEST_TIMEOUT,
+    // Without it, exceeding `requestTimeout` only logs a warning and the call keeps waiting
+    // (`NodeHttpHandlerOptions.throwOnRequestTimeout`); with it, the call rejects with `TimeoutError`.
+    throwOnRequestTimeout: true,
+  },
 }
 
 /**
@@ -54,10 +87,10 @@ export const clientConfig: S3ClientConfig = {
  * leaving an address in circulation - a copied link expires before serving whoever
  * should not see it.
  *
- * The cost is the cache: the URL changes on every read, and the CDN does not reuse it. On a
- * page with many images that weighs, and the way out, if it does, is to round the
- * signing date to the hour slice - the URL stays stable inside the window and
- * becomes cacheable again, without changing the security model.
+ * It is also the signing window: `StorageService.signedUrl` signs with the date rounded down to
+ * a multiple of this period, so every read inside the window gets the same URL and the browser
+ * and the CDN reuse the cached image (`_standards/backend.md` §5.4). The URL expires at the end
+ * of the next window, so it always lives between one and two periods.
  *
  * **This value has a counterpart in the frontend, and nothing links the two.** The signed
  * `url` travels inside the response, so the client cache stores it along: a query
@@ -67,7 +100,8 @@ export const clientConfig: S3ClientConfig = {
  * TTL, or raising that one, requires touching both - which is why the number is
  * written in both places instead of only here.
  */
-export const URL_TTL = '15 mins'
+/** In seconds, the unit of the presigner's `expiresIn`. */
+export const URL_TTL = 15 * 60
 
 /**
  * The per-file ceiling, in bytes. It comes from the environment and has no default: without the

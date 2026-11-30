@@ -1,0 +1,11 @@
+{
+  "not_found": "Group not found",
+  "ceiling": "You cannot create, change or assign a group with a permission you do not hold",
+  "self_lock": "You cannot take the management of accounts or groups from your own account",
+  "system": "A system group cannot be archived",
+  "sign_up": "The sign-up group does not receive the management of accounts or groups",
+  "already_archived": "The group is already archived",
+  "not_archived": "The group is not archived",
+  "slug_taken": "A group with this slug already exists",
+  "slug_taken_field": "This slug already belongs to another group."
+}

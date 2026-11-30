@@ -1,44 +1,18 @@
-import { AuthorizationResponse, BasePolicy } from '@adonisjs/bouncer'
-
 import { STAFF_USER_ROLES, type Actor } from '@maiyu/shared'
 
 import { TenantScope } from '#core/tenant-scope'
+import PermissionPolicy from '#policies/permission-policy.base'
 
 /**
- * Policy base: the two denials the API returns, each with a stable `code` and a
- * translation key (`<module>.<fact_snake>`, the `code` is never the key,
- * `_standards/i18n.md` §3).
- *
- * The policy passes the translation key (`<module>.<fact_snake>`, DECISIONS.md #334) and the
- * `code`, and does not translate: `app/exceptions/handler.ts` translates the key in the request
- * language (#346). Bouncer's `AuthorizationResponse` carries a message, a status and a
- * translation identifier: the key goes in `.t()`, which the doc reserves for this, and the
- * `code` in the message, which the doc makes the fallback when the translation is missing
- * (_doc-lib/adonisjs.md#guides/auth/authorization, https://docs.adonisjs.com/guides/auth/authorization,
- * "When your application uses @adonisjs/i18n"). A key missing in a language thus shows the
- * code, never text in another language, and `lang.unit.spec.ts` keeps the keys complete.
- *
- * - `hidden`: the record's existence is a secret. A missing record and a record
- *   the `actor` cannot reach answer **the same** (same status, `code` and
- *   message), so the response does not allow enumerating ids
- *   (`_standards/backend.md` §4.6).
- * - `forbidden`: the `actor` sees the record and cannot act on it.
- *
- * The tenant checks (DECISIONS.md #390) read the `actor`'s active membership through
- * `TenantScope`, the same rule the repository base filters by: a record of another tenant is
- * `hidden`, and a parent tenant reads its children's records and never writes them. The end
- * customer (no membership) owns the rows of customer tables whose `customer_id` is its own
- * (`ownsRow`, DECISIONS.md #397).
+ * The tenant checks over `PermissionPolicy` (DECISIONS.md #390), until the kit's tenant leaves in
+ * batch 7 (DECISIONS.md #1050): the denials (`hidden`, `forbidden`) and `allows` come from the base.
+ * They read the `actor`'s active membership through `TenantScope`, the same rule the repository base
+ * filters by: a record of another tenant is `hidden`, and a parent tenant reads its children's
+ * records and never writes them. The end customer (no membership) owns the rows of customer tables
+ * whose `customer_id` is its own (`ownsRow`, DECISIONS.md #397). A new policy extends
+ * `PermissionPolicy`, not this one.
  */
-export default abstract class SessionScopedPolicy extends BasePolicy {
-  protected hidden(code: string, key: string): AuthorizationResponse {
-    return AuthorizationResponse.deny(code, 404).t(key)
-  }
-
-  protected forbidden(code: string, key: string): AuthorizationResponse {
-    return AuthorizationResponse.deny(code, 403).t(key)
-  }
-
+export default abstract class SessionScopedPolicy extends PermissionPolicy {
   /** Whether the record's tenant is one the `actor` reads: its own or a child. */
   protected readsTenant(actor: Actor, tenantId: string | null): boolean {
     return TenantScope.ofAccess(actor).canRead(tenantId)

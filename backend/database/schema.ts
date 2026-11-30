@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CitySchema extends BaseModel {
-  static $columns = ['createdAt', 'east', 'id', 'latitude', 'longitude', 'name', 'north', 'slug', 'south', 'state', 'timeZone', 'updatedAt', 'west'] as const
+  static $columns = ['createdAt', 'east', 'id', 'isDefault', 'latitude', 'longitude', 'name', 'north', 'slug', 'south', 'state', 'timeZone', 'updatedAt', 'west'] as const
   $columns = CitySchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -41,6 +41,8 @@ export class CitySchema extends BaseModel {
   declare east: number
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare isDefault: boolean
   @column()
   declare latitude: number
   @column()
@@ -70,7 +72,7 @@ export class ConsumedRefreshTokenSchema extends BaseModel {
   declare createdAt: DateTime
   @column.dateTime()
   declare expiresAt: DateTime | null
-  @column()
+  @column({ serializeAs: null })
   declare hash: string
   @column({ isPrimary: true })
   declare id: string
@@ -112,10 +114,115 @@ export class EmailChangeSchema extends BaseModel {
   declare expiresAt: DateTime
   @column()
   declare newEmail: string
-  @column()
+  @column({ serializeAs: null })
   declare tokenHash: string
   @column({ isPrimary: true })
   declare userId: string
+}
+
+export class PermissionGroupPermissionSchema extends BaseModel {
+  static $columns = ['groupId', 'permissionSlug'] as const
+  $columns = PermissionGroupPermissionSchema.$columns
+  @column({ isPrimary: true })
+  declare groupId: string
+  @column()
+  declare permissionSlug: string
+}
+
+export class PermissionGroupSchema extends BaseModel {
+  static $columns = ['createdAt', 'deletedAt', 'description', 'grantedByDefault', 'id', 'name', 'slug', 'system', 'updatedAt'] as const
+  $columns = PermissionGroupSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare description: string | null
+  @column()
+  declare grantedByDefault: any
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare name: string
+  @column()
+  declare slug: string
+  @column()
+  declare system: boolean
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class PermissionSchema extends BaseModel {
+  static $columns = ['createdAt', 'slug'] as const
+  $columns = PermissionSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare slug: string
+}
+
+export class QueueJobSchema extends BaseModel {
+  static $columns = ['acquiredAt', 'data', 'dedupAt', 'dedupId', 'dedupTtl', 'error', 'executeAt', 'finishedAt', 'id', 'queue', 'score', 'status', 'workerId'] as const
+  $columns = QueueJobSchema.$columns
+  @column()
+  declare acquiredAt: bigint | number | null
+  @column()
+  declare data: string
+  @column()
+  declare dedupAt: bigint | number | null
+  @column()
+  declare dedupId: string | null
+  @column()
+  declare dedupTtl: bigint | number | null
+  @column()
+  declare error: string | null
+  @column()
+  declare executeAt: bigint | number | null
+  @column()
+  declare finishedAt: bigint | number | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare queue: string
+  @column()
+  declare score: bigint | number | null
+  @column()
+  declare status: string
+  @column()
+  declare workerId: string | null
+}
+
+export class QueueScheduleSchema extends BaseModel {
+  static $columns = ['createdAt', 'cronExpression', 'everyMs', 'fromDate', 'id', 'lastRunAt', 'name', 'nextRunAt', 'payload', 'runCount', 'runLimit', 'status', 'timezone', 'toDate'] as const
+  $columns = QueueScheduleSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare cronExpression: string | null
+  @column()
+  declare everyMs: bigint | number | null
+  @column()
+  declare fromDate: bigint | number | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare lastRunAt: bigint | number | null
+  @column()
+  declare name: string
+  @column()
+  declare nextRunAt: bigint | number | null
+  @column()
+  declare payload: string
+  @column()
+  declare runCount: number
+  @column()
+  declare runLimit: number | null
+  @column()
+  declare status: string
+  @column()
+  declare timezone: string
+  @column()
+  declare toDate: bigint | number | null
 }
 
 export class RateLimitSchema extends BaseModel {
@@ -204,6 +311,17 @@ export class TenantSchema extends BaseModel {
   declare type: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class UserGroupSchema extends BaseModel {
+  static $columns = ['createdAt', 'groupId', 'userId'] as const
+  $columns = UserGroupSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare groupId: string
+  @column({ isPrimary: true })
+  declare userId: string
 }
 
 export class UserSchema extends BaseModel {

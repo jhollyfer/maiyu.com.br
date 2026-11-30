@@ -18,6 +18,13 @@ const badgeVariants = cva(
         ghost:
           'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
         link: 'text-primary underline-offset-4 hover:underline',
+        // casa: info variant beside success and warning
+        info: 'bg-info/10 text-info-foreground focus-visible:ring-info/20 dark:bg-info/20 [a]:hover:bg-info/20',
+        // casa: success and warning variants for status badges
+        success:
+          'bg-success/10 text-success-foreground focus-visible:ring-success/20 dark:bg-success/20 [a]:hover:bg-success/20',
+        warning:
+          'bg-warning/20 text-warning-foreground focus-visible:ring-warning/30 dark:bg-warning/15 [a]:hover:bg-warning/30',
       },
     },
     defaultVariants: {

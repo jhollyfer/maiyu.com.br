@@ -1,5 +1,7 @@
 import * as React from 'react'
 
+import { uuid } from '#/lib/uuid'
+
 export type UploadStatus =
   'pending' | 'uploading' | 'complete' | 'error' | 'cancelled'
 
@@ -121,7 +123,7 @@ export function useUploadQueue<TValue>({
     if (files.length === 0) return
 
     const next: Array<UploadItem<TValue>> = files.map((file) => ({
-      id: crypto.randomUUID(),
+      id: uuid(),
       file,
       name: file.name,
       size: file.size,

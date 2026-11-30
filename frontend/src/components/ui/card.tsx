@@ -1,5 +1,7 @@
 import * as React from 'react'
 import { cn } from '#/lib/cn'
+// casa: `CardTitle` takes `render` (a heading where the outline asks)
+import { useRender } from '@base-ui/react/use-render'
 
 function Card({
   className,
@@ -32,9 +34,24 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
+// casa: the element `render` picks, `div` by default (DECISIONS.md #861)
+function CardTitleElement({
+  render,
+  ...props
+}: useRender.ComponentProps<'div'>): React.ReactElement {
+  return useRender({ defaultTagName: 'div', render, props })
+}
+
+// casa: `render={<h2 />}` makes the title a heading; without it the registry's `div` stays
+function CardTitle({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<'div'>) {
   return (
-    <div
+    <CardTitleElement
+      // casa: the heading level the screen asked for, `div` without it
+      render={render}
       data-slot="card-title"
       className={cn(
         'text-base leading-snug font-medium group-data-[size=sm]/card:text-sm',

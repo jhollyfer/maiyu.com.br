@@ -5,6 +5,16 @@
  * drifted (one grouped by rule, another by kind of change, a third by section).
  */
 
+/**
+ * A doc decision a rule enforces (`_standards/tooling.md` §11.1): the id of the bullet (`lucid#4`),
+ * where it lives in `_doc-lib/` (`_doc-lib/lucid.md#configuration`) and the official page.
+ */
+export type DocCitation = {
+  readonly id: string
+  readonly doc: string
+  readonly url: string
+}
+
 /** One finding: where, which rule of the catalog, which section of the standard it applies, and why. */
 export type Finding = {
   readonly file: string
@@ -12,6 +22,8 @@ export type Finding = {
   readonly rule: string
   readonly section: string
   readonly message: string
+  /** The doc decisions the rule enforces, when it is one: printed under the finding. */
+  readonly doc?: ReadonlyArray<DocCitation>
 }
 
 export class CheckReport {
@@ -44,9 +56,18 @@ export class CheckReport {
       for (const finding of list) {
         write(`    ${finding.file}:${finding.line}`)
         write(`        [${finding.rule}] ${finding.message}`)
+        for (const cite of finding.doc ?? [])
+          write(`        ${CheckReport.cite(cite)}`)
       }
     }
 
     return 1
+  }
+
+  /** The line that takes the reader from the finding to the contract: id, `_doc-lib` entry, official URL. */
+  static cite(cite: DocCitation): string {
+    const where = [cite.doc, cite.url].filter(Boolean).join('  ')
+
+    return `doc ${cite.id}  ${where}`
   }
 }

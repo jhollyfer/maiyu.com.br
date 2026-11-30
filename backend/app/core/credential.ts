@@ -1,4 +1,6 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { timingSafeEqual } from 'node:crypto'
+
+import { TokenDigest } from '#core/token-digest'
 
 /**
  * What a public credential points to (DECISIONS.md #583): the tenant it belongs to and the row it
@@ -57,19 +59,14 @@ export class Credential {
 
 const DIGEST_BYTES = 32
 /** What a miss compares against, so a credential that does not exist costs the same comparison. */
-const PLACEHOLDER = createHash('sha256').update('no credential').digest()
+const PLACEHOLDER = Buffer.from(TokenDigest.of('no credential'), 'hex')
 
 /**
  * A credential that is a secret (the invite token, `<locator>.<secret>`): the locator is stored in
- * clear and finds the row, the secret is stored only as its SHA-256 and compared in constant time.
- * A fast hash is right here: the secret is long and random, so there is nothing to brute-force that
- * a slow hash would protect (that is for passwords).
+ * clear and finds the row, the secret is stored only as its `TokenDigest` and compared in constant
+ * time.
  */
 export class CredentialSecret {
-  static digest(secret: string): string {
-    return createHash('sha256').update(secret).digest('hex')
-  }
-
   /** `null` unless the token has exactly a locator and a secret. */
   static split(raw: string): { locator: string; secret: string } | null {
     if (raw.length > Credential.MAX) return null
@@ -88,7 +85,7 @@ export class CredentialSecret {
    */
   static matches(secret: string, storedHash: string | null): boolean {
     const stored = Buffer.from(storedHash ?? '', 'hex')
-    const actual = Buffer.from(CredentialSecret.digest(secret), 'hex')
+    const actual = Buffer.from(TokenDigest.of(secret), 'hex')
     if (stored.length !== DIGEST_BYTES) {
       timingSafeEqual(actual, PLACEHOLDER)
 

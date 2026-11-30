@@ -13,6 +13,7 @@ const FIELDS: CityFields = {
   west: -70.06,
   north: -4.36,
   east: -70.0,
+  isDefault: false,
 }
 
 const NOW = new Date('2026-11-11T12:00:00Z')

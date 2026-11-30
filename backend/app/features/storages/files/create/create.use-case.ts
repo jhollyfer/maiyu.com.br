@@ -11,14 +11,14 @@ import {
   type StoragesFileUploadResponse,
 } from '@maiyu/shared'
 
-import { FileRefusal } from '../_shared.file-refusal.ts'
-import { FilePresenter } from '../files.presenter.ts'
-
 import { TenantScope } from '#core/tenant-scope'
 import { Storage } from '#domain/storage/storage.entity'
 import HTTPException from '#exceptions/http.exception'
+import { FileRefusal } from '#features/_shared.file-refusal'
+import { FilePresenter } from '#features/_shared.file.presenter'
 import { UploadParts } from '#features/storages/_shared.parts'
 import { StorageRepository } from '#repositories/storage/storage.repository'
+import { TenantRepository } from '#repositories/tenant/tenant.repository'
 import {
   MultipartContract,
   PART_SIZE,
@@ -58,6 +58,7 @@ export default class StoragesFileCreateUseCase {
     private readonly bucket: StorageContract,
     private readonly multipart: MultipartContract,
     private readonly storages: StorageRepository,
+    private readonly tenants: TenantRepository,
     private readonly i18n: I18n,
   ) {}
 
@@ -65,22 +66,25 @@ export default class StoragesFileCreateUseCase {
     // The file belongs to the tenant the request writes in (DECISIONS.md #390), and an end customer's
     // to the store the URL names, owned by the customer (DECISIONS.md #397). An account with no
     // membership and no tenant in the URL opens no upload (only the platform owner writes tenant-less).
-    const target = TenantScope.customerTargetOf()
-    if (!target)
-      return left(
-        HTTPException.Forbidden(
-          this.i18n.t('errors.access_denied'),
-          'TENANT_REQUIRED',
-        ),
-      )
-
-    const key = this.bucket.key(payload.mimetype, target.tenantId)
-    const totalParts = UploadParts.count(payload.size, PART_SIZE)
-
-    let uploadId: string | null = null
-    let parts: Array<PresignedPart> = []
+    let multipartUpload: { key: string; id: string } | null = null
 
     try {
+      const target = TenantScope.customerTargetOf()
+      let tenant = null
+      if (target?.tenantId)
+        tenant = await this.tenants.findById(target.tenantId)
+      if (!target || (target.tenantId !== null && !tenant))
+        return left(
+          HTTPException.Forbidden(
+            this.i18n.t('errors.access_denied'),
+            'TENANT_REQUIRED',
+          ),
+        )
+
+      const key = this.bucket.key(payload.mimetype, tenant?.snapshot() ?? null)
+      const totalParts = UploadParts.count(payload.size, PART_SIZE)
+      let parts: Array<PresignedPart> = []
+
       if (totalParts <= 1) {
         parts = [
           {
@@ -95,7 +99,8 @@ export default class StoragesFileCreateUseCase {
       }
 
       if (totalParts > 1) {
-        uploadId = await this.multipart.initiate(key, payload.mimetype)
+        const uploadId = await this.multipart.initiate(key, payload.mimetype)
+        multipartUpload = { key, id: uploadId }
         parts = await this.multipart.signParts(
           key,
           uploadId,
@@ -110,6 +115,7 @@ export default class StoragesFileCreateUseCase {
           ),
         )
       }
+      const uploadId = multipartUpload?.id ?? null
 
       const opened = Storage.open({
         id: randomUUID(),
@@ -156,7 +162,8 @@ export default class StoragesFileCreateUseCase {
       // The multipart may have been opened before the row failed. Without this
       // abort it hangs in the bucket forever: orphan parts do not
       // show up in the object listing and keep being billed.
-      if (uploadId) await this.abortQuietly(key, uploadId)
+      if (multipartUpload)
+        await this.abortQuietly(multipartUpload.key, multipartUpload.id)
 
       return left(
         HTTPException.InternalServerError(

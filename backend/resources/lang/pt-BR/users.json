@@ -1,0 +1,12 @@
+{
+  "not_found": "Conta não encontrada",
+  "privileged": "Você não pode alterar uma conta com papel igual ou acima do seu",
+  "self": "Você não pode alterar o papel, o status nem arquivar a própria conta",
+  "role_forbidden": "Você não pode conceder este papel",
+  "already_archived": "A conta já está arquivada",
+  "not_archived": "A conta não está arquivada",
+  "email_taken": "Já existe uma conta com este e-mail",
+  "email_taken_field": "Este e-mail já é de outra conta.",
+  "phone_taken": "Já existe uma conta com este celular",
+  "phone_taken_field": "Este celular já é de outra conta."
+}

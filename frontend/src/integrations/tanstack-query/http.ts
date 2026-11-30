@@ -41,6 +41,8 @@ export type HTTPErrorBody = {
   status: number
   code: string
   errors?: Record<string, string>
+  /** Segundos até o limite liberar, do cabeçalho `Retry-After` do 429. */
+  retryAfter?: number
 }
 
 /** Os status que mudam o comportamento da tela; o resto cai na faixa `>= 500`. */
@@ -83,6 +85,10 @@ export const HTTPErrorCode = {
   STORAGE_SIZE_MISMATCH: 'STORAGE_SIZE_MISMATCH',
   /** Local: falha de rede normalizada. */
   NETWORK_ERROR: 'NETWORK_ERROR',
+  /** Local: o prazo da chamada (`timeout`) venceu antes da resposta. */
+  REQUEST_TIMEOUT: 'REQUEST_TIMEOUT',
+  /** Local: quem chamou cancelou pelo `signal` (query obsoleta, upload cancelado). */
+  REQUEST_ABORTED: 'REQUEST_ABORTED',
   /** Local: resposta de erro sem corpo JSON válido (proxy, HTML de erro). */
   UNKNOWN_ERROR: 'UNKNOWN_ERROR',
   /** Local: o corpo de sucesso não confere com o schema `...Response` de `shared/`. */
@@ -93,16 +99,19 @@ export class HTTPError extends Error {
   readonly status: number
   readonly code: string
   readonly errors?: Record<string, string>
+  /** Segundos até o limite liberar (`Retry-After` do 429); `undefined` quando a API não disse. */
+  readonly retryAfter?: number
 
   constructor(body: HTTPErrorBody) {
     super(body.message)
     // O status vai no `name`, e não no `message` (que a tela lê): o `console.error` do router no
     // erro de um `loader` imprime `<name>: <message>`, e é por esse prefixo que o E2E casa o log com
-    // o 5xx que o spec declarou (`e2e/support/expected-api-errors.ts`), sem corpo nem dado do usuário.
+    // o 5xx que o spec declarou (`e2e/support/error-collector.ts`), sem corpo nem dado do usuário.
     this.name = `HTTPError ${body.status}`
     this.status = body.status
     this.code = body.code
     this.errors = body.errors
+    this.retryAfter = body.retryAfter
   }
 
   /** Erro atribuível a campos do payload: 422 com `errors` preenchido. */
@@ -150,10 +159,12 @@ export class HTTPError extends Error {
     if (error instanceof HTTPError) return error
 
     if (!isTuyauError(error) || error.kind === 'network') {
+      const failure = transportFailure(error)
+
       return new HTTPError({
-        message: m.kit_error_network(),
+        message: failure.message(),
         status: HTTPStatus.NETWORK,
-        code: HTTPErrorCode.NETWORK_ERROR,
+        code: failure.code,
       })
     }
 
@@ -164,6 +175,7 @@ export class HTTPError extends Error {
       status: body.status ?? error.status ?? HTTPStatus.INTERNAL_SERVER_ERROR,
       code: body.code ?? HTTPErrorCode.UNKNOWN_ERROR,
       errors: body.errors,
+      retryAfter: retryAfterSeconds(error.rawResponse),
     })
   }
 }
@@ -178,10 +190,47 @@ export type MutationProps<TData, TPayload> = Omit<
   'mutationFn'
 >
 
+type TransportFailure = {
+  readonly code: string
+  readonly message: () => string
+}
+
+const NETWORK_FAILURE: TransportFailure = {
+  code: HTTPErrorCode.NETWORK_ERROR,
+  message: () => m.kit_error_network(),
+}
+
+/**
+ * As duas falhas sem resposta que não são "o servidor está fora", pelo `name` da causa que o
+ * Tuyau guarda no `TuyauNetworkError`: o `TimeoutError` do Ky quando o prazo vence
+ * (https://github.com/sindresorhus/ky#timeouterror) e o `AbortError` do `fetch` quando o `signal`
+ * de quem chamou aborta. O status continua `0` nas duas: `isServerError`, o `retry` das queries e
+ * o "tentar de novo" não mudam; só o `code` e a frase (`DECISIONS.md` #1210).
+ */
+const TRANSPORT_FAILURES: Record<string, TransportFailure | undefined> = {
+  TimeoutError: {
+    code: HTTPErrorCode.REQUEST_TIMEOUT,
+    message: () => m.kit_error_timeout(),
+  },
+  AbortError: {
+    code: HTTPErrorCode.REQUEST_ABORTED,
+    message: () => m.kit_error_aborted(),
+  },
+}
+
+function transportFailure(error: unknown): TransportFailure {
+  if (!(error instanceof Error)) return NETWORK_FAILURE
+  if (!(error.cause instanceof Error)) return NETWORK_FAILURE
+
+  return TRANSPORT_FAILURES[error.cause.name] ?? NETWORK_FAILURE
+}
+
 type TuyauErrorShape = {
   kind: string
   status?: number
   response?: unknown
+  /** A resposta crua do Ky: dela vêm os cabeçalhos, que o corpo não traz. */
+  rawResponse?: unknown
 }
 
 function isTuyauError(value: unknown): value is TuyauErrorShape {
@@ -191,6 +240,29 @@ function isTuyauError(value: unknown): value is TuyauErrorShape {
     'kind' in value &&
     typeof value.kind === 'string'
   )
+}
+
+/**
+ * O `Retry-After` de uma resposta, em segundos inteiros. A API sempre manda segundos
+ * (`exceptions/handler.ts`); a forma de data do HTTP não é lida e vira `undefined`, assim
+ * como qualquer valor que não seja um inteiro positivo. O navegador só entrega o cabeçalho
+ * porque o CORS o expõe (`exposeHeaders` de `config/cors.ts`).
+ */
+function retryAfterSeconds(raw: unknown): number | undefined {
+  if (typeof raw !== 'object' || raw === null || !('headers' in raw))
+    return undefined
+
+  const { headers } = raw
+  if (!(headers instanceof Headers)) return undefined
+
+  const value = headers.get('retry-after')
+  if (value === null || !/^\d+$/.test(value)) return undefined
+
+  const seconds = Number(value)
+
+  if (seconds === 0) return undefined
+
+  return seconds
 }
 
 /**
@@ -246,6 +318,16 @@ const inboundCookie = createIsomorphicFn()
   .client((): string | undefined => undefined)
   .server(server.inboundCookie)
 
+// The browser cannot read HttpOnly cookies. SSR can avoid spending a refresh on a visitor.
+const canRenew = createIsomorphicFn()
+  .client(() => true)
+  .server(() => server.hasRefreshCookie(server.inboundCookie()))
+
+/** Nitro has no browser Origin header. Only the SSR refresh needs the configured site origin. */
+const refreshOrigin = createIsomorphicFn().server(
+  () => new URL(env.VITE_SITE_URL).origin,
+)
+
 // `.server()` first: it fixes the `(cookie, response)` signature, and the browser side,
 // which does not read the response, declares only what it uses.
 const applySetCookie = createIsomorphicFn()
@@ -260,15 +342,31 @@ const applySetCookie = createIsomorphicFn()
  */
 const TIMEOUT = 15_000
 
-type CallOptions = {
+/**
+ * O prazo de quem sabe que demora: exportação, importação, relatório que o servidor monta na
+ * hora. Não é "o servidor não responde", é trabalho, e com o teto comum o cliente desistiria aos
+ * 15s enquanto o servidor termina. Quem tem esse perfil declara `timeout: LONG_TIMEOUT` na
+ * chamada; o resto fica no padrão (base: `lowcodejs/frontend/src/integrations/tanstack-query/http.ts`).
+ */
+export const LONG_TIMEOUT = 5 * 60_000
+
+export type CallOptions = {
   /** O `signal` de quem chama (TanStack Query, upload cancelável). */
   readonly signal?: AbortSignal
+  /**
+   * O prazo desta chamada, em milissegundos. Ausente é o `TIMEOUT` de sempre (15s): quem não
+   * passa a opção não muda de comportamento. É a opção `timeout` do Ky, por tentativa
+   * (https://github.com/sindresorhus/ky#timeout); a renovação da sessão no meio da chamada
+   * continua no prazo padrão.
+   */
+  readonly timeout?: number
 }
 
 /** O que só o próprio `http.ts` passa: o cookie da renovação e a trava dela. */
 type Retry = {
   readonly cookie?: string
   readonly skipRefresh?: boolean
+  readonly refreshOrigin?: string
   readonly onSetCookie?: (cookie: string | undefined) => void
 }
 
@@ -281,13 +379,14 @@ function createClient(options: CallOptions, retry: Retry) {
     'Accept-Language': getLocale(),
   }
   if (cookie) headers.cookie = cookie
+  if (retry.refreshOrigin) headers.Origin = retry.refreshOrigin
 
   return createTuyau({
     baseUrl: baseUrl(),
     registry,
     credentials: 'include',
     headers,
-    timeout: TIMEOUT,
+    timeout: options.timeout ?? TIMEOUT,
     signal: options.signal,
     // Quem repete é o `retry` de `query-context.ts`, com a regra de 4xx nunca; o do
     // Ky repetiria um POST por conta própria.
@@ -357,6 +456,7 @@ async function refresh(
     {
       cookie,
       skipRefresh: true,
+      refreshOrigin: refreshOrigin(),
       onSetCookie: (next) => {
         renewed = next
       },
@@ -389,7 +489,13 @@ async function perform(
     if (failure.isSessionRefusal && !retry.skipRefresh) {
       // Se o refresh falhar, o `HTTPError` dele sobe daqui e a guarda da rota trata
       // como não autenticado, que é o que é.
-      const renewed = await renew(cookie)
+      // Another SSR query may have already rotated the token while this older call
+      // was still in flight. Its refusal can retry with the document's newer cookie.
+      let renewed = inboundCookie()
+      if (renewed === undefined || renewed === cookie) {
+        if (!canRenew()) throw failure
+        renewed = await renew(cookie)
+      }
       return await perform(call, options, {
         cookie: renewed,
         skipRefresh: true,

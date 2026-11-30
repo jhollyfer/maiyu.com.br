@@ -68,12 +68,12 @@ export function FieldSelect({
   triggerClassName,
   valueType = 'text',
 }: FieldSelectProps): React.JSX.Element {
-  const { field, controlId, isInvalid, errors } = useFieldValidation<
-    string | number
-  >(slot)
+  const { field, controlId, isInvalid, errors, errorId, describedBy } =
+    useFieldValidation<string | number | null | undefined>(slot)
   // The `Select` works with text; a number field keeps the number the
-  // contract takes.
-  const selected = String(field.value)
+  // contract takes. A field with no value yet (`undefined`, `null`) is the
+  // empty text, which shows the placeholder, never the word "undefined".
+  const selected = String(field.value ?? '')
   let wrapperTestId: string | undefined = slot
   if (testId) wrapperTestId = undefined
 
@@ -104,7 +104,9 @@ export function FieldSelect({
       >
         <SelectTrigger
           data-testid={testId}
+          aria-invalid={isInvalid}
           aria-required={required || undefined}
+          aria-describedby={describedBy}
           id={controlId}
           className={triggerClassName}
         >
@@ -119,7 +121,7 @@ export function FieldSelect({
           ))}
         </SelectContent>
       </Select>
-      {isInvalid && <FieldError errors={errors} />}
+      {isInvalid && <FieldError id={errorId} errors={errors} />}
     </Field>
   )
 }

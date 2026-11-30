@@ -1,6 +1,11 @@
 import { test } from '@japa/runner'
 
-import { PLATFORM_ROLE, type Actor } from '@maiyu/shared'
+import {
+  KIT_PERMISSION,
+  PERMISSIONS,
+  PLATFORM_ROLE,
+  type Actor,
+} from '@maiyu/shared'
 
 import AccountProfileShowUseCase from './show.use-case.ts'
 
@@ -9,7 +14,10 @@ import { UserRepository } from '#repositories/user/user.repository'
 import { StorageContract } from '#services/storage/storage.contract'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 import {
   identityDoubles,
   seedUser,
@@ -46,6 +54,7 @@ async function setup() {
 }
 
 test.group('account/profile > show (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('returns the account of the session, without the password', async ({
@@ -64,7 +73,57 @@ test.group('account/profile > show (unit)', (group) => {
       platformRole: PLATFORM_ROLE.USER,
       avatar: null,
       tenant: null,
+      capabilities: [],
+      isPlatformOwner: false,
     })
+  })
+
+  test('the capabilities are the permissions the guard resolved for the request', async ({
+    assert,
+  }) => {
+    const { users, useCase } = await setup()
+    await seedUser(users)
+    const actor: Actor = {
+      ...ACTOR,
+      permissions: [KIT_PERMISSION.USERS_MANAGE, KIT_PERMISSION.GROUPS_MANAGE],
+    }
+
+    const profile = rightOf(await useCase.execute({ actor }))
+
+    assert.deepEqual(profile.capabilities, [
+      KIT_PERMISSION.USERS_MANAGE,
+      KIT_PERMISSION.GROUPS_MANAGE,
+    ])
+    assert.isFalse(profile.isPlatformOwner)
+  })
+
+  test('an account with every permission through a group is still not the owner', async ({
+    assert,
+  }) => {
+    const { users, useCase } = await setup()
+    await seedUser(users)
+    const actor: Actor = { ...ACTOR, permissions: [...PERMISSIONS] }
+
+    const profile = rightOf(await useCase.execute({ actor }))
+
+    assert.isFalse(profile.isPlatformOwner)
+  })
+
+  test('the platform owner is flagged, with the catalog the guard gave it', async ({
+    assert,
+  }) => {
+    const { users, useCase } = await setup()
+    await seedUser(users)
+    const actor: Actor = {
+      ...ACTOR,
+      platformRole: PLATFORM_ROLE.OWNER,
+      permissions: [...PERMISSIONS],
+    }
+
+    const profile = rightOf(await useCase.execute({ actor }))
+
+    assert.isTrue(profile.isPlatformOwner)
+    assert.deepEqual(profile.capabilities, [...PERMISSIONS])
   })
 
   test('the active membership comes as id and role, and nothing else of the tenant', async ({

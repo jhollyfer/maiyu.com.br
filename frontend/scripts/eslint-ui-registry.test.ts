@@ -10,7 +10,7 @@ import { z } from 'zod'
  */
 const Rules = z.object({ rules: z.record(z.string(), z.unknown()) })
 
-const eslint = new ESLint({ overrideConfigFile: 'eslint.config.js' })
+const eslint = new ESLint({ overrideConfigFile: 'eslint.enforce.config.js' })
 
 const severityOf = async (path: string, rule: string) => {
   const config: unknown = await eslint.calculateConfigForFile(path)

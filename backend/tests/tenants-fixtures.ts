@@ -2,12 +2,55 @@ import { randomUUID } from 'node:crypto'
 
 import { ACTIVE_STATUS, type ActiveStatus, type UserRole } from '@maiyu/shared'
 
-import { SEED_CITIES } from '#database/data/cities'
 import City from '#models/city'
 import Tenant from '#models/tenant'
 import TenantMembership from '#models/tenant-membership'
 import type User from '#models/user'
 import { TENANT_TYPE_FIXTURE } from '#tests/role-fixtures'
+
+/**
+ * The cities the kit's specs build on, whatever the project seeds (`database/data/cities.project.ts`,
+ * DECISIONS.md #849): three towns of the Alto Solimões, so a project that changes its list breaks no
+ * kit spec.
+ */
+export const FIXTURE_CITIES = [
+  {
+    name: 'Benjamin Constant',
+    state: 'AM',
+    slug: 'benjamin-constant',
+    timeZone: 'America/Eirunepe',
+    latitude: -4.3831,
+    longitude: -70.0311,
+    south: -4.4,
+    west: -70.06,
+    north: -4.36,
+    east: -70.0,
+  },
+  {
+    name: 'Atalaia do Norte',
+    state: 'AM',
+    slug: 'atalaia-do-norte',
+    timeZone: 'America/Eirunepe',
+    latitude: -4.3717,
+    longitude: -70.1917,
+    south: -4.39,
+    west: -70.21,
+    north: -4.35,
+    east: -70.17,
+  },
+  {
+    name: 'Tabatinga',
+    state: 'AM',
+    slug: 'tabatinga',
+    timeZone: 'America/Eirunepe',
+    latitude: -4.2525,
+    longitude: -69.9383,
+    south: -4.28,
+    west: -69.97,
+    north: -4.21,
+    east: -69.9,
+  },
+] as const
 
 /** The tenant every spec signs in to unless it asks for another (DECISIONS.md #390). */
 export const DEFAULT_TENANT_SLUG = 'cliente-de-teste'
@@ -17,10 +60,10 @@ export const DEFAULT_TENANT_SLUG = 'cliente-de-teste'
  * straight in the database, as the factory builds accounts.
  */
 export class Tenants {
-  /** A seeded city; `firstOrCreate`, so a spec that skipped the seed still finds it. */
+  /** A fixture city; `firstOrCreate`, so the one the project seeded is reused and the rest is created. */
   static async city(slug: string = 'benjamin-constant'): Promise<City> {
-    const seed = SEED_CITIES.find((each) => each.slug === slug)
-    if (!seed) throw new Error(`no seeded city ${slug}`)
+    const seed = FIXTURE_CITIES.find((each) => each.slug === slug)
+    if (!seed) throw new Error(`no fixture city ${slug}`)
 
     return City.firstOrCreate({ slug }, seed)
   }

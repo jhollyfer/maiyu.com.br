@@ -1,5 +1,7 @@
 import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+// casa: Tab stays inside the popup
+import { PopupKeys } from '#/lib/popup-keys'
 import { cn } from '#/lib/cn'
 // casa: translated labels, the registry ships English
 import { m } from '#/paraglide/messages'
@@ -51,9 +53,14 @@ function DialogContent({
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        // casa: a key from a dnd-kit sortable handle skips the Base UI handler, which stops the arrows before the dnd-kit sensor on the window; a caller's own `onKeyDown` composes with `PopupKeys.keyDown(own)` (lib/popup-keys.ts, DECISIONS.md #991)
+        onKeyDown={PopupKeys.keyDown()}
+        // casa: Tab stays inside the modal popup, also in a burst: the Base UI guard sends focus back a frame late and a fast Tab reached the page behind (lib/popup-keys.ts, DECISIONS.md #991)
+        onKeyDownCapture={PopupKeys.trapTab}
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+          // casa: a long dialog (7 opening-hours rows, a 500-character description) scrolls inside the popup instead of overflowing the viewport: the Save button stays reachable on a phone (frontend.md §6.2, DECISIONS.md #851)
+          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden overscroll-contain gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
           className,
         )}
         {...props}
@@ -84,7 +91,11 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-2', className)}
+      // casa: the title stays in view while the body scrolls (DECISIONS.md #851)
+      className={cn(
+        'flex flex-col sticky top-0 z-10 -mx-4 -mt-4 bg-popover px-4 pt-4 pb-2 gap-2',
+        className,
+      )}
       {...props}
     />
   )
@@ -102,7 +113,8 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end',
+        // casa: the footer actions stay in view while the body scrolls; opaque, because a translucent one would show the fields under it (DECISIONS.md #851)
+        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl sticky bottom-0 z-10 bg-muted border-t p-4 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

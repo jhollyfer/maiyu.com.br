@@ -28,6 +28,9 @@ export default defineConfig({
   commands: [
     () => import('@adonisjs/core/commands'),
     () => import('@adonisjs/lucid/commands'),
+    // --- optional: mail ---
+    () => import('@adonisjs/queue/commands'),
+    // --- end optional ---
     () => import('@adonisjs/bouncer/commands'),
   ],
 
@@ -61,12 +64,17 @@ export default defineConfig({
     () => import('#providers/i18n.provider'),
     () => import('#providers/clock.provider'),
     () => import('#providers/id-generator.provider'),
+    () => import('#providers/secret-crypto.provider'),
+    () => import('#providers/http-outbound.provider'),
     () => import('#providers/email-change.provider'),
     // --- optional: mail ---
     () => import('@adonisjs/redis/redis_provider'),
     () => import('@adonisjs/queue/queue_provider'),
     () => import('@adonisjs/mail/mail_provider'),
     () => import('#providers/mail.provider'),
+    // --- end optional ---
+    // --- optional: image-processing ---
+    () => import('#providers/image-processing.provider'),
     // --- end optional ---
   ],
 
@@ -83,9 +91,13 @@ export default defineConfig({
   // the duplicate import could make `routes` read a throttle before it existed (ReferenceError at boot).
   preloads: [
     () => import('#start/mail'),
+    () => import('#start/mail'),
+    () => import('#start/events'),
+    () => import('#start/mail'),
     () => import('#start/routes'),
     () => import('#start/kernel'),
     () => import('#start/validator'),
+    () => import('#start/events'),
     // --- optional: mail ---
     () => import('#start/mail'),
     // --- end optional ---
@@ -157,6 +169,9 @@ export default defineConfig({
       pattern: 'resources/lang/**/*.{json,yaml,yml}',
       reloadServer: false,
     },
+    // The seed data read from disk (the demo image `database/data/demo/sample.png`): without this
+    // entry the built server has no file and the demo records come out without their image.
+    { pattern: 'database/data/**/*', reloadServer: false },
   ],
 
   hooks: {

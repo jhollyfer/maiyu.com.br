@@ -30,6 +30,7 @@ test.group('seeders > demo image', (group) => {
     if (!file) return assert.fail('the image was not created')
 
     assert.equal(file.tenantId, tenant.id)
+    assert.isTrue(file.path.startsWith(`${tenant.slug}/${tenant.id}/`))
     assert.equal(file.status, UPLOAD_STATUS.UPLOADED)
     assert.equal(file.mimetype, DemoImage.MIMETYPE)
     assert.isTrue(await drive.use().exists(file.path))

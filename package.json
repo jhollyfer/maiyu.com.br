@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "pnpm --filter ./frontend dev",
-    "check": "pnpm --recursive check",
+    "doclib:check": "node scripts/doclib-check.mjs",
+    "check": "pnpm doclib:check && pnpm --recursive check",
     "test:unit": "pnpm --recursive test:unit",
     "prepare": "node .husky/install.mjs"
   },

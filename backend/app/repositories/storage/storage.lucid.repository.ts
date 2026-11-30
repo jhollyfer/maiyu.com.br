@@ -200,13 +200,16 @@ export class StorageLucidRepository extends StorageRepository {
    * https://lucid.adonisjs.com/docs/update-and-delete-queries).
    */
   async claimCompletion(storage: Storage): Promise<Storage | null> {
-    const { id, status, uploadId, updatedAt } = storage.snapshot()
+    const { id, status, uploadId, updatedAt, path, filename } =
+      storage.snapshot()
+    // The key goes in the same write: the row only learns the sealed copy when
+    // it wins, so a retried `complete` still finds the staged object (#951).
     const claimed: ReadonlyArray<unknown> = await StorageModel.query({
       client: this.transaction.client(),
     })
       .where('id', id)
       .where('status', UPLOAD_STATUS.PENDING)
-      .update({ status, uploadId, updatedAt })
+      .update({ status, uploadId, updatedAt, path, filename })
       .returning('id')
 
     if (claimed.length === 0) return null
@@ -225,6 +228,39 @@ export class StorageLucidRepository extends StorageRepository {
       .returning('id')
 
     return deleted.length > 0
+  }
+
+  async findUploaded(id: string): Promise<Storage | null> {
+    const row = await CustomerScoped.readable(
+      StorageModel.query({ client: this.transaction.client() }),
+      STORAGE_READ,
+    )
+      .where('id', id)
+      .where('status', UPLOAD_STATUS.UPLOADED)
+      .withScopes((scopes) => scopes.notDeleted())
+      .first()
+    if (!row) return null
+
+    return this.toEntity(row)
+  }
+
+  async claimOptimization(
+    storage: Storage,
+    previousPath: string,
+  ): Promise<boolean> {
+    const { id, filename, path, mimetype, originalName, size, updatedAt } =
+      storage.snapshot()
+    const claimed: ReadonlyArray<unknown> = await CustomerScoped.writable(
+      StorageModel.query({ client: this.transaction.client() }),
+    )
+      .where('id', id)
+      .where('path', previousPath)
+      .where('status', UPLOAD_STATUS.UPLOADED)
+      .withScopes((scopes) => scopes.notDeleted())
+      .update({ filename, path, mimetype, originalName, size, updatedAt })
+      .returning('id')
+
+    return claimed.length > 0
   }
 
   async findAbandoned(before: Date): Promise<Storage[]> {

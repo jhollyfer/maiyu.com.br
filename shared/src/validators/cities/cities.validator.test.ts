@@ -21,6 +21,13 @@ describe('CitiesCreateValidator', () => {
     expect(CitiesCreateValidator.safeParse(city).success).toBe(true)
   })
 
+  it('is not the default unless it says so', () => {
+    expect(CitiesCreateValidator.parse(city).isDefault).toBeUndefined()
+    expect(
+      CitiesCreateValidator.parse({ ...city, isDefault: true }).isDefault,
+    ).toBe(true)
+  })
+
   it('refuses a slug that is a language prefix, with the reserved message', () => {
     ValidationMessage.setLocale('pt-BR')
     const result = CitiesCreateValidator.safeParse({ ...city, slug: 'pt-br' })

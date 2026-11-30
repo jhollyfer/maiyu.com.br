@@ -11,7 +11,8 @@
  *   request is `http://`, and the middleware's 307 would point to `http://<host>/pt-br`;
  * - the request scope with the nonce (`http.server.ts`), which `getRouter` reads for `ssr.nonce`;
  * - the security headers (`lib/security-headers.ts`): the static ones, which Nitro's route rule also
- *   sends for `.output/public` and drops on an error status, plus the CSP and `X-Robots-Tag`.
+ *   sends for `.output/public` and drops on an error status, plus the CSP and `X-Robots-Tag`;
+ * - `Cache-Control: private, no-store` when the handler set none (`lib/cache-control.ts`).
  *
  * `SITE_ENV` and `STORAGE_PUBLIC_URL` are read here, per request, never at module scope: the build
  * does not freeze them and the same image serves staging and production (`lib/server-env.ts`,
@@ -25,6 +26,7 @@ import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
 
 import { env } from '#/env'
 import { runInRequestScope } from '#/integrations/tanstack-query/http.server'
+import { applyDefaultCacheControl } from '#/lib/cache-control'
 import { PROJECT_IMAGE_ORIGINS } from '#/lib/csp-project'
 import { RelativeRedirect } from '#/lib/relative-redirect'
 import { createNonce, documentHeaders } from '#/lib/security-headers'
@@ -71,6 +73,8 @@ export default createServerEntry({
       indexable: runtime.indexable,
     })
     for (const [name, value] of Object.entries(secure)) headers.set(name, value)
+    // O HTML depende da sessão: sem cabeçalho próprio, nenhum cache o guarda (`lib/cache-control.ts`).
+    applyDefaultCacheControl(headers)
 
     return new Response(response.body, {
       status: response.status,

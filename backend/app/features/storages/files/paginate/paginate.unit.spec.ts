@@ -5,7 +5,10 @@ import StoragesFilePaginateUseCase from './paginate.use-case.ts'
 import { StorageRepository } from '#repositories/storage/storage.repository'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 import {
   pendingFile,
   storageDoubles,
@@ -22,6 +25,7 @@ async function setup() {
 }
 
 test.group('storages/files > paginate (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('lists the first page, twenty at a time', async ({ assert }) => {

@@ -3,8 +3,10 @@
  * `PATTERN_EXCEPTIONS`, and `depcruise.config.ts` reads `configuration.temporaryExceptions`.
  * Every entry carries the reason, and one that no longer matches a finding fails.
  *
- * Extension point (KIT.md §3.4): a new project starts with the three lists empty.
+ * Extension point (KIT.md §3.4): a new project starts with every list empty.
  */
+import type { AnyAccountRoute } from './pattern-check.permission-rules.ts'
+import type { BouncerRequiredEntry } from './pattern-check.route-rules.ts'
 import type { PatternException } from './pattern-check.ts'
 
 /** A layer import the conformity work has not fixed yet, with the batch that resolves it. */
@@ -34,3 +36,23 @@ export const configuration: {
  * that no validator declares fails too. Empty when the project has no public sign-up.
  */
 export const PUBLIC_SIGNUP_VALIDATORS: ReadonlyArray<string> = []
+
+/**
+ * The project's controllers with a per-record rule that is not only ownership (DECISIONS.md #987):
+ * "nobody archives their own account", "only the owner or the administrator downloads the file".
+ * `pattern:check` refuses each one that does not call `ctx.bouncer` (rule `bouncer-required`,
+ * `backend.md` §4.6), and an entry whose file does not exist. The path is from the repository root
+ * (`backend/app/features/...`), with the reason. The kit's own controllers are already checked by
+ * the rule; empty when the project has none of its own.
+ */
+export const BOUNCER_REQUIRED: ReadonlyArray<BouncerRequiredEntry> = []
+
+/**
+ * The project's routes any signed-in account calls (`backend.md` §4.14, DECISIONS.md #1236): its own
+ * orders, its own notifications. `pattern:check` refuses a route behind `auth()` with no
+ * `middleware.can()` nor `middleware.owner()` on its chain (rule `permission-required`) unless it is
+ * listed here by its `.as()` name, with the reason, and refuses an entry that names no route. The
+ * kit's own routes of this kind (the profile, the uploads) are already in the rule; empty when the
+ * project has none of its own.
+ */
+export const ANY_ACCOUNT_ROUTES: ReadonlyArray<AnyAccountRoute> = []

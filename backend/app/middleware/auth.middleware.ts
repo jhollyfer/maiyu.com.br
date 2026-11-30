@@ -3,10 +3,17 @@ import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 
-import { ActorSchema, PLATFORM_ROLE } from '@maiyu/shared'
+import {
+  ActorSchema,
+  PERMISSIONS,
+  PLATFORM_ROLE,
+  type Permission,
+  type PlatformRole,
+} from '@maiyu/shared'
 
 import { TenantScope } from '#core/tenant-scope'
 import HTTPException from '#exceptions/http.exception'
+import { PermissionRepository } from '#repositories/permission/permission.repository'
 import { TenantRepository } from '#repositories/tenant/tenant.repository'
 
 /**
@@ -19,10 +26,18 @@ import { TenantRepository } from '#repositories/tenant/tenant.repository'
  * pick when the membership still holds, else its only membership. The membership is read on
  * every request, so a revoked one stops working at once, and `ctx.tenantScope` is what the
  * repository base filters by.
+ *
+ * `permissions` is what the account may do (`_standards/backend.md` §4.14, DECISIONS.md #1050): the
+ * union of its groups' permissions, one query per request and never from the token, so a change of
+ * groups holds on the next request without revoking the session. The platform owner gets the whole
+ * catalog here, with no query, so no other code has a shortcut for it.
  */
 @inject()
 export default class AuthMiddleware {
-  constructor(private readonly tenants: TenantRepository) {}
+  constructor(
+    private readonly tenants: TenantRepository,
+    private readonly permissions: PermissionRepository,
+  ) {}
 
   async handle(
     ctx: HttpContext,
@@ -33,12 +48,14 @@ export default class AuthMiddleware {
   ) {
     const user = await ctx.auth.authenticateUsing(options.guards)
     const tenant = await this.tenants.accessFor(user.id, user.activeTenantId)
+    const permissions = await this.permissionsOf(user.id, user.platformRole)
     const actor = ActorSchema.safeParse({
       id: user.id,
       email: user.email,
       phone: user.phone,
       platformRole: user.platformRole,
       tenant,
+      permissions,
       avatarId: user.avatarId,
     })
 
@@ -56,5 +73,16 @@ export default class AuthMiddleware {
     ctx.tenantScope = TenantScope.ofAccess(actor.data, undecided)
 
     await next()
+  }
+
+  /** The platform owner holds the whole catalog, with no query; anyone else, its groups' union. */
+  private permissionsOf(
+    userId: string,
+    platformRole: PlatformRole,
+  ): Promise<Permission[]> {
+    if (platformRole === PLATFORM_ROLE.OWNER)
+      return Promise.resolve([...PERMISSIONS])
+
+    return this.permissions.slugsOf(userId)
   }
 }

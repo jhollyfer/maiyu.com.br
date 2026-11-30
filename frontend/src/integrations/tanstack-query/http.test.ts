@@ -11,6 +11,7 @@ import {
   HTTPError,
   HTTPErrorCode,
   HTTPStatus,
+  LONG_TIMEOUT,
   request,
   send,
 } from './http'
@@ -192,6 +193,25 @@ test('a 422 becomes a field error', async () => {
   expect(error.errors).toEqual({ name: 'x' })
 })
 
+test('a 429 keeps the seconds of Retry-After, and ignores what is not a whole number', async () => {
+  const limited = async (retryAfter?: string) => {
+    respond({
+      status: 429,
+      body: { message: 'Tentativas em excesso', code: 'TOO_MANY_REQUESTS' },
+      headers: { ...(retryAfter && { 'retry-after': retryAfter }) },
+    })
+
+    return rejection(readStorages())
+  }
+
+  expect((await limited('3599')).retryAfter).toBe(3599)
+  expect((await limited()).retryAfter).toBeUndefined()
+  expect((await limited('Wed, 21 Oct 2026 07:28:00 GMT')).retryAfter).toBe(
+    undefined,
+  )
+  expect((await limited('0')).retryAfter).toBeUndefined()
+})
+
 test('drops error fields of the wrong type', async () => {
   respond({
     status: 422,
@@ -275,7 +295,81 @@ test('aborts after 15000 ms without a response', async () => {
 
   expect(requests[0]?.signal.aborted).toBe(true)
   expect(error.status).toBe(HTTPStatus.NETWORK)
-  expect(error.code).toBe(HTTPErrorCode.NETWORK_ERROR)
+  expect(error.code).toBe(HTTPErrorCode.REQUEST_TIMEOUT)
+  expect(error.message).toBe(m.kit_error_timeout())
+  // Still the server's fault for the retry rule and the "tentar de novo" button.
+  expect(error.isServerError).toBe(true)
+})
+
+/** A `fetch` that never answers and rejects when the `Request` signal aborts. */
+function hang(): Array<Request> {
+  const requests: Array<Request> = []
+
+  vi.spyOn(globalThis, 'fetch').mockImplementation(
+    (input) =>
+      new Promise<Response>((_resolve, reject) => {
+        const incoming = toRequest(input)
+        requests.push(incoming)
+        incoming.signal.addEventListener('abort', () => {
+          reject(new DOMException('aborted', 'AbortError'))
+        })
+      }),
+  )
+
+  return requests
+}
+
+test('the deadline of the call replaces the default one', async () => {
+  vi.useFakeTimers()
+  const requests = hang()
+
+  const pending = rejection(
+    request(ANY, (api) => api.get('/storages', {}), { timeout: 50 }),
+  )
+
+  await vi.advanceTimersByTimeAsync(49)
+  expect(requests[0]?.signal.aborted).toBe(false)
+
+  await vi.advanceTimersByTimeAsync(1)
+  const error = await pending
+
+  expect(error.status).toBe(HTTPStatus.NETWORK)
+  expect(error.code).toBe(HTTPErrorCode.REQUEST_TIMEOUT)
+})
+
+test('LONG_TIMEOUT keeps an export alive past the default deadline', async () => {
+  vi.useFakeTimers()
+  const requests = hang()
+
+  const pending = rejection(
+    send((api) => api.get('/storages', {}), { timeout: LONG_TIMEOUT }),
+  )
+
+  await vi.advanceTimersByTimeAsync(LONG_TIMEOUT - 1)
+  expect(requests[0]?.signal.aborted).toBe(false)
+
+  await vi.advanceTimersByTimeAsync(1)
+
+  expect((await pending).code).toBe(HTTPErrorCode.REQUEST_TIMEOUT)
+})
+
+test('a cancellation by the caller comes out as REQUEST_ABORTED, not as a deadline', async () => {
+  const requests = hang()
+  const controller = new AbortController()
+
+  const pending = rejection(
+    request(ANY, (api) => api.get('/storages', {}), {
+      signal: controller.signal,
+    }),
+  )
+
+  await vi.waitFor(() => expect(requests).toHaveLength(1))
+  controller.abort()
+  const error = await pending
+
+  expect(error.status).toBe(HTTPStatus.NETWORK)
+  expect(error.code).toBe(HTTPErrorCode.REQUEST_ABORTED)
+  expect(error.message).toBe(m.kit_error_aborted())
 })
 
 test('the caller signal reaches the Request', async () => {
@@ -364,28 +458,48 @@ test('send resolves undefined on 204', async () => {
   expect(requests).toHaveLength(1)
 })
 
-test('a session 401 refreshes once and replays once', async () => {
-  const requests = serve({
-    '/storages': (call) => {
-      if (call === 0) return SESSION_EXPIRED
-      return { status: 200, body: { id: 'a' } }
-    },
-    '/authentication/refresh': () => ({ status: 204 }),
-  })
+test.each(['refresh-token', '__Host-refresh-token', '__Secure-refresh-token'])(
+  'a session 401 with %s refreshes once and replays once',
+  async (refreshCookie) => {
+    inbound.cookie = `${refreshCookie}=previous`
+    const requests = serve({
+      '/storages': (call) => {
+        if (call === 0) return SESSION_EXPIRED
+        return { status: 200, body: { id: 'a' } }
+      },
+      '/authentication/refresh': () => ({ status: 204 }),
+    })
 
-  await expect(
-    runInRequestScope(() => request(RECORD, (api) => api.get('/storages', {}))),
-  ).resolves.toEqual({ id: 'a' })
+    await expect(
+      runInRequestScope(() =>
+        request(RECORD, (api) => api.get('/storages', {})),
+      ),
+    ).resolves.toEqual({ id: 'a' })
 
-  expect(pathsOf(requests)).toEqual([
-    '/storages',
-    '/authentication/refresh',
-    '/storages',
-  ])
-  expect(requests[1]?.method).toBe('POST')
-})
+    expect(pathsOf(requests)).toEqual([
+      '/storages',
+      '/authentication/refresh',
+      '/storages',
+    ])
+    expect(requests[1]?.method).toBe('POST')
+  },
+)
+
+test.each(['', 'locale=pt-br', 'access-token=expired', 'refresh-token='])(
+  'an anonymous SSR request with cookie %j leaves its original 401',
+  async (cookie) => {
+    inbound.cookie = cookie
+    const requests = respond(SESSION_EXPIRED)
+
+    const error = await runInRequestScope(() => rejection(readStorages()))
+
+    expect(error.isSessionRefusal).toBe(true)
+    expect(pathsOf(requests)).toEqual(['/storages'])
+  },
+)
 
 test('a session 401 on the replay does not refresh again', async () => {
+  inbound.cookie = 'refresh-token=previous'
   const requests = serve({
     '/storages': () => SESSION_EXPIRED,
     '/authentication/refresh': () => ({ status: 204 }),
@@ -411,6 +525,7 @@ test('a credentials 401 does not refresh', async () => {
 })
 
 test('one refresh per request scope', async () => {
+  inbound.cookie = 'refresh-token=previous'
   const requests = serve({
     '/storages': () => SESSION_EXPIRED,
     '/authentication/refresh': () => ({ status: 204 }),
@@ -431,7 +546,7 @@ test('one refresh per request scope', async () => {
 })
 
 test('forwards the inbound cookie and replays with the renewed one', async () => {
-  inbound.cookie = 'a=1'
+  inbound.cookie = 'a=1; refresh-token=old'
   const requests = serve({
     '/storages': (call) => {
       if (call === 0) return SESSION_EXPIRED
@@ -439,17 +554,59 @@ test('forwards the inbound cookie and replays with the renewed one', async () =>
     },
     '/authentication/refresh': () => ({
       status: 204,
-      headers: { 'Set-Cookie': 'session=new; Path=/; HttpOnly' },
+      headers: { 'Set-Cookie': 'refresh-token=new; Path=/; HttpOnly' },
     }),
   })
 
   await runInRequestScope(() => readStorages())
 
   expect(requests.map((entry) => entry.headers.get('cookie'))).toEqual([
-    'a=1',
-    'a=1',
-    'a=1; session=new',
+    'a=1; refresh-token=old',
+    'a=1; refresh-token=old',
+    'a=1; refresh-token=new',
   ])
+})
+
+test('a later SSR refusal replays with the rotated cookie without a second refresh', async () => {
+  inbound.cookie = 'refresh-token=old'
+  let sendDelayed: (response: Response) => void = () => undefined
+  const delayed = new Promise<Response>((resolve) => {
+    sendDelayed = resolve
+  })
+  const requests: Array<Request> = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const incoming = toRequest(input)
+    requests.push(incoming)
+    const path = new URL(incoming.url).pathname
+
+    if (path === '/authentication/refresh')
+      return jsonResponse({
+        status: 204,
+        headers: { 'Set-Cookie': 'refresh-token=new; Path=/; HttpOnly' },
+      })
+    if (incoming.headers.get('cookie') === 'refresh-token=new')
+      return jsonResponse({ status: 200, body: { id: 'a' } })
+    if (path === '/account/profile') return delayed
+    return jsonResponse(SESSION_EXPIRED)
+  })
+
+  await runInRequestScope(async () => {
+    const slow = request(RECORD, (api) => api.get('/account/profile', {}))
+    await readStorages()
+    sendDelayed(jsonResponse(SESSION_EXPIRED))
+    await expect(slow).resolves.toEqual({ id: 'a' })
+    await readStorages()
+  })
+
+  const refresh = requests.filter((entry) =>
+    new URL(entry.url).pathname.endsWith('/authentication/refresh'),
+  )
+  expect(refresh).toHaveLength(1)
+  expect(refresh[0]?.headers.get('origin')).toBe(
+    new URL(env.VITE_SITE_URL).origin,
+  )
+  expect(requests.at(-1)?.headers.get('cookie')).toBe('refresh-token=new')
+  expect(requests.at(-1)?.headers.get('origin')).toBeNull()
 })
 
 test('sends credentials, Accept and Accept-Language', async () => {

@@ -1,9 +1,6 @@
 import type { JSONContent } from '@tiptap/core'
 
-/** An object that is not an array: the shape of a Tiptap node read from `unknown`. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+import { PlainObject } from '@maiyu/shared'
 
 /**
  * The text of a mention label. Only a plain object would print `[object Object]`;
@@ -91,7 +88,7 @@ export class RichTextContent {
   }
 
   private static isDoc(value: unknown): value is JSONContent {
-    return isRecord(value) && value.type === 'doc'
+    return PlainObject.is(value) && value.type === 'doc'
   }
 
   private static nodeText(node: JSONContent): string {

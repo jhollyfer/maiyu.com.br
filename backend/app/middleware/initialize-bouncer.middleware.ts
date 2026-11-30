@@ -18,14 +18,27 @@ export default class InitializeBouncerMiddleware {
      * `auth.middleware.ts` validates - read at check time, and not here, because
      * this middleware runs before auth. It is Bouncer's composition root - the
      * only `new Bouncer` in the project (_standards/backend.md §2.1).
+     *
+     * `null`, and not `undefined`, when no actor was built (a guest on a `silentAuth()` route):
+     * Bouncer only treats `null` as the guest it denies by default; `undefined` reached the
+     * policy as the actor and broke on its first field, a 500 where the answer is a denial
+     * (_doc-lib/adonisjs.md#guides/auth/authorization,
+     * https://docs.adonisjs.com/guides/auth/authorization, "Handling guest users", DECISIONS.md #882).
      */
     ctx.bouncer = new Bouncer(
-      () => ctx.actor,
+      () => this.actorOf(ctx),
       abilities,
       policies,
     ).setContainerResolver(ctx.containerResolver)
 
     await next()
+  }
+
+  /** The actor `auth()` built, or `null` before it (or on a route without it). */
+  private actorOf(ctx: HttpContext): Actor | null {
+    if ('actor' in ctx) return ctx.actor
+
+    return null
   }
 }
 

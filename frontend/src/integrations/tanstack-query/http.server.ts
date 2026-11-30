@@ -22,8 +22,8 @@ import {
 /**
  * What needs to hold per request, and not per process.
  *
- * Today only the token renewal lives here. It needs this scope because the
- * backend **rotates**: `refresh.use-case.ts` deletes the old refresh token when
+ * Token renewal and the resulting cookie live here because the backend
+ * **rotates**: `refresh.use-case.ts` deletes the old refresh token when
  * issuing the new one. A renewal promise kept at module level would be
  * shared by every visitor the SSR server serves at the same time,
  * and the second request to reuse it would end up holding a cookie that
@@ -41,6 +41,8 @@ import {
  */
 export type RequestScope = {
   renewal: Promise<string | undefined> | null
+  /** The latest Cookie header after an API refresh within this document. */
+  renewedCookie?: string
   /** This response's nonce; `undefined` in `vite dev` (`src/server.ts`). */
   readonly nonce: string | undefined
 }
@@ -77,12 +79,22 @@ export function requestScope(): RequestScope | undefined {
  * or reinterpreting any part of it invalidates the signature.
  */
 export function inboundCookie(): string | undefined {
+  const renewedCookie = requestScope()?.renewedCookie
+  if (renewedCookie !== undefined) return renewedCookie
+
   try {
     return getRequestHeader('cookie')
   } catch {
     // Outside a request cycle - test, script - there is no cookie to forward.
     return undefined
   }
+}
+
+/** The three names match the local and secure prefixes in backend/config/session-token.ts. */
+export function hasRefreshCookie(cookie: string | undefined): boolean {
+  return /(?:^|;)\s*(?:__Host-|__Secure-)?refresh-token=[^;\s]+/.test(
+    cookie ?? '',
+  )
 }
 
 /**
@@ -110,7 +122,11 @@ export function applySetCookie(
     // same as `inboundCookie`: without a request in progress, there is nowhere to write.
   }
 
-  return mergeCookieHeader(cookie, values)
+  const renewedCookie = mergeCookieHeader(cookie, values)
+  const scope = requestScope()
+  if (scope) scope.renewedCookie = renewedCookie
+
+  return renewedCookie
 }
 
 /**
@@ -135,11 +151,44 @@ export function mergeCookieHeader(
   for (const value of setCookies) {
     // The pair comes before the first `;`. The rest are attributes (`Path`,
     // `HttpOnly`, `Max-Age`) that do not exist in the `Cookie` header.
-    const [pair = ''] = value.split(';')
+    const [pair = '', ...attributes] = value.split(';')
     const separator = pair.indexOf('=')
     if (separator < 0) continue
-    pairs.set(pair.slice(0, separator).trim(), pair.slice(separator + 1))
+    const name = pair.slice(0, separator).trim()
+
+    // An expired `Set-Cookie` is the API deleting the cookie (sign-out, refused refresh). The
+    // browser drops it; merging it as `name=` made the replay of this document still send it,
+    // empty (lowcodejs, `DECISIONS.md` #896).
+    if (isExpiredSetCookie(attributes)) {
+      pairs.delete(name)
+      continue
+    }
+
+    pairs.set(name, pair.slice(separator + 1))
   }
 
   return Array.from(pairs, ([name, value]) => `${name}=${value}`).join('; ')
+}
+
+/**
+ * Zero or negative `Max-Age`, or `Expires` in the past: the cookie was deleted (RFC 6265,
+ * https://www.rfc-editor.org/rfc/rfc6265#section-5.2.2 and 5.2.1). `Max-Age` wins over
+ * `Expires` when both come together (section 5.3, step 3).
+ */
+function isExpiredSetCookie(attributes: ReadonlyArray<string>): boolean {
+  let expires: string | null = null
+
+  for (const attribute of attributes) {
+    const separator = attribute.indexOf('=')
+    if (separator < 0) continue
+    const key = attribute.slice(0, separator).trim().toLowerCase()
+    const value = attribute.slice(separator + 1).trim()
+    if (key === 'max-age') return Number(value) <= 0
+    if (key === 'expires') expires = value
+  }
+
+  if (expires === null) return false
+  const time = Date.parse(expires)
+
+  return !Number.isNaN(time) && time <= Date.now()
 }

@@ -27,11 +27,19 @@ export default class MailService extends MailContract {
     return Boolean(this.smtpHost)
   }
 
-  async sendLater({ to, subject, html }: MailMessage): Promise<MailSendResult> {
+  async sendLater({
+    to,
+    subject,
+    html,
+    text,
+  }: MailMessage): Promise<MailSendResult> {
     if (!this.isConfigured()) return 'skipped'
 
+    // `html` and `text` are the two inline bodies the page documents ("Email contents",
+    // _doc-lib/adonisjs.md#guides/digging-deeper/mail): the client that does not render HTML shows the text.
     await mail.sendLater((message) => {
       message.to(to).subject(subject).html(html)
+      if (text) message.text(text)
     })
 
     return 'queued'

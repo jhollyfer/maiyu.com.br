@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { readRuntimeEnv } from '#/lib/server-env'
-import { robotsTxt } from '#/lib/sitemap'
+import { SEO_CACHE_CONTROL, robotsTxt } from '#/lib/sitemap'
 
 /**
  * A server route and not a `public/` file: the sitemap's absolute URL and the `Disallow: /`
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/robots.txt')({
           {
             headers: {
               'Content-Type': 'text/plain; charset=utf-8',
-              'Cache-Control': 'public, max-age=3600',
+              'Cache-Control': SEO_CACHE_CONTROL,
             },
           },
         ),

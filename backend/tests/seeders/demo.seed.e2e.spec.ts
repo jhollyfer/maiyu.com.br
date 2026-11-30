@@ -23,6 +23,7 @@ import TenantMembership from '#models/tenant-membership'
 import User from '#models/user'
 import { TenantLucidRepository } from '#repositories/tenant/tenant.lucid.repository'
 import env from '#start/env'
+import { DemoFixtures } from '#tests/demo-fixtures'
 import { resetDatabase } from '#tests/http-fixtures'
 import { TENANT_TYPE_FIXTURE } from '#tests/role-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
@@ -72,8 +73,11 @@ test.group('seeders > demo', (group) => {
     // resolution below addresses the demo tenant by its slug. The seed stays the project's.
     const { seed: projectSeed } = await app.container.make(TenantConfig)
     app.container.swap(TenantConfig, () => new TenantConfig(null, projectSeed))
+    // The seeder is measured whatever the project's precondition answers (DECISIONS.md #1115).
+    const restoreReady = DemoFixtures.forceReady()
 
     return async () => {
+      restoreReady()
       env.set('SEED_DEMO_PASSWORD', '')
       await teardown()
     }

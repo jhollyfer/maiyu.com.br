@@ -8,5 +8,7 @@
   "invalid": "Archivo inválido",
   "size_invalid_field": "El tamaño declarado ({size}) debe ser un número entero de bytes mayor que cero.",
   "type_unsupported_field": "El tipo {mimetype} no es aceptado.",
-  "already_uploaded": "El envío ya fue confirmado y ya no se puede cancelar."
+  "already_uploaded": "El envío ya fue confirmado y ya no se puede cancelar.",
+  "not_attachable": "Archivo inválido",
+  "not_attachable_field": "El archivo no existe o su envío no se completó. Envíelo de nuevo."
 }

@@ -18,18 +18,27 @@ import type { EmptyStateSize } from './empty-state-context'
 /**
  * Why the list is empty (`_standards/frontend.md` §10.1): the text and the
  * exit change with the reason, so it stays visible in the DOM for the test and for
- * CSS and the screen is forced to choose one.
+ * CSS and the screen is forced to choose one. `success` is the empty that is good news (an inbox
+ * with nothing pending, a queue with no one waiting): it is not "nothing registered yet"
+ * (`first-use`) nor "nothing matches" (`filtered`), and the text says "tudo em dia", not "crie o
+ * primeiro" (`DECISIONS.md` #829).
  */
 export type EmptyStateReason =
-  'first-use' | 'filtered' | 'trash' | 'forbidden' | 'error'
+  'first-use' | 'filtered' | 'success' | 'trash' | 'forbidden' | 'error'
 
+/**
+ * Every empty state is a live region: an urgent error interrupts (`alert`), the rest wait for the
+ * reader to finish (`status`), so a list that empties after a filter or an action is announced
+ * (`frontend.md` §10.1, `DECISIONS.md` #829).
+ */
 const ROLE = {
-  'first-use': undefined,
-  filtered: undefined,
-  trash: undefined,
-  forbidden: undefined,
+  'first-use': 'status',
+  filtered: 'status',
+  success: 'status',
+  trash: 'status',
+  forbidden: 'status',
   error: 'alert',
-} as const satisfies Record<EmptyStateReason, 'alert' | undefined>
+} as const satisfies Record<EmptyStateReason, 'alert' | 'status'>
 
 const SIZE_CLASS = {
   default: '',
@@ -73,7 +82,7 @@ export function EmptyState({
       <Empty
         data-slot="empty-state"
         data-reason={reason}
-        // An urgent error is announced; the rest just appears (`frontend.md` §10.1).
+        // The error interrupts; the rest is polite (`frontend.md` §10.1).
         role={ROLE[reason]}
         className={cn(SIZE_CLASS[size], className)}
         {...props}

@@ -1,8 +1,8 @@
-import type { QueryKey } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import type { LinkProps } from '@tanstack/react-router'
 import type { FieldValues } from 'react-hook-form'
 
+import type { Resource } from '#/integrations/tanstack-query/invalidate'
 import type { Merge } from '@maiyu/shared'
 
 import { useMutationForm } from './use-mutation-form'
@@ -15,26 +15,21 @@ type UseResourceFormOptions<
   TValues extends FieldValues,
   TRecord,
   TPayload,
+  TOutput extends FieldValues = TValues,
 > = Merge<
   Omit<
-    UseMutationFormOptions<TValues, TRecord, TPayload>,
-    | 'formId'
-    | 'invalidate'
-    | 'alsoInvalidate'
-    | 'backTo'
-    | 'backParams'
-    | 'onSuccess'
+    UseMutationFormOptions<TValues, TRecord, TPayload, TOutput>,
+    'formId' | 'invalidate' | 'backTo' | 'backParams' | 'onSuccess'
   >,
   Readonly<{
     /** The `<form>` id, which links the header's `Salvar` to the scrolling form. */
     formId: string
-    /** The resource's own key, invalidated on success. */
-    invalidate: QueryKey
     /**
-     * Other keys the record feeds: a classroom's name shows up in the
-     * scoreboard, so saving a classroom also invalidates matches and the site.
+     * The resource, by name (`'administrator.classrooms'`), invalidated on success with every
+     * family that depends on it: a classroom's name shows up in the scoreboard, and the
+     * `dependents` of `_query-keys.ts` say so once, not each form (`invalidate.ts`).
      */
-    alsoInvalidate?: ReadonlyArray<QueryKey>
+    invalidate: Resource
     /** Where it goes back to after saving, and where the arrow and `Descartar` point. */
     backTo: LinkProps['to']
     backParams?: LinkProps['params']
@@ -43,7 +38,12 @@ type UseResourceFormOptions<
      * profile case: changing e-mail or password drops the session, and the
      * destination becomes the login.
      */
-    onSuccess?: UseMutationFormOptions<TValues, TRecord, TPayload>['onSuccess']
+    onSuccess?: UseMutationFormOptions<
+      TValues,
+      TRecord,
+      TPayload,
+      TOutput
+    >['onSuccess']
   }>
 >
 
@@ -51,15 +51,17 @@ type UseResourceFormReturn<
   TValues extends FieldValues,
   TRecord,
   TPayload,
+  TOutput extends FieldValues = TValues,
 > = Merge<
-  Omit<UseMutationFormReturn<TValues, TRecord, TPayload>, 'shell'>,
+  Omit<UseMutationFormReturn<TValues, TRecord, TPayload, TOutput>, 'shell'>,
   Readonly<{
-    /** The `FormShell`'s four props, ready to spread. */
+    /** The `FormShell`'s five props, ready to spread. */
     shell: {
       readonly formId: string
       readonly backTo: LinkProps['to']
       readonly backParams?: LinkProps['params']
       readonly isPending: boolean
+      readonly rootError: string | undefined
     }
   }>
 >
@@ -82,24 +84,27 @@ export function useResourceForm<
   TValues extends FieldValues,
   TRecord,
   TPayload,
+  TOutput extends FieldValues = TValues,
 >({
   formId,
   invalidate,
-  alsoInvalidate = [],
   backTo,
   backParams,
   onSuccess,
   ...options
-}: UseResourceFormOptions<TValues, TRecord, TPayload>): UseResourceFormReturn<
+}: UseResourceFormOptions<
   TValues,
   TRecord,
-  TPayload
-> {
+  TPayload,
+  TOutput
+>): UseResourceFormReturn<TValues, TRecord, TPayload, TOutput> {
   const router = useRouter()
 
-  const resource = useMutationForm<TValues, TRecord, TPayload>({
+  // The navigation runs after `useMutationForm` reset the form to what was saved, so going back
+  // to `backTo` never opens the "sair sem salvar" of a record that is already saved.
+  const resource = useMutationForm<TValues, TRecord, TPayload, TOutput>({
     ...options,
-    invalidate: [invalidate, ...alsoInvalidate],
+    invalidate,
     async onSuccess(record, sent) {
       if (onSuccess) {
         await onSuccess(record, sent)
@@ -117,6 +122,7 @@ export function useResourceForm<
       backTo,
       backParams,
       isPending: resource.mutation.isPending,
+      rootError: resource.form.formState.errors.root?.message,
     },
   }
 }

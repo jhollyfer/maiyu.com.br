@@ -4,9 +4,13 @@ import type { Locator, Page } from '@playwright/test'
 
 import { ClientAddress } from './client-address'
 import { E2eEnv } from './env'
-import { ExpectedApiErrors } from './expected-api-errors'
-import type { ExpectedApiError } from './expected-api-errors'
+import { ErrorCollector } from './error-collector'
+import type { ExpectedApiError } from './error-collector'
 import { ResponsiveAudit } from './responsive-audit'
+import { ScreenState } from './screen-state'
+
+/** The two color schemes every screen is measured in (`frontend.md` §11.2). */
+export const COLOR_SCHEMES = ['light', 'dark'] as const
 
 type Fixtures = {
   /**
@@ -16,8 +20,15 @@ type Fixtures = {
    * resposta vir reprova também. Valor de lista leva o escopo, como a doc manda
    * (_doc-lib/playwright.md#docs/test-fixtures, "Array as an option value"):
    * `test.use({ expectedApiErrors: [[{ status: 503, url: /\/members/ }], { scope: 'test' }] })`.
+   * É o mesmo que `errors.allow({ kind: 'api', status, url })` no corpo do teste.
    */
   expectedApiErrors: readonly ExpectedApiError[]
+  /**
+   * A rede de erros do teste (`error-collector.ts`, DECISIONS.md #1120): `errors.allow(...)` declara
+   * o erro que o spec espera (console, `pageerror`, hidratação, 5xx da API, requisição duplicada).
+   * O que ninguém declarou reprova no fim do teste, e o declarado que não veio também.
+   */
+  errors: ErrorCollector
   /** O IP deste teste no `X-Forwarded-For` (`client-address.ts`). */
   clientAddress: string
   /**
@@ -29,6 +40,13 @@ type Fixtures = {
   expectNoBlockingViolations: () => Promise<void>
   /** Espera o React assumir o elemento: antes disso o clique cai no HTML cru do SSR. */
   expectHydrated: (locator: Locator) => Promise<void>
+  /**
+   * A tela pedida terminou de carregar e é a que está na tela: há um `h1` que o React já assumiu,
+   * nada carregando (`ScreenState.loading`), nenhuma tela de estado do kit no lugar dela (negado,
+   * não encontrado, erro: `ScreenState.status`) e o caminho ainda é `path`, ninguém redirecionou.
+   * Sem isso o spec mede "acesso negado" como se fosse a página e passa.
+   */
+  expectScreen: (path: string) => Promise<void>
   /** Reprova se a página ficou mais larga que a janela. */
   expectNoHorizontalScroll: () => Promise<void>
 }
@@ -36,10 +54,10 @@ type Fixtures = {
 /**
  * O `test` da casa (_doc-lib/playwright.md#docs/test-fixtures).
  *
- * `pageerror`, `console.error` da origem do app e resposta 5xx da API reprovam
- * o teste: um erro de hidratação não derruba a página, e a falha do servidor
- * numa consulta secundária some atrás de um bloco vazio - é por isso que
- * ninguém os vê sem esta rede.
+ * `pageerror`, `console.error` da origem do app, erro de hidratação, resposta 5xx da API e
+ * requisição duplicada reprovam o teste (`ErrorCollector`): um erro de hidratação não derruba a
+ * página, e a falha do servidor numa consulta secundária some atrás de um bloco vazio - é por isso
+ * que ninguém os vê sem esta rede.
  */
 export const test = base.extend<Fixtures>({
   expectedApiErrors: [[], { option: true }],
@@ -53,43 +71,21 @@ export const test = base.extend<Fixtures>({
     await provide(context)
   },
 
-  watch: async ({ baseURL, expectedApiErrors }, provide) => {
-    const seen: string[] = []
-    const expected = new ExpectedApiErrors(expectedApiErrors)
-
-    await provide((page) => {
-      page.on('pageerror', (error) => seen.push(`pageerror: ${error.message}`))
-      page.on('console', (message) => {
-        if (message.type() !== 'error') return
-
-        const { url } = message.location()
-
-        // Só a origem do app: recurso de terceiro que a rede do runner não
-        // alcança loga um erro que não é nosso, e a resposta de erro da API
-        // (o 401 de quem não entrou, o 422 do código errado) loga o
-        // "Failed to load resource" com o endereço dela.
-        if (url && baseURL && !url.startsWith(baseURL)) return
-        // O "Failed to load resource" do 5xx que o spec declarou.
-        if (expected.acceptsConsole(message.text(), url)) return
-        // O próprio documento respondendo 404: é o que o spec da página que não
-        // existe pede, e ele confere o status pela resposta do `goto`.
-        if (url === page.url() && message.text().includes('status of 404'))
-          return
-
-        seen.push(`console: ${message.text()}`)
-      })
-      page.on('response', (response) => {
-        if (!E2eEnv.apiUrl || !response.url().startsWith(E2eEnv.apiUrl)) return
-        if (response.status() < 500) return
-        if (expected.acceptsResponse(response.status(), response.url())) return
-
-        seen.push(
-          `api ${response.status()}: ${response.request().method()} ${response.url()}`,
-        )
-      })
+  errors: async ({ baseURL, expectedApiErrors }, provide) => {
+    const collector = new ErrorCollector({
+      appUrl: baseURL,
+      apiUrl: E2eEnv.apiUrl,
     })
+    for (const error of expectedApiErrors)
+      collector.allow({ kind: 'api', ...error })
 
-    expect([...seen, ...expected.unmet()]).toEqual([])
+    await provide(collector)
+
+    expect(collector.failures()).toEqual([])
+  },
+
+  watch: async ({ errors }, provide) => {
+    await provide((page) => errors.watch(page))
   },
 
   page: async ({ page, watch }, provide) => {
@@ -137,6 +133,23 @@ export const test = base.extend<Fixtures>({
           ),
         )
         .toBe(true)
+    })
+  },
+
+  expectScreen: async ({ page, expectHydrated }, provide) => {
+    await provide(async (path) => {
+      const heading = page.getByRole('heading', { level: 1 })
+
+      await expect(heading).toBeVisible()
+      await expectHydrated(heading)
+      await expect(ScreenState.loading(page)).toHaveCount(0)
+      await expect(
+        ScreenState.status(page),
+        `a status screen of the kit is in the place of ${path}`,
+      ).toHaveCount(0)
+      expect(new URL(page.url()).pathname).toBe(
+        new URL(path, 'http://localhost').pathname,
+      )
     })
   },
 

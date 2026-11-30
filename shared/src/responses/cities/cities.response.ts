@@ -14,6 +14,7 @@ export const CityResponse = z.object({
   west: z.number(),
   north: z.number(),
   east: z.number(),
+  isDefault: z.boolean(),
 })
 
 export const CitiesListResponse = z.array(CityResponse)

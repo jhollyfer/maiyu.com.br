@@ -1,5 +1,7 @@
 import { test } from '@japa/runner'
 
+import { KIT_PERMISSION } from '@maiyu/shared'
+
 import { AuthzCheck } from './authz-check.ts'
 
 import { ROLE_FIXTURES } from '#tests/role-fixtures'
@@ -75,6 +77,77 @@ test.group('authz:check > protection class of an operation', () => {
       check.protectionOf({ security: [session, {}], 'x-roles': [staff] }),
       staff,
     )
+  })
+
+  test('a can() is its own class, and two of them are both in it', ({
+    assert,
+  }) => {
+    assert.equal(
+      check.protectionOf({
+        security: [session],
+        'x-permissions': [KIT_PERMISSION.USERS_MANAGE],
+      }),
+      `can(${KIT_PERMISSION.USERS_MANAGE})`,
+    )
+    assert.equal(
+      check.protectionOf({
+        security: [session],
+        'x-permissions': [
+          KIT_PERMISSION.USERS_MANAGE,
+          KIT_PERMISSION.GROUPS_MANAGE,
+        ],
+      }),
+      `can(${KIT_PERMISSION.GROUPS_MANAGE}) & can(${KIT_PERMISSION.USERS_MANAGE})`,
+    )
+  })
+
+  test('owner() is its own class, never authenticated', ({ assert }) => {
+    assert.equal(
+      check.protectionOf({ security: [session], 'x-owner': true }),
+      AuthzCheck.OWNER,
+    )
+  })
+
+  test('a guard beside a role list keeps both: the chain is an intersection', ({
+    assert,
+  }) => {
+    const { staff } = ROLE_FIXTURES
+
+    assert.equal(
+      check.protectionOf({
+        security: [session],
+        'x-owner': true,
+        'x-permissions': [KIT_PERMISSION.AUDIT_LOGS_READ],
+        'x-roles': [staff],
+      }),
+      `owner & can(${KIT_PERMISSION.AUDIT_LOGS_READ}) & ${staff}`,
+    )
+  })
+
+  test('a can() that left the route is a finding', ({ assert }) => {
+    const before = check.protectionOf({
+      security: [session],
+      'x-permissions': [KIT_PERMISSION.GROUPS_MANAGE],
+    })
+    const after = check.protectionOf({ security: [session] })
+    const [finding] = check.compare(
+      { 'DELETE /administration/permission-groups/{id}': before },
+      { 'DELETE /administration/permission-groups/{id}': after },
+    )
+
+    assert.include(
+      finding?.message ?? '',
+      `can(${KIT_PERMISSION.GROUPS_MANAGE}) -> authenticated`,
+    )
+  })
+
+  test('a can() that changed its slug is a finding', ({ assert }) => {
+    const [finding] = check.compare(
+      { 'GET /a': `can(${KIT_PERMISSION.GROUPS_MANAGE})` },
+      { 'GET /a': `can(${KIT_PERMISSION.USERS_MANAGE})` },
+    )
+
+    assert.equal(finding?.rule, 'authorization-chain-changed')
   })
 
   test('moving a route from authenticated to optional is a finding', ({

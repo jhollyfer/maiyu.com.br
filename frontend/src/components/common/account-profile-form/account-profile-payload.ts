@@ -11,6 +11,8 @@ export type AccountProfileFormValues = {
   password: string
   passwordConfirmation: string
   currentPassword: string
+  /** A foto que o campo aponta agora: a salva, a recém-enviada, ou `null` sem foto. */
+  avatarId: string | null
 }
 
 /**
@@ -24,9 +26,14 @@ export class AccountProfilePayload {
   /**
    * O nome e a senha atual vão sempre: o validator exige a senha atual para qualquer mudança e o
    * nome em branco é o erro "obrigatório". Celular e senha nova só quando preenchidos; a senha nova
-   * leva a confirmação junto, que o validator compara.
+   * leva a confirmação junto, que o validator compara. A foto só entra quando mudou:
+   * `savedAvatarId` é a que a conta tem agora (`null` sem foto), a mesma fica de fora ("não mexer"),
+   * outra manda o id dela e nenhuma manda `null`, que remove (`DECISIONS.md` #442).
    */
-  static of(values: AccountProfileFormValues): AccountProfileUpdatePayload {
+  static of(
+    values: AccountProfileFormValues,
+    savedAvatarId: string | null,
+  ): AccountProfileUpdatePayload {
     const payload: AccountProfileUpdatePayload = {
       name: values.name,
       currentPassword: values.currentPassword,
@@ -37,6 +44,7 @@ export class AccountProfilePayload {
       payload.password = values.password
       payload.passwordConfirmation = values.passwordConfirmation
     }
+    if (values.avatarId !== savedAvatarId) payload.avatarId = values.avatarId
 
     return payload
   }
@@ -49,10 +57,13 @@ export class AccountProfilePayload {
       password: z.string(),
       passwordConfirmation: z.string(),
       currentPassword: z.string(),
+      avatarId: z.string().nullable(),
     })
     .superRefine((values, context) => {
+      // A foto é um id que o upload devolveu, sem regra de formulário: comparada com ela mesma,
+      // fica fora do corpo conferido aqui.
       const parsed = AccountProfileUpdateValidator.safeParse(
-        AccountProfilePayload.of(values),
+        AccountProfilePayload.of(values, values.avatarId),
       )
       if (parsed.success) return
 

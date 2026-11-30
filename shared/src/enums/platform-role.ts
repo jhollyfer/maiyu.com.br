@@ -20,3 +20,15 @@ export const PLATFORM_STAFF_ROLES: ReadonlyArray<PlatformRole> = [
   PLATFORM_ROLE.OWNER,
   PLATFORM_ROLE.ADMINISTRATOR,
 ]
+
+/**
+ * The order of the platform roles (DECISIONS.md #953): an account manages only the accounts below
+ * its own role and grants only a role below its own. The owner manages the staff and everyone else,
+ * the staff manages everyone else, and nobody reaches the owner through the API: the owner comes
+ * from the seeder. The panel reads it to offer only the roles the session may grant.
+ */
+export const PLATFORM_ROLE_RANK = {
+  OWNER: 2,
+  ADMINISTRATOR: 1,
+  USER: 0,
+} as const satisfies Record<PlatformRole, number>

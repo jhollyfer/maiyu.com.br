@@ -19,6 +19,7 @@ export class CityPresenter {
       west: row.west,
       north: row.north,
       east: row.east,
+      isDefault: row.isDefault,
     }
   }
 }

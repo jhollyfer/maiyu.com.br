@@ -1,5 +1,6 @@
 import type { RegisteredRouter } from '@tanstack/react-router'
 
+import { PlainObject } from '@maiyu/shared'
 import type {
   Merge,
   SortDirection,
@@ -135,7 +136,7 @@ export function listValidateSearch<TSchema extends z.ZodObject>(
     '~standard': {
       validate(search) {
         let input: Record<string, unknown> = {}
-        if (isRecord(search)) input = search
+        if (PlainObject.is(search)) input = search
 
         for (;;) {
           const result = schema.safeParse(input)
@@ -156,10 +157,6 @@ export function listValidateSearch<TSchema extends z.ZodObject>(
       },
     },
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /**
@@ -246,4 +243,77 @@ export function queryString(params: Record<string, unknown>): string {
       entries.map(([key, value]) => [key, String(value)]),
     ).toString(),
   )
+}
+
+/** A whole-day period as the two instants an API with a timestamp column compares against. */
+export type DateRangeInstants = { from?: string; to?: string }
+
+/**
+ * The `YYYY-MM-DD` ends of a period filter (`Rule.dateRangeFields()`) as instants covering **whole
+ * days in the viewer's time zone**: from 00:00:00.000 of the first day to 23:59:59.999 of the last.
+ * `new Date('2026-03-01')` alone is midnight UTC, which in Manaus is still the day before, and the
+ * record created on the evening of the last day fell out of the result. An end left blank stays
+ * out. For the API that filters an instant; one that resolves the day itself takes the dates as
+ * they are. Design of lowcodejs (`lib/list-search.ts`, `dateRangeFilter`).
+ */
+export function dateRangeFilter(
+  dateFrom: string | undefined,
+  dateTo: string | undefined,
+): DateRangeInstants {
+  const range: DateRangeInstants = {}
+  if (dateFrom) range.from = new Date(`${dateFrom}T00:00:00`).toISOString()
+  if (dateTo) range.to = new Date(`${dateTo}T23:59:59.999`).toISOString()
+  return range
+}
+
+const REMEMBERED_SEARCH_PREFIX = 'list-search:'
+
+function rememberedSearchKey(listPath: string): string {
+  return REMEMBERED_SEARCH_PREFIX.concat(listPath)
+}
+
+/**
+ * Keeps the search a listing was left with (`?page=3&status=PENDING`), for the way back from one of
+ * its records. The record opens with only its id in the URL, and "Voltar" by a fixed `to` reopened
+ * the list on page 1 with no filter. `sessionStorage`, not route state: the record also opens from a
+ * shared link, a new tab or F5, where there is no state to read. Blocked storage (private tab,
+ * policy) only loses the convenience, so every access is in `try`. Design of lowcodejs
+ * (`lib/list-search.ts`, `rememberListSearch`).
+ */
+export function rememberListSearch(listPath: string, searchStr: string): void {
+  try {
+    window.sessionStorage.setItem(rememberedSearchKey(listPath), searchStr)
+  } catch {
+    // Without storage, "Voltar" falls on the clean list.
+  }
+}
+
+/** The listing address with the search it was left with, or the bare path. */
+export function rememberedListHref(listPath: string): string {
+  try {
+    const saved = window.sessionStorage.getItem(rememberedSearchKey(listPath))
+    if (saved?.startsWith('?')) return listPath.concat(saved)
+  } catch {
+    // Idem.
+  }
+  return listPath
+}
+
+/**
+ * Forgets every remembered search. The search names what the account was filtering (a status, a
+ * customer, a date), and the tab outlives the session: the change of account calls this
+ * (`AccountStore.clear()`, `lib/account-store.ts`).
+ */
+export function forgetListSearches(): void {
+  try {
+    const { sessionStorage } = window
+    const keys: Array<string> = []
+    for (let index = 0; index < sessionStorage.length; index += 1) {
+      const key = sessionStorage.key(index)
+      if (key?.startsWith(REMEMBERED_SEARCH_PREFIX)) keys.push(key)
+    }
+    for (const key of keys) sessionStorage.removeItem(key)
+  } catch {
+    // Without storage there is nothing remembered.
+  }
 }

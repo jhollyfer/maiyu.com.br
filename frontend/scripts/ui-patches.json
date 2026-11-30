@@ -1,5 +1,5 @@
 {
-  "source": "_standards/frontend.md §6 e §10.2, DECISIONS.md #461, #800, #818 e #821 (sem patch de altura, raio ou toque: o tamanho é o do shadcn; só o `text-base` do celular no `NativeSelect` e o `Button` sem `transition-all` e com `touch-manipulation`)",
+  "source": "_standards/frontend.md §6 e §10.2, DECISIONS.md #461, #800, #818, #821, #916 e #991 (sem patch de altura, raio ou toque: o tamanho é o do shadcn; só o `text-base` do celular no `NativeSelect` e o `Button` sem `transition-all` e com `touch-manipulation`)",
   "patches": [
     {
       "file": "skeleton.tsx",
@@ -210,6 +210,18 @@
       "reason": "translated label: the registry ships English, the kit ships `m.kit_ui_*()` (frontend.md §6, i18n.md, DECISIONS.md #818)"
     },
     {
+      "file": "sidebar.tsx",
+      "from": "import { m } from '#/paraglide/messages'",
+      "to": "import { m } from '#/paraglide/messages'\n// casa: Ctrl/Cmd+B stays with the editable field and the editor's bold\nimport { SidebarShortcut } from '#/lib/sidebar-shortcut'",
+      "reason": "the `SidebarShortcut` import the keyboard shortcut below uses (DECISIONS.md #897)"
+    },
+    {
+      "file": "sidebar.tsx",
+      "from": "event.key === SIDEBAR_KEYBOARD_SHORTCUT &&",
+      "to": "// casa: an editable field and a key already handled keep Ctrl/Cmd+B\nSidebarShortcut.matches(event) &&\nevent.key === SIDEBAR_KEYBOARD_SHORTCUT &&",
+      "reason": "the registry listens on `window`, after the field: Ctrl+B in the `RichEditor` made the text bold and also closed the sidebar; a field or a handled key keeps it (`lib/sidebar-shortcut.ts`, DECISIONS.md #897, from lowcodejs)"
+    },
+    {
       "file": "spinner.tsx",
       "from": "import { cn } from '#/lib/cn'",
       "to": "import { cn } from '#/lib/cn'\n// casa: translated labels, the registry ships English\nimport { m } from '#/paraglide/messages'",
@@ -278,6 +290,182 @@
       ],
       "reason": "the registry's `transition-all` animates a property nobody asked for, `height` and `width` among them, and the button only changes color, border, shadow and the `active:translate-y-px` press: the transition lists them (_doc-lib/tailwindcss.md#transition-property, https://tailwindcss.com/docs/transition-property); `touch-manipulation` (`touch-action: manipulation`, tailwindcss.com/docs/touch-action, página oficial não conferida) drops the double-tap-zoom wait, so a tap answers at once on the phone (DECISIONS.md #821)",
       "remove": ["transition-all"]
+    },
+    {
+      "file": "dialog.tsx",
+      "anchor": "^-translate-y-1/2$",
+      "add": [
+        "max-h-[calc(100dvh-2rem)]",
+        "overflow-y-auto",
+        "overflow-x-hidden",
+        "overscroll-contain"
+      ],
+      "reason": "a long dialog (7 opening-hours rows, a 500-character description) scrolls inside the popup instead of overflowing the viewport: the Save button stays reachable on a phone (frontend.md §6.2, DECISIONS.md #851)"
+    },
+    {
+      "file": "alert-dialog.tsx",
+      "anchor": "^-translate-y-1/2$",
+      "add": [
+        "max-h-[calc(100dvh-2rem)]",
+        "overflow-y-auto",
+        "overflow-x-hidden",
+        "overscroll-contain"
+      ],
+      "reason": "a long dialog (7 opening-hours rows, a 500-character description) scrolls inside the popup instead of overflowing the viewport: the Save button stays reachable on a phone (frontend.md §6.2, DECISIONS.md #851)"
+    },
+    {
+      "file": "dialog.tsx",
+      "anchor": "^flex-col$",
+      "add": [
+        "sticky",
+        "top-0",
+        "z-10",
+        "-mx-4",
+        "-mt-4",
+        "bg-popover",
+        "px-4",
+        "pt-4",
+        "pb-2"
+      ],
+      "reason": "the title stays in view while the body scrolls (DECISIONS.md #851)"
+    },
+    {
+      "file": "dialog.tsx",
+      "anchor": "^rounded-b-xl$",
+      "add": ["sticky", "bottom-0", "z-10", "bg-muted"],
+      "reason": "the footer actions stay in view while the body scrolls; opaque, because a translucent one would show the fields under it (DECISIONS.md #851)",
+      "remove": ["bg-muted/50"]
+    },
+    {
+      "file": "table.tsx",
+      "from": "import { cn } from '#/lib/cn'",
+      "to": "import { cn } from '#/lib/cn'\n// casa: translated labels, the registry ships English\nimport { m } from '#/paraglide/messages'",
+      "reason": "the `m` import the region label below uses"
+    },
+    {
+      "file": "table.tsx",
+      "from": "function Table({ className, ...props }: React.ComponentProps<'table'>) {",
+      "to": "// casa: `containerScrolls={false}` when an outer element owns the scroll (the kit's `TableGrid`) or the table never scrolls, so the container is no extra tab stop; `label` names the region\nfunction Table({\n  className,\n  containerScrolls = true,\n  label = m.kit_table_region(),\n  ...props\n}: React.ComponentProps<'table'> & {\n  readonly containerScrolls?: boolean\n  readonly label?: string\n}) {",
+      "reason": "the props that turn the scrolling region below off, or name it (DECISIONS.md #861)"
+    },
+    {
+      "file": "table.tsx",
+      "element": "div",
+      "attribute": "role",
+      "value": "containerScrolls ? 'region' : undefined",
+      "reason": "the container scrolls sideways: a region, so its name is read (axe `scrollable-region-focusable`, DECISIONS.md #861)"
+    },
+    {
+      "file": "table.tsx",
+      "anchor": "^overflow-x-auto$",
+      "add": ["focus-ring"],
+      "reason": "the focused region shows the theme's focus outline (WCAG 2.4.7; DECISIONS.md #861)"
+    },
+    {
+      "file": "table.tsx",
+      "element": "div",
+      "attribute": "tabIndex",
+      "value": "containerScrolls ? 0 : undefined",
+      "reason": "a keyboard user reaches the wide table and scrolls it with the arrows (axe `scrollable-region-focusable`, serious; DECISIONS.md #861)"
+    },
+    {
+      "file": "table.tsx",
+      "element": "div",
+      "attribute": "aria-label",
+      "value": "containerScrolls ? label : undefined",
+      "reason": "the region's name: the screen's `label`, else the kit's `kit_table_region` (DECISIONS.md #861)"
+    },
+    {
+      "file": "card.tsx",
+      "from": "import { cn } from '#/lib/cn'",
+      "to": "import { cn } from '#/lib/cn'\n// casa: `CardTitle` takes `render` (a heading where the outline asks)\nimport { useRender } from '@base-ui/react/use-render'",
+      "reason": "the `useRender` import the `CardTitle` below uses"
+    },
+    {
+      "file": "card.tsx",
+      "from": "function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {",
+      "to": "// casa: the element `render` picks, `div` by default (DECISIONS.md #861)\nfunction CardTitleElement({\n  render,\n  ...props\n}: useRender.ComponentProps<'div'>): React.ReactElement {\n  return useRender({ defaultTagName: 'div', render, props })\n}\n\n// casa: `render={<h2 />}` makes the title a heading; without it the registry's `div` stays\nfunction CardTitle({\n  className,\n  render,\n  ...props\n}: useRender.ComponentProps<'div'>) {",
+      "reason": "the registry's `CardTitle` is always a `div`: a content card had no heading, and a screen reader could not find the section. `render` (Base UI `useRender`) makes it `render={<h2 />}` or `<h3 />` where the outline asks; without it the `div` stays, so every card already written renders the same (_doc-lib/base-ui.md#react/utils/use-render, https://base-ui.com/react/utils/use-render.md; DECISIONS.md #861)"
+    },
+    {
+      "file": "card.tsx",
+      "from": "<div\n      data-slot=\"card-title\"",
+      "to": "<CardTitleElement\n      // casa: the heading level the screen asked for, `div` without it\n      render={render}\n      data-slot=\"card-title\"",
+      "reason": "the registry's `CardTitle` is always a `div`: a content card had no heading, and a screen reader could not find the section. `render` (Base UI `useRender`) makes it `render={<h2 />}` or `<h3 />` where the outline asks; without it the `div` stays, so every card already written renders the same (_doc-lib/base-ui.md#react/utils/use-render, https://base-ui.com/react/utils/use-render.md; DECISIONS.md #861)"
+    },
+    {
+      "file": "badge.tsx",
+      "present": "^\\s*success:[\\s\\S]*^\\s*warning:",
+      "from": "link: 'text-primary underline-offset-4 hover:underline',",
+      "to": "link: 'text-primary underline-offset-4 hover:underline',\n// casa: success and warning variants for status badges\nsuccess:\n'bg-success/10 text-success-foreground focus-visible:ring-success/20 dark:bg-success/20 [a]:hover:bg-success/20',\nwarning:\n'bg-warning/20 text-warning-foreground focus-visible:ring-warning/30 dark:bg-warning/15 [a]:hover:bg-warning/30',",
+      "reason": "status badges read the theme's `success` and `warning` (the kit tokens of styles.css), so a status is not painted by hand in each screen (frontend.md §6, DECISIONS.md #864)"
+    },
+    {
+      "file": "badge.tsx",
+      "present": "^\\s*info:",
+      "from": "link: 'text-primary underline-offset-4 hover:underline',",
+      "to": "link: 'text-primary underline-offset-4 hover:underline',\n// casa: info variant beside success and warning\ninfo: 'bg-info/10 text-info-foreground focus-visible:ring-info/20 dark:bg-info/20 [a]:hover:bg-info/20',",
+      "reason": "a status badge in the theme's `info` (scheduled, in review), as `success` and `warning` read theirs, so no screen paints it by hand (frontend.md §6, DECISIONS.md #916, from lowcodejs)"
+    },
+    {
+      "file": "alert.tsx",
+      "present": "^\\s*success:[\\s\\S]*^\\s*warning:[\\s\\S]*^\\s*info:",
+      "from": "'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current',",
+      "to": "'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current',\n// casa: success, warning and info variants for status alerts\nsuccess:\n'border-success/40 bg-success/5 text-success-foreground *:data-[slot=alert-description]:text-success-foreground/90 *:[svg]:text-current',\nwarning:\n'border-warning/50 bg-warning/10 text-warning-foreground *:data-[slot=alert-description]:text-warning-foreground/90 *:[svg]:text-current',\ninfo: 'border-info/40 bg-info/5 text-info-foreground *:data-[slot=alert-description]:text-info-foreground/90 *:[svg]:text-current',",
+      "reason": "a status alert (done, attention, notice) in the theme's `success`, `warning` and `info`, with the ink of the same hue that keeps 4.5:1 in both themes; the registry ships only `default` and `destructive` (frontend.md §6, DECISIONS.md #916, from lowcodejs)"
+    },
+    {
+      "file": "dialog.tsx",
+      "from": "import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'",
+      "to": "import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'\n// casa: Tab stays inside the popup\nimport { PopupKeys } from '#/lib/popup-keys'",
+      "reason": "the `PopupKeys` import the Tab trap below uses (DECISIONS.md #991)"
+    },
+    {
+      "file": "dialog.tsx",
+      "element": "DialogPrimitive.Popup",
+      "attribute": "onKeyDownCapture",
+      "value": "PopupKeys.trapTab",
+      "reason": "Tab stays inside the modal popup, also in a burst: the Base UI guard sends focus back a frame late and a fast Tab reached the page behind (lib/popup-keys.ts, DECISIONS.md #991)"
+    },
+    {
+      "file": "dialog.tsx",
+      "element": "DialogPrimitive.Popup",
+      "attribute": "onKeyDown",
+      "value": "PopupKeys.keyDown()",
+      "reason": "a key from a dnd-kit sortable handle skips the Base UI handler, which stops the arrows before the dnd-kit sensor on the window; a caller's own `onKeyDown` composes with `PopupKeys.keyDown(own)` (lib/popup-keys.ts, DECISIONS.md #991)"
+    },
+    {
+      "file": "sheet.tsx",
+      "from": "import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'",
+      "to": "import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'\n// casa: Tab stays inside the popup\nimport { PopupKeys } from '#/lib/popup-keys'",
+      "reason": "the `PopupKeys` import the Tab trap below uses (DECISIONS.md #991)"
+    },
+    {
+      "file": "sheet.tsx",
+      "element": "SheetPrimitive.Popup",
+      "attribute": "onKeyDownCapture",
+      "value": "PopupKeys.trapTab",
+      "reason": "Tab stays inside the modal popup, also in a burst: the Base UI guard sends focus back a frame late and a fast Tab reached the page behind (lib/popup-keys.ts, DECISIONS.md #991)"
+    },
+    {
+      "file": "sheet.tsx",
+      "element": "SheetPrimitive.Popup",
+      "attribute": "onKeyDown",
+      "value": "PopupKeys.keyDown()",
+      "reason": "a key from a dnd-kit sortable handle skips the Base UI handler, which stops the arrows before the dnd-kit sensor on the window; a caller's own `onKeyDown` composes with `PopupKeys.keyDown(own)` (lib/popup-keys.ts, DECISIONS.md #991)"
+    },
+    {
+      "file": "alert-dialog.tsx",
+      "from": "import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'",
+      "to": "import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'\n// casa: Tab stays inside the popup\nimport { PopupKeys } from '#/lib/popup-keys'",
+      "reason": "the `PopupKeys` import the Tab trap below uses (DECISIONS.md #991)"
+    },
+    {
+      "file": "alert-dialog.tsx",
+      "element": "AlertDialogPrimitive.Popup",
+      "attribute": "onKeyDownCapture",
+      "value": "PopupKeys.trapTab",
+      "reason": "Tab stays inside the modal popup, also in a burst: the Base UI guard sends focus back a frame late and a fast Tab reached the page behind (lib/popup-keys.ts, DECISIONS.md #991)"
     }
   ]
 }

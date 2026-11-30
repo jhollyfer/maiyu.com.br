@@ -1,9 +1,9 @@
 import { ArrowClockwiseIcon, CloudWarningIcon } from '@phosphor-icons/react'
 import React from 'react'
 
+import { EmptyState } from '#/components/common/empty-state/empty-state'
 import { Button } from '#/components/ui/button'
 import {
-  Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
@@ -30,10 +30,11 @@ export function LoadError({
   retrying = false,
 }: LoadErrorProps): React.JSX.Element {
   return (
-    <Empty
+    <EmptyState
+      reason="error"
       data-slot="load-error"
       data-testid="load-error-page"
-      className="from-muted/50 to-background h-full bg-linear-to-b from-30%"
+      className="h-full"
     >
       <EmptyHeader>
         <EmptyMedia variant="icon">
@@ -61,6 +62,6 @@ export function LoadError({
           {m.kit_try_again()}
         </Button>
       </EmptyContent>
-    </Empty>
+    </EmptyState>
   )
 }

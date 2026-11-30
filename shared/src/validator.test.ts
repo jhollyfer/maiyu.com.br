@@ -5,16 +5,21 @@ import * as shared from './index.js'
 import { PROJECT_FIELD_LABELS } from './records/field-labels.js'
 import { PROJECT_RULE_MESSAGES } from './records/rule-messages.js'
 import { ValidationFixture } from './validation-fixtures.js'
+import { FIELD_LABELS_EN, RULE_MESSAGES_EN } from './validator.en.js'
+import { FIELD_LABELS_ES, RULE_MESSAGES_ES } from './validator.es.js'
 import {
   FIELD_LABELS,
+  INTEGER_MAX,
   KIT_FIELD_LABELS,
   PageValidator,
   PaginationValidator,
+  ReorderValidator,
   Rule,
   RULE_MESSAGES,
   ValidationMessage,
   z,
 } from './validator.js'
+import { FIELD_LABELS_PT_BR, RULE_MESSAGES_PT_BR } from './validator.pt-BR.js'
 
 /**
  * Every request validator the package exports (`*Validator`), read from `index.ts`, the
@@ -108,6 +113,32 @@ afterEach(() => {
  * in that language, and a project key that repeats a kit key is silently dropped by
  * the merge, so the project believes it renamed a field it did not.
  */
+/** One file per language of `LOCALES` (`_standards/i18n.md` §3), each with the pt-BR keys and no other. */
+describe('validator.<locale>.ts', () => {
+  const FILES = {
+    [LOCALE.PT_BR]: [RULE_MESSAGES_PT_BR, FIELD_LABELS_PT_BR],
+    [LOCALE.ES]: [RULE_MESSAGES_ES, FIELD_LABELS_ES],
+    [LOCALE.EN]: [RULE_MESSAGES_EN, FIELD_LABELS_EN],
+  } as const
+
+  it('every locale has its file', () => {
+    expect(Object.keys(FILES).sort()).toEqual([...LOCALES].sort())
+  })
+
+  it.each(LOCALES)(
+    '%s carries the pt-BR keys of the messages and labels',
+    (locale) => {
+      const [messages, labels] = FILES[locale]
+      expect(Object.keys(messages).sort()).toEqual(
+        Object.keys(RULE_MESSAGES_PT_BR).sort(),
+      )
+      expect(Object.keys(labels).sort()).toEqual(
+        Object.keys(FIELD_LABELS_PT_BR).sort(),
+      )
+    },
+  )
+})
+
 describe('FIELD_LABELS', () => {
   it('when the project adds a label, it has the label in the three languages', () => {
     const base = Object.keys(PROJECT_FIELD_LABELS[LOCALE.PT_BR]).sort()
@@ -418,6 +449,74 @@ describe('Rule.phone', () => {
   })
 })
 
+describe('Rule.cpf', () => {
+  const Schema = z.object({ document: Rule.cpf() })
+
+  it('when it comes masked or as digits, it gives the 11 digits', () => {
+    for (const raw of ['529.982.247-25', '52998224725', ' 529.982.247-25 '])
+      expect(Rule.cpf().parse(raw)).toBe('52998224725')
+  })
+
+  it('when the check digit, the mask or the size is wrong, refuses it with the cpf message', () => {
+    for (const raw of ['52998224724', '529.982.24725', '11111111111', 'abc'])
+      expect(
+        ValidationFixture.messages(Schema.safeParse({ document: raw })),
+      ).toEqual([{ field: 'document', message: 'Informe um CPF válido' }])
+  })
+
+  it('when the text is longer than the mask, refuses it by the ceiling', () => {
+    expect(
+      ValidationFixture.messages(
+        Schema.safeParse({ document: '5'.repeat(30) }),
+      ),
+    ).toEqual([
+      { field: 'document', message: 'Informe no máximo 14 caracteres' },
+    ])
+  })
+})
+
+describe('Rule.cnpj', () => {
+  const Schema = z.object({ document: Rule.cnpj() })
+
+  it('when it is numeric or alphanumeric, masked or not, it gives the 14 characters in uppercase', () => {
+    expect(Rule.cnpj().parse('11.222.333/0001-81')).toBe('11222333000181')
+    expect(Rule.cnpj().parse('12.abc.345/01de-35')).toBe('12ABC34501DE35')
+    expect(Rule.cnpj().parse('12abc34501de35')).toBe('12ABC34501DE35')
+  })
+
+  it('when the check digit or the shape is wrong, refuses it with the cnpj message', () => {
+    for (const raw of ['11222333000182', '00000000000000', '52998224725'])
+      expect(
+        ValidationFixture.messages(Schema.safeParse({ document: raw })),
+      ).toEqual([{ field: 'document', message: 'Informe um CNPJ válido' }])
+  })
+})
+
+describe('Rule.cents', () => {
+  const Schema = z.object({ amount: Rule.cents() })
+
+  it('when the amount is whole cents from zero, it passes as it came', () => {
+    expect(Rule.cents().parse(0)).toBe(0)
+    expect(Rule.cents().parse(4990)).toBe(4990)
+  })
+
+  it('when the amount has a fraction, it is the whole-number message', () => {
+    expect(
+      ValidationFixture.messages(Schema.safeParse({ amount: 49.9 })),
+    ).toEqual([{ field: 'amount', message: 'Informe um número inteiro' }])
+  })
+
+  it('when the amount is negative or past the ceiling, it is refused by the bound', () => {
+    expect(ValidationFixture.fields(Schema.safeParse({ amount: -1 }))).toEqual([
+      'amount',
+    ])
+    expect(
+      ValidationFixture.fields(Schema.safeParse({ amount: INTEGER_MAX + 1 })),
+    ).toEqual(['amount'])
+    expect(Rule.cents(10_000).safeParse(10_001).success).toBe(false)
+  })
+})
+
 describe('Rule.pageFields', () => {
   it('when a listing has no search, it does not accept `search`', () => {
     expect(Object.keys(PageValidator.shape).sort()).toEqual(['page', 'perPage'])
@@ -543,5 +642,337 @@ describe('ValidationMessage', () => {
     expect(portuguese).toEqual([
       { field: '', message: 'Chave inválida: "extra"' },
     ])
+  })
+})
+
+describe('Rule.cep', () => {
+  const Schema = z.object({ zip: Rule.cep() })
+
+  it('when it comes masked or as digits, it gives the eight digits', () => {
+    for (const raw of ['69630-000', '69630000', ' 69.630-000 '])
+      expect(Rule.cep().parse(raw)).toBe('69630000')
+  })
+
+  it('when the punctuation makes the typed text long, the ceiling is read after normalizing', () => {
+    expect(Rule.cep().parse('1.2.3.4.5.6.7.8')).toBe('12345678')
+  })
+
+  it('when it is short or has letters, refuses it with the cep message', () => {
+    for (const raw of ['696', '69630-00a', 'cep 6963'])
+      expect(
+        ValidationFixture.messages(Schema.safeParse({ zip: raw })),
+      ).toEqual([{ field: 'zip', message: 'Informe o CEP com 8 dígitos' }])
+  })
+})
+
+/** Any well-formed uuid: the rules below only read its shape. */
+const UUID = '0b9f3c1e-6d2a-4f6b-9a51-2c7e8d4f1a33'
+
+describe('ValidationMessage.options', () => {
+  const Schema = z.object({ name: z.string().min(3) })
+
+  it('when a parse names the language, the message is in it while the module stays pt-BR', () => {
+    const spanish = Schema.safeParse(
+      { name: 'ab' },
+      ValidationMessage.options(LOCALE.ES),
+    )
+    const portuguese = Schema.safeParse({ name: 'ab' })
+
+    expect(ValidationFixture.messages(spanish)).toEqual([
+      { field: 'name', message: 'Ingrese al menos 3 caracteres' },
+    ])
+    expect(ValidationFixture.messages(portuguese)).toEqual([
+      { field: 'name', message: 'Informe ao menos 3 caracteres' },
+    ])
+  })
+
+  it('when the house maps do not cover the issue, it yields to the Zod locale of the same language', () => {
+    const result = z
+      .strictObject({})
+      .safeParse({ extra: 1 }, ValidationMessage.options(LOCALE.EN))
+
+    expect(ValidationFixture.messages(result)).toEqual([
+      { field: '', message: 'Unrecognized key: "extra"' },
+    ])
+  })
+})
+
+describe('ValidationMessage.resolveIn', () => {
+  it('when an item of a list fails, the message takes the list label and the item position', () => {
+    const result = z
+      .object({ ids: z.array(z.uuid()) })
+      .safeParse({ ids: [UUID, 'x'] })
+
+    expect(ValidationFixture.messages(result)).toEqual([
+      { field: 'ids.1', message: 'Selecione uma opção válida (item 2)' },
+    ])
+  })
+
+  it('when a field inside a list item fails, the wildcard key and the field label answer', () => {
+    const result = z
+      .object({ rows: z.array(z.object({ email: Rule.email() })) })
+      .safeParse({ rows: [{ email: 'a@x.com' }, { email: 'no' }] })
+
+    expect(ValidationFixture.messages(result)).toEqual([
+      { field: 'rows.1.email', message: 'Informe um e-mail válido' },
+    ])
+  })
+})
+
+describe('ValidationMessage.fieldErrors', () => {
+  it('when several issues fail, keeps the first per dotted path and uses root for the object', () => {
+    const Schema = z
+      .object({
+        name: z.string().min(3).regex(/^\d+$/),
+        tags: z.array(z.uuid()),
+      })
+      .refine(() => false, { params: { rule: 'atLeastOneField' } })
+    const result = Schema.safeParse({ name: 'ab', tags: ['x'] })
+
+    expect(result.success).toBe(false)
+    if (!result.success)
+      expect(ValidationMessage.fieldErrors(result.error)).toEqual({
+        name: 'Informe ao menos 3 caracteres',
+        'tags.0': 'Selecione uma opção válida (item 1)',
+        root: 'Informe ao menos um campo para alterar',
+      })
+  })
+
+  it('when only the object fails, the error is on root', () => {
+    const result = Rule.partial({ name: z.string() })
+      .refine(...Rule.atLeastOneField())
+      .safeParse({})
+
+    expect(result.success).toBe(false)
+    if (!result.success)
+      expect(ValidationMessage.fieldErrors(result.error)).toEqual({
+        root: 'Informe ao menos um campo para alterar',
+      })
+  })
+})
+
+describe('Rule.email and Email', () => {
+  it('when the address comes with spaces, it is trimmed before the check', () => {
+    expect(Rule.email().parse('  Ana@X.com ')).toBe('ana@x.com')
+  })
+
+  it('when the address fails the Email value object, it is the email message', () => {
+    const result = z.object({ email: Rule.email() }).safeParse({ email: 'a@b' })
+
+    expect(ValidationFixture.messages(result)).toEqual([
+      { field: 'email', message: 'Informe um e-mail válido' },
+    ])
+  })
+
+  it('when the JSON Schema is read, the field keeps the email format', () => {
+    expect(z.toJSONSchema(Rule.email())).toMatchObject({
+      type: 'string',
+      format: 'email',
+      maxLength: 254,
+    })
+  })
+})
+
+describe('Rule.safeHref', () => {
+  it('when it is http, https, mailto or a path of the site, it passes', () => {
+    for (const href of [
+      'https://example.com/page',
+      'http://example.com',
+      'mailto:ana@example.com',
+      '/tables',
+      './detail',
+      '#section',
+    ])
+      expect(Rule.isSafeHref(href), href).toBe(true)
+  })
+
+  it('when the scheme runs on click or is unknown, it is refused, in any case', () => {
+    for (const href of [
+      'javascript:alert(1)',
+      'JavaScript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'vbscript:msgbox(1)',
+      'tel:+5511999999999',
+    ])
+      expect(Rule.isSafeHref(href), href).toBe(false)
+  })
+
+  it('when a control character or a space hides the scheme, it is refused', () => {
+    for (const href of [
+      'java\tscript:alert(1)',
+      'java\nscript:alert(1)',
+      ' javascript:alert(1)',
+    ])
+      expect(Rule.isSafeHref(href), JSON.stringify(href)).toBe(false)
+  })
+
+  it('when it starts with two slashes or backslashes, the other host is refused', () => {
+    for (const href of [
+      '//evil.tld',
+      '\\\\evil.tld',
+      '/\\evil.tld',
+      '\\/evil.tld',
+    ])
+      expect(Rule.isSafeHref(href), href).toBe(false)
+  })
+
+  it('when the field is refused, it is the safeHref message, and blank is required', () => {
+    const Schema = z.object({ href: Rule.safeHref() })
+
+    expect(
+      ValidationFixture.messages(Schema.safeParse({ href: 'javascript:x' })),
+    ).toEqual([
+      {
+        field: 'href',
+        message: 'Informe um link http, https ou mailto, ou um caminho do site',
+      },
+    ])
+    expect(ValidationFixture.fields(Schema.safeParse({ href: '' }))).toEqual([
+      'href',
+    ])
+  })
+})
+
+describe('Rule.bulkIds', () => {
+  it('when the list is empty, has a non-uuid or passes the ceiling, it is refused', () => {
+    const ids = Array.from({ length: Rule.BULK_IDS_MAX + 1 }, () => UUID)
+
+    expect(Rule.bulkIds().safeParse([]).success).toBe(false)
+    expect(Rule.bulkIds().safeParse(['x']).success).toBe(false)
+    expect(Rule.bulkIds().safeParse(ids).success).toBe(false)
+    expect(Rule.bulkIds().safeParse(ids.slice(1)).success).toBe(true)
+  })
+
+  it('when the caller passes its own ceiling, it holds', () => {
+    expect(Rule.bulkIds(1).safeParse([UUID, UUID]).success).toBe(false)
+  })
+})
+
+describe('ReorderValidator', () => {
+  it('takes the whole list of ids and refuses the empty one and the non-uuid', () => {
+    expect(ReorderValidator.safeParse({ ids: [UUID] }).success).toBe(true)
+    expect(ReorderValidator.safeParse({ ids: [] }).success).toBe(false)
+    expect(ReorderValidator.safeParse({ ids: ['x'] }).success).toBe(false)
+    expect(ReorderValidator.safeParse({}).success).toBe(false)
+  })
+})
+
+describe('Rule.dateRange', () => {
+  const Schema = z.object(Rule.dateRangeFields()).refine(...Rule.dateRange())
+
+  it('when the ends are absent, one or both, or in order, it passes', () => {
+    for (const range of [
+      {},
+      { dateFrom: '2026-01-01' },
+      { dateTo: '2026-01-01' },
+      { dateFrom: '2026-01-01', dateTo: '2026-01-01' },
+      { dateFrom: '2026-01-01', dateTo: '2026-02-01' },
+    ])
+      expect(Schema.safeParse(range).success, JSON.stringify(range)).toBe(true)
+  })
+
+  it('when the end comes before the start, the error is on dateTo', () => {
+    expect(
+      ValidationFixture.messages(
+        Schema.safeParse({ dateFrom: '2026-02-01', dateTo: '2026-01-01' }),
+      ),
+    ).toEqual([
+      {
+        field: 'dateTo',
+        message: 'Informe uma data final igual ou posterior à inicial',
+      },
+    ])
+  })
+
+  it('when an end is not YYYY-MM-DD, only its format fails', () => {
+    expect(
+      ValidationFixture.fields(
+        Schema.safeParse({ dateFrom: '01/02/2026', dateTo: '2026-01-01' }),
+      ),
+    ).toEqual(['dateFrom'])
+  })
+})
+
+describe('Rule.atLeastOneOf and Rule.requiredIfAnyOf', () => {
+  const CHANGES = ['name', 'avatarId'] as const
+  const Schema = Rule.partial({
+    name: z.string(),
+    avatarId: z.uuid().nullable(),
+    currentPassword: z.string(),
+  })
+    .refine(...Rule.atLeastOneOf('name', CHANGES))
+    .refine(...Rule.requiredIfAnyOf('currentPassword', CHANGES))
+
+  it('when no change came, the marked field is required', () => {
+    expect(ValidationFixture.messages(Schema.safeParse({}))).toEqual([
+      { field: 'name', message: 'Informe o nome' },
+    ])
+  })
+
+  it('when a change came without the password, the password is required', () => {
+    expect(ValidationFixture.fields(Schema.safeParse({ name: 'Ana' }))).toEqual(
+      ['currentPassword'],
+    )
+  })
+
+  it('when null is the change, it counts, as in the VineJS pair', () => {
+    expect(
+      Schema.safeParse({ avatarId: null, currentPassword: 'x' }).success,
+    ).toBe(true)
+  })
+})
+
+describe('Rule.requiredWhen', () => {
+  const Schema = z
+    .object({
+      type: z.enum(['person', 'company']),
+      cnpj: Rule.optional(Rule.cnpj()),
+    })
+    .refine(...Rule.requiredWhen('cnpj', 'type', (type) => type === 'company'))
+
+  it('when the trigger matches and the field is missing, the field is required', () => {
+    expect(
+      ValidationFixture.fields(Schema.safeParse({ type: 'company', cnpj: '' })),
+    ).toEqual(['cnpj'])
+  })
+
+  it('when the trigger does not match, the field may be missing', () => {
+    expect(Schema.safeParse({ type: 'person' }).success).toBe(true)
+  })
+})
+
+describe('Rule.uf and Rule.addressFields', () => {
+  const Address = z.object(Rule.addressFields())
+  const address = {
+    cep: '69630-000',
+    street: 'Rua Principal',
+    number: '10',
+    neighborhood: 'Centro',
+    city: 'Benjamin Constant',
+    state: 'am',
+  }
+
+  it('when the address is whole, the CEP is the digits, the UF uppercase and no complement is null-free', () => {
+    expect(Address.parse(address)).toEqual({
+      ...address,
+      cep: '69630000',
+      state: 'AM',
+    })
+  })
+
+  it('when the UF is not two letters, it is the state.regex message', () => {
+    expect(
+      ValidationFixture.messages(
+        Address.safeParse({ ...address, state: 'A1' }),
+      ),
+    ).toEqual([
+      { field: 'state', message: 'Informe a UF com duas letras maiúsculas' },
+    ])
+  })
+
+  it('when a required part is blank, it is required', () => {
+    expect(
+      ValidationFixture.fields(Address.safeParse({ ...address, street: ' ' })),
+    ).toEqual(['street'])
   })
 })

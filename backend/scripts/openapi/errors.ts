@@ -118,7 +118,7 @@ export function errorResponse(
 export const AUTOMATIC_CODES = {
   /** `HttpExceptionHandler` translates the guard's `E_UNAUTHORIZED_ACCESS`. */
   unauthenticated: 'AUTHENTICATION_REQUIRED',
-  /** `role.middleware.ts` refuses the role. */
+  /** `can()`, `owner()` and the role middlewares refuse the account. */
   forbidden: 'ACCESS_DENIED',
   /** `HttpExceptionHandler` translates VineJS's `E_VALIDATION_ERROR`. */
   validation: 'VALIDATION_ERROR',
@@ -126,8 +126,31 @@ export const AUTOMATIC_CODES = {
   rateLimited: 'TOO_MANY_REQUESTS',
 } as const
 
-export function forbiddenDescription(roles: string[]): string {
-  if (roles.length === 0) return FORBIDDEN_DESCRIPTION
+/** Who the middleware chain lets through, as `readProtection` reads it (`scripts/openapi/emit.ts`). */
+export type Guard = {
+  /** Any one of these roles (`role()`, `staff()`, `platform()`, `customer()`). */
+  readonly roles: ReadonlyArray<string>
+  /** Every one of these permissions (`can()`, on the group and on the route). */
+  readonly permissions: ReadonlyArray<string>
+  /** Only the platform owner (`owner()`). */
+  readonly owner: boolean
+}
 
-  return `${FORBIDDEN_DESCRIPTION}. Exige um destes papéis: ${roles.join(', ')}.`
+/** The chain refuses a signed-in account: the 403 `ACCESS_DENIED` is part of the contract. */
+export function isGuarded(guard: Guard): boolean {
+  return guard.owner || guard.roles.length > 0 || guard.permissions.length > 0
+}
+
+export function forbiddenDescription(guard: Guard): string {
+  const requirements: string[] = []
+
+  if (guard.owner) requirements.push('Exige a conta dona da plataforma')
+  if (guard.permissions.length > 0)
+    requirements.push(`Exige a permissão: ${guard.permissions.join(' e ')}`)
+  if (guard.roles.length > 0)
+    requirements.push(`Exige um destes papéis: ${guard.roles.join(', ')}`)
+
+  if (requirements.length === 0) return FORBIDDEN_DESCRIPTION
+
+  return `${FORBIDDEN_DESCRIPTION}. ${requirements.join('. ')}.`
 }

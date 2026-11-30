@@ -1,7 +1,11 @@
 {
   "dependencies": {
     "@adonisjs/core": "7.6.0",
-    "argon2": "0.45.2"
+    "@adonisjs/mail": "10.4.1",
+    "@adonisjs/queue": "0.7.0",
+    "@adonisjs/redis": "11.0.0",
+    "argon2": "0.45.2",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",

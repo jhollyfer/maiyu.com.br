@@ -1,6 +1,8 @@
 import { BaseCommand, flags } from '@adonisjs/core/ace'
 import type { CommandOptions } from '@adonisjs/core/types/ace'
 
+import { TenantScope } from '#core/tenant-scope'
+
 /**
  * Deletes the contacts kept longer than the 12 months declared in `docs/SECURITY.md` §8.
  *
@@ -25,7 +27,12 @@ export default class ContactsPrune extends BaseCommand {
   })
   declare dryRun: boolean
 
+  /** The system's run (`TenantScope.system`, DECISIONS.md #1010): it prunes the contacts of every tenant, outside any request. */
   override async run() {
+    await TenantScope.system(() => this.prune())
+  }
+
+  private async prune(): Promise<void> {
     const { default: AdministratorContactPruneUseCase } =
       await import('#features/administrator/contacts/prune/prune.use-case')
 

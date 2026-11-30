@@ -95,7 +95,9 @@ export function FieldFiles({
           <MultiFileUploadTrigger
             ref={fieldRef}
             aria-invalid={isInvalid}
-            aria-required={required || undefined}
+            // No `aria-required` here: the button role does not support it (axe
+            // `aria-allowed-attr`, critical). The label points at this button
+            // (`htmlFor`), so its `FieldRequiredMark` says "obrigatório" in the name.
             aria-describedby={describedBy}
           >
             {triggerLabel}

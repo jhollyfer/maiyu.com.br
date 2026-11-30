@@ -14,7 +14,10 @@ import {
 } from '#tests/contacts-unit-fixtures'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 
 const NOW = DateTime.fromISO('2026-11-05T15:00:00Z', { zone: 'utc' })
 
@@ -35,6 +38,7 @@ async function setup(contacts: ContactMemoryRepository) {
 }
 
 test.group('administrator/contacts > answer (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('answering a pending contact stamps the clock instant and returns it', async ({

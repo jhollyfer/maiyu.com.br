@@ -9,6 +9,7 @@ import { m } from '#/paraglide/messages'
 import { useMultipartUpload } from './use-multipart-upload'
 
 const request = vi.fn<(...args: ReadonlyArray<unknown>) => Promise<unknown>>()
+const send = vi.fn<(...args: ReadonlyArray<unknown>) => Promise<void>>()
 const putPart = vi.fn<typeof sendPart>()
 
 vi.mock('#/integrations/tanstack-query/http', () => ({
@@ -21,6 +22,7 @@ vi.mock('#/integrations/tanstack-query/http', () => ({
     }
   },
   request: (...args: ReadonlyArray<unknown>) => request(...args),
+  send: (...args: ReadonlyArray<unknown>) => send(...args),
 }))
 vi.mock('#/lib/upload-transport', () => ({
   putPart: (...args: Parameters<typeof putPart>) => putPart(...args),
@@ -32,9 +34,40 @@ const PART_SIZE = 10
 function isTuyauCall(
   value: unknown,
 ): value is (client: {
-  post: (...args: ReadonlyArray<unknown>) => unknown
+  post?: (...args: ReadonlyArray<unknown>) => unknown
+  delete?: (...args: ReadonlyArray<unknown>) => unknown
 }) => unknown {
   return typeof value === 'function'
+}
+
+/** The `DELETE` calls the hook made, each as `[route, options]`. */
+function deletes(): ReadonlyArray<ReadonlyArray<unknown>> {
+  const remove = vi.fn()
+
+  for (const [call] of send.mock.calls) {
+    if (isTuyauCall(call)) call({ delete: remove })
+  }
+
+  return remove.mock.calls
+}
+
+/** A `PUT` that stays in flight until its signal aborts, as the real transport rejects. */
+function hangingParts(): void {
+  putPart.mockImplementation(
+    (_url, _body, options) =>
+      new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('aborted', 'AbortError'))
+        })
+      }),
+  )
+}
+
+/** Lets the microtasks of the upload run until the parts are in flight. */
+async function partsInFlight(): Promise<void> {
+  await vi.waitFor(() => {
+    expect(putPart).toHaveBeenCalled()
+  })
 }
 
 function plan(overrides: Record<string, unknown> = {}) {
@@ -57,6 +90,7 @@ function pngOf(size: number): File {
 
 beforeEach(() => {
   localStorage.clear()
+  send.mockResolvedValue(undefined)
   putPart.mockImplementation((url) =>
     Promise.resolve(`etag-${url.split('-').at(-1) ?? ''}`),
   )
@@ -199,5 +233,189 @@ describe('useMultipartUpload', () => {
 
     expect(putPart).toHaveBeenCalledTimes(1)
     expect(putPart.mock.calls[0]?.[0]).toBe('https://bucket/part-3')
+  })
+
+  it('cancel aborts the parts in flight and tells the server to drop the upload', async () => {
+    hangingParts()
+    request.mockResolvedValueOnce(plan())
+    const { result } = renderHook(() => useMultipartUpload())
+    const file = pngOf(25)
+
+    const pending = result.current.upload(
+      file,
+      () => undefined,
+      new AbortController().signal,
+    )
+    const settled = expect(pending).rejects.toThrow()
+    await partsInFlight()
+
+    result.current.cancel(file)
+    await settled
+
+    expect(putPart.mock.calls[0]?.[2]?.signal?.aborted).toBe(true)
+    expect(deletes()).toEqual([['/storages/:id', { params: { id: 's1' } }]])
+    // The resume is gone with it: choosing the same file again opens a new upload.
+    expect(localStorage.length).toBe(0)
+  })
+
+  it("aborting the caller's signal does the same as cancel", async () => {
+    hangingParts()
+    request.mockResolvedValueOnce(plan())
+    const { result } = renderHook(() => useMultipartUpload())
+    const controller = new AbortController()
+
+    const pending = result.current.upload(
+      pngOf(25),
+      () => undefined,
+      controller.signal,
+    )
+    const settled = expect(pending).rejects.toThrow()
+    await partsInFlight()
+
+    controller.abort()
+    await settled
+
+    expect(deletes()).toEqual([['/storages/:id', { params: { id: 's1' } }]])
+  })
+
+  it('unmounting with an upload in flight aborts it and tells the server', async () => {
+    hangingParts()
+    request.mockResolvedValueOnce(plan())
+    const { result, unmount } = renderHook(() => useMultipartUpload())
+
+    const pending = result.current.upload(
+      pngOf(25),
+      () => undefined,
+      new AbortController().signal,
+    )
+    const settled = expect(pending).rejects.toThrow()
+    await partsInFlight()
+
+    unmount()
+    await settled
+
+    expect(putPart.mock.calls[0]?.[2]?.signal?.aborted).toBe(true)
+    expect(deletes()).toEqual([['/storages/:id', { params: { id: 's1' } }]])
+  })
+
+  it('cancelAll stops every upload in flight', async () => {
+    hangingParts()
+    request
+      .mockResolvedValueOnce(plan({ storage: { id: 's1', status: 'PENDING' } }))
+      .mockResolvedValueOnce(plan({ storage: { id: 's2', status: 'PENDING' } }))
+    const { result } = renderHook(() => useMultipartUpload())
+    const signal = new AbortController().signal
+    const one = new File([new Uint8Array(25)], 'a.png', { type: 'image/png' })
+    const two = new File([new Uint8Array(25)], 'b.png', { type: 'image/png' })
+
+    const first = expect(
+      result.current.upload(one, () => undefined, signal),
+    ).rejects.toThrow()
+    const second = expect(
+      result.current.upload(two, () => undefined, signal),
+    ).rejects.toThrow()
+    await vi.waitFor(() => {
+      expect(putPart.mock.calls.length).toBeGreaterThanOrEqual(2)
+    })
+
+    result.current.cancelAll()
+    await Promise.all([first, second])
+
+    expect(
+      deletes()
+        .map(([, options]) => options)
+        .toSorted((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+    ).toEqual([{ params: { id: 's1' } }, { params: { id: 's2' } }])
+  })
+
+  it('giving up while the upload is still opening drops it as soon as the server answers', async () => {
+    let answer: (value: unknown) => void = () => undefined
+    request.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    const { result } = renderHook(() => useMultipartUpload())
+    const file = pngOf(25)
+
+    const pending = result.current.upload(
+      file,
+      () => undefined,
+      new AbortController().signal,
+    )
+    const settled = expect(pending).rejects.toThrow()
+
+    result.current.cancel(file)
+    // No id yet: there is nothing to delete until `POST /storages` answers.
+    expect(send).not.toHaveBeenCalled()
+    answer(plan())
+    await settled
+
+    expect(putPart).not.toHaveBeenCalled()
+    expect(deletes()).toEqual([['/storages/:id', { params: { id: 's1' } }]])
+  })
+
+  it('does not delete while the confirmation is in flight: the file may already be whole', async () => {
+    let confirm: (value: unknown) => void = () => undefined
+    request.mockResolvedValueOnce(plan()).mockReturnValueOnce(
+      new Promise((resolve) => {
+        confirm = resolve
+      }),
+    )
+    const { result } = renderHook(() => useMultipartUpload())
+    const file = pngOf(25)
+
+    const pending = result.current.upload(
+      file,
+      () => undefined,
+      new AbortController().signal,
+    )
+    await vi.waitFor(() => {
+      expect(request).toHaveBeenCalledTimes(2)
+    })
+
+    result.current.cancel(file)
+    confirm({ id: 's1', status: 'UPLOADED' })
+
+    await expect(pending).resolves.toEqual({ id: 's1', status: 'UPLOADED' })
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('cancelling a file that is not uploading does nothing', async () => {
+    request
+      .mockResolvedValueOnce(plan())
+      .mockResolvedValueOnce({ id: 's1', status: 'UPLOADED' })
+    const { result, unmount } = renderHook(() => useMultipartUpload())
+    const file = pngOf(25)
+    await result.current.upload(
+      file,
+      () => undefined,
+      new AbortController().signal,
+    )
+
+    result.current.cancel(file)
+    unmount()
+
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('a failed delete does not surface: the prune sweeps what is left', async () => {
+    hangingParts()
+    send.mockRejectedValue(new Error('offline'))
+    request.mockResolvedValueOnce(plan())
+    const { result } = renderHook(() => useMultipartUpload())
+    const file = pngOf(25)
+
+    const pending = result.current.upload(
+      file,
+      () => undefined,
+      new AbortController().signal,
+    )
+    const settled = expect(pending).rejects.toThrow('aborted')
+    await partsInFlight()
+
+    result.current.cancel(file)
+
+    await settled
   })
 })

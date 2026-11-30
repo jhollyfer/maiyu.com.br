@@ -2,15 +2,11 @@
 
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { useTheme } from '#/components/common/theme/theme-context'
 import { ThemeProvider } from '#/components/common/theme/theme-provider'
 import { THEME_COOKIE } from '#/lib/theme'
-
-vi.mock('@tanstack/react-router', () => ({
-  ScriptOnce: () => null,
-}))
 
 afterEach(() => {
   document.documentElement.className = ''

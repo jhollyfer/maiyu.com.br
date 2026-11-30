@@ -56,6 +56,50 @@ test.group('services > storage > bucket real', (group) => {
     )
   })
 
+  test('write stores the bytes with their type, and read returns them whole', async ({
+    assert,
+  }) => {
+    const path = storage.key('image/webp', null)
+    const content = pngBytes(3072)
+    written.push(path)
+
+    await storage.write(path, content, 'image/webp')
+
+    assert.isTrue(
+      Buffer.from(await storage.read(path)).equals(Buffer.from(content)),
+    )
+    assert.equal(
+      (await drive.use().getMetaData(path)).contentType,
+      'image/webp',
+    )
+  })
+
+  test('seal copies to a fresh key in the same folder, and the copy outlives a rewrite of the source (#951)', async ({
+    assert,
+  }) => {
+    const path = storage.key('image/png', null)
+    const original = pngBytes(1024)
+    written.push(path)
+    await drive.use().put(path, original, { contentType: 'image/png' })
+
+    const sealed = await storage.seal(path)
+    written.push(sealed)
+    await drive.use().put(path, pngBytes(1024, 0x20), {
+      contentType: 'image/png',
+    })
+
+    assert.match(sealed, /^platform\/[0-9a-f-]{36}\.png$/)
+    assert.notEqual(sealed, path)
+    assert.deepEqual(
+      new Uint8Array(await drive.use().getBytes(sealed)),
+      original,
+    )
+  })
+
+  test('seal of a missing object rejects', async ({ assert }) => {
+    await assert.rejects(() => storage.seal(storage.key('image/png', null)))
+  })
+
   test('the signed read URL delivers the object', async ({ assert }) => {
     const path = storage.key('image/png', null)
     written.push(path)

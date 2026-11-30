@@ -5,6 +5,7 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import { ACTIVE_STATUS, PLATFORM_ROLE, STAFF_USER_ROLES } from '@maiyu/shared'
 
 import { TenantConfig } from '#config/tenant'
+import { TenantScope } from '#core/tenant-scope'
 import City from '#models/city'
 import Tenant from '#models/tenant'
 import TenantMembership from '#models/tenant-membership'
@@ -21,7 +22,12 @@ import env from '#start/env'
  * switches it on is `SEED_OWNER_PASSWORD` having a value (`_standards/backend.md` §6.2).
  */
 export default class extends BaseSeeder {
+  /** The system's run (`TenantScope.system`, DECISIONS.md #1010): it creates the owner and its memberships, outside any request. */
   override async run() {
+    await TenantScope.system(() => this.populate())
+  }
+
+  private async populate(): Promise<void> {
     const email = env.get('SEED_OWNER_EMAIL')
     const password = env.get('SEED_OWNER_PASSWORD')
 

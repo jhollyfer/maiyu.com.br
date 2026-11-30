@@ -35,7 +35,9 @@ export function applyHTTPErrorToForm<TValues extends FieldValues>({
   error,
   fields,
 }: {
-  form: UseFormReturn<TValues>
+  // Only `setError`: it does not depend on the output type of the resolver, so a form whose
+  // output differs from its input (`z.input` vs `z.output`) passes as is. Base: adacaibs.
+  form: Pick<UseFormReturn<TValues>, 'setError'>
   error: HTTPError
   fields: ReadonlyArray<FieldPath<TValues>>
 }): boolean {
@@ -100,7 +102,9 @@ export function applyMutationError<TValues extends FieldValues>({
   fields,
   retry,
 }: {
-  form: UseFormReturn<TValues>
+  // Only `setError`: it does not depend on the output type of the resolver, so a form whose
+  // output differs from its input (`z.input` vs `z.output`) passes as is. Base: adacaibs.
+  form: Pick<UseFormReturn<TValues>, 'setError'>
   error: HTTPError
   fields: ReadonlyArray<FieldPath<TValues>>
   retry?: {
@@ -122,13 +126,27 @@ export function applyMutationError<TValues extends FieldValues>({
 /**
  * The text the screen shows for an API error, chosen by `code`.
  *
- * A 4xx's `message` is written by the backend for whoever reads the screen ("Turma
+ * 403 (`ACCESS_DENIED`) and 429 are the two 4xx the form cannot fix by retyping, so the kit writes
+ * them (the 429 with the wait the API announced). A 4xx's `message` is written by the backend for whoever reads the screen ("Turma
  * já existe") and passes through as it came. A 5xx's is from the server to the log: the screen
  * shows the text from here, with no implementation detail.
  */
 const HTTP_ERROR_MESSAGES: Record<string, (() => string) | undefined> = {
   [HTTPErrorCode.NETWORK_ERROR]: () => m.kit_error_network(),
+  [HTTPErrorCode.REQUEST_TIMEOUT]: () => m.kit_error_timeout(),
+  [HTTPErrorCode.REQUEST_ABORTED]: () => m.kit_error_aborted(),
   [HTTPErrorCode.UNKNOWN_ERROR]: () => m.kit_error_unknown(),
+  [HTTPErrorCode.ACCESS_DENIED]: () => m.kit_error_forbidden(),
+}
+
+/**
+ * The 429 text: with the API's `Retry-After` it says when to try again (in whole minutes, never
+ * less than one), without it only asks to wait. Every form shows it, so none repeats the sentence.
+ */
+function rateLimitedMessage(retryAfter: number | undefined): string {
+  if (retryAfter === undefined) return m.kit_error_rate_limited()
+
+  return m.kit_error_rate_limited_in({ minutes: Math.ceil(retryAfter / 60) })
 }
 
 export function httpErrorMessage(error: Error): string {
@@ -143,6 +161,8 @@ export function httpErrorMessage(error: Error): string {
 
   const known = HTTP_ERROR_MESSAGES[error.code]
   if (known) return known()
+  if (error.status === HTTPStatus.TOO_MANY_REQUESTS)
+    return rateLimitedMessage(error.retryAfter)
   if (error.isServerError) return m.kit_error_server()
 
   return error.message

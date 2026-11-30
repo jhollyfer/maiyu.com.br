@@ -1,8 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { articles } from '#/lib/articles'
-import { sitemapXml } from '#/lib/sitemap'
-import type { SitemapEntry } from '#/lib/sitemap'
+import { readRuntimeEnv } from '#/lib/server-env'
+import { sitemapResponse } from '#/lib/sitemap'
+import type { SitemapSource } from '#/lib/sitemap'
 
 /**
  * The site's fixed pages, without a language prefix. The kit writes each one in all three
@@ -17,34 +18,37 @@ const STATIC_PATHNAMES = [
 ] as const
 
 /**
- * The sitemap, served at `/sitemap.xml`.
- *
- * A server route and not a page: whoever consumes it is the search engine's crawler, which needs
- * its own `Content-Type` and status. The articles come from `lib/articles.ts`, and not from a list
- * written here: a new article enters the sitemap in the same commit that publishes it. The domain
- * root answers 307 to `/pt-br` (`DECISIONS.md` #384), and the kit never lists it without a prefix.
- * _doc-lib/tanstack-start.md#guide/server-routes.
+ * The project's indexable pages (an extension point, DECISIONS.md #950): one source per group,
+ * the static list first and then the articles, each mapping its records to `SitemapEntry`
+ * (`pathname` without language prefix, `lastModified`). The articles come from `lib/articles.ts`,
+ * and not from a list written here: a new article enters the sitemap in the same commit that
+ * publishes it. The domain root answers 307 to `/pt-br` (`DECISIONS.md` #384), and the kit never
+ * lists it without a prefix. The kit writes the XML, one entry per language with `hreflang`,
+ * the per-source failure and the cache (`lib/sitemap.ts`, `frontend.md` §9.7).
+ */
+const SOURCES: ReadonlyArray<SitemapSource> = [
+  () => STATIC_PATHNAMES.map((pathname) => ({ pathname })),
+  () =>
+    articles.map((article) => ({
+      pathname: '/blog/'.concat(article.slug),
+      lastModified: article.date,
+    })),
+]
+
+/**
+ * A server route and not a `public/` file: the absolute URL and the empty sitemap outside
+ * production depend on the environment, read inside the handler so the same image serves both
+ * (_doc-lib/tanstack-start.md#guide/server-routes,
+ * https://tanstack.com/start/latest/docs/framework/react/guide/server-routes).
  */
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
-      GET: () => {
-        const entries: Array<SitemapEntry> = [
-          ...STATIC_PATHNAMES.map((pathname) => ({ pathname })),
-          ...articles.map((article) => ({
-            pathname: '/blog/'.concat(article.slug),
-            lastModified: article.date,
-          })),
-        ]
-
-        return new Response(sitemapXml(entries), {
-          status: 200,
-          headers: {
-            'content-type': 'application/xml; charset=utf-8',
-            'cache-control': 'public, max-age=3600',
-          },
-        })
-      },
+      GET: () =>
+        sitemapResponse({
+          indexable: readRuntimeEnv(process.env).indexable,
+          sources: SOURCES,
+        }),
     },
   },
 })

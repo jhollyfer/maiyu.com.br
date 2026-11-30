@@ -3,6 +3,7 @@ import type { Locale as DayPickerLocale } from 'react-day-picker'
 import { enUS, es, ptBR } from 'react-day-picker/locale'
 
 import { env } from '#/env'
+import { m } from '#/paraglide/messages'
 import { getLocale, locales, localizeUrl } from '#/paraglide/runtime'
 import type { Locale, MessagePart } from '#/paraglide/runtime'
 import type { LocalizedText } from '@maiyu/shared'
@@ -73,6 +74,18 @@ export function formatBytes(bytes: number): string {
   return `${formatNumber(kb / 1024, oneDecimal)} MB`
 }
 
+/**
+ * A rating in the current language, always with one decimal, the way every screen shows it:
+ * `4,5` in pt-BR, `4.5` in en (base: simple-hub `lib/i18n.ts`). The scale is the caller's; the
+ * stars are `components/common/rating-stars/`.
+ */
+export function formatRating(value: number): string {
+  return formatNumber(value, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+}
+
 /** A value in reais in the current language. */
 export function formatCurrency(value: number): string {
   return formatNumber(value, { style: 'currency', currency: CURRENCY })
@@ -109,15 +122,85 @@ export function formatLocalDate(
   return localDateTime(value, timeZone).toLocaleString(options)
 }
 
+const SECONDS_PER_MINUTE = 60
+const MINUTES_PER_HOUR = 60
+const HOURS_PER_DAY = 24
+const DAYS_PER_WEEK = 7
+
+/**
+ * How long ago, short (`agora`, `há 5 min`, `há 3 h`, `há 2 d`); past one week, the day on the
+ * local clock. An invalid value becomes `-`.
+ *
+ * `now` has **no default**: `Date.now()` read in the render says "há 5 min" on the server and
+ * "há 6 min" in the browser at the turn of the minute, and React reports #418 once in a while
+ * (`frontend.md` §3.2, §9.2). Whoever calls gives the instant: the `loader` returns it with the
+ * list (`loader: () => ({ now: Date.now() })` runs once, and its data crosses to the browser), or
+ * the screen waits for `useHydrated()` and shows the plain date until then. Base: lowcodejs
+ * `lib/i18n.ts`, which defaulted `now` to the clock (`DECISIONS.md` #1212).
+ */
+export function formatRelativeTime(
+  value: string,
+  now: number,
+  timeZone: string = TIME_ZONE,
+): string {
+  const date = localDateTime(value, timeZone)
+  if (!date.isValid) return '-'
+
+  const seconds = Math.floor((now - date.toMillis()) / 1000)
+  if (seconds < SECONDS_PER_MINUTE) return m.kit_relative_now()
+
+  const minutes = Math.floor(seconds / SECONDS_PER_MINUTE)
+  if (minutes < MINUTES_PER_HOUR) return m.kit_relative_minutes({ minutes })
+
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR)
+  if (hours < HOURS_PER_DAY) return m.kit_relative_hours({ hours })
+
+  const days = Math.floor(hours / HOURS_PER_DAY)
+  if (days < DAYS_PER_WEEK) return m.kit_relative_days({ days })
+
+  return date.toLocaleString(DateTime.DATE_SHORT)
+}
+
 /**
  * A `YYYY-MM-DD` day from the API (`ResponseRule.date()`, `toISODate()`) in the current language,
  * short and without time. Read as a calendar day in `TIME_ZONE`, never converted: a day has no
  * instant, so moving it between zones would shift it ("17/05/2024" in pt-BR).
  */
 export function formatApiDay(value: string): string {
-  return DateTime.fromISO(value, { zone: TIME_ZONE })
-    .setLocale(getLocale())
-    .toLocaleString(DateTime.DATE_SHORT)
+  return apiDay(value).toLocaleString(DateTime.DATE_SHORT)
+}
+
+/**
+ * The same API day written out ("14 de março de 2026"), for a storefront, where a date is read as
+ * part of a sentence and not scanned in a table.
+ */
+export function formatApiDayLong(value: string): string {
+  return apiDay(value).toLocaleString(DateTime.DATE_FULL)
+}
+
+export type ApiDayParts = Readonly<{
+  day: string
+  month: string
+  year: string
+}>
+
+/**
+ * The API day split in the three pieces an agenda sets in different sizes: the number, the month
+ * abbreviated (without the trailing dot some languages add) and the year.
+ */
+export function apiDayParts(value: string): ApiDayParts {
+  const date = apiDay(value)
+
+  return {
+    day: date.toFormat('d'),
+    month: date.toFormat('LLL').replace(/\.$/, ''),
+    year: date.toFormat('yyyy'),
+  }
+}
+
+/** A `YYYY-MM-DD` read as a calendar day in `TIME_ZONE`, in the current language. */
+function apiDay(value: string): DateTime {
+  return DateTime.fromISO(value, { zone: TIME_ZONE }).setLocale(getLocale())
 }
 
 /** `2026-12-14T08:30` on the local clock to ISO in UTC. */

@@ -2,7 +2,13 @@ import { middlewareInfo } from '@adonisjs/core/http/helpers'
 import app from '@adonisjs/core/services/app'
 import router from '@adonisjs/core/services/router'
 
-import { BASE_LOCALE, LOCALES, PLATFORM_ROLE, type z } from '@maiyu/shared'
+import {
+  BASE_LOCALE,
+  LOCALES,
+  PLATFORM_ROLE,
+  PLATFORM_STAFF_ROLES,
+  type z,
+} from '@maiyu/shared'
 
 import openapi, { ACTION_OVERRIDES, type TagRule } from '#config/openapi'
 import { SESSION_TOKEN } from '#config/session-token'
@@ -28,6 +34,7 @@ import {
   errorResponse,
   errorSchema,
   forbiddenDescription,
+  isGuarded,
 } from '#scripts/openapi/errors'
 import {
   controllerPath,
@@ -350,6 +357,10 @@ type Protection = {
   /** `silentAuth` and no `auth`: answers anyone, personalizes for whoever has a session. */
   optional: boolean
   roles: string[]
+  /** Every permission a `can()` of the chain requires, in order, once each (DECISIONS.md #1235). */
+  permissions: string[]
+  /** `owner()` is on the chain: the platform owner alone. */
+  owner: boolean
   /** A limiter (`start/limiter.ts`) sits on the route: the 429 is part of the contract. */
   throttled: boolean
 }
@@ -371,6 +382,7 @@ export const CUSTOMER_LABEL = 'customer'
 function accessOf(name: string, args: unknown): string[] | undefined {
   if (name === 'role') return toRoles(args)
   if (name === 'customer') return [CUSTOMER_LABEL]
+  if (name === 'staff') return staffRolesOf(args)
   if (name !== 'platform') return undefined
 
   if (
@@ -384,6 +396,18 @@ function accessOf(name: string, args: unknown): string[] | undefined {
   return [PLATFORM_ROLE.OWNER]
 }
 
+/**
+ * `staff({ roles })` lets the tenant's `roles` and the platform's staff through (DECISIONS.md #850),
+ * so the documented list is the union of both, without repeats.
+ */
+function staffRolesOf(args: unknown): string[] {
+  let tenantRoles: string[] = []
+  if (typeof args === 'object' && args !== null && 'roles' in args)
+    tenantRoles = toRoles(args.roles)
+
+  return [...new Set([...tenantRoles, ...PLATFORM_STAFF_ROLES])]
+}
+
 function toRoles(args: unknown): string[] {
   if (!Array.isArray(args)) return []
 
@@ -393,10 +417,11 @@ function toRoles(args: unknown): string[] {
 }
 
 /**
- * Reads the route protection from the middleware chain itself. The roles come from the
- * arguments of `middleware.role([...])` and `middleware.platform({ roles })`, and
- * `middleware.customer()` is its own label (DECISIONS.md #798), so the documentation cannot
- * diverge from who can actually call the endpoint.
+ * Reads the route protection from the middleware chain itself. The permission comes from the
+ * argument of `middleware.can(<slug>)` and the owner mark from `middleware.owner()` (`backend.md`
+ * §4.14, DECISIONS.md #1235); the roles come from the arguments of `middleware.role([...])` and
+ * `middleware.platform({ roles })`, and `middleware.customer()` is its own label (DECISIONS.md
+ * #798), so the documentation cannot diverge from who can actually call the endpoint.
  *
  * Role groups nest - deleting in the panel is inside
  * `role(['OWNER', 'ADMINISTRATOR'])` **and** `role(['OWNER'])`. Both checks
@@ -410,6 +435,8 @@ export async function readProtection(
     authenticated: false,
     optional: false,
     roles: [],
+    permissions: [],
+    owner: false,
     throttled: false,
   }
 
@@ -427,6 +454,15 @@ export async function readProtection(
 
     let args: unknown = []
     if ('args' in info) args = info.args
+
+    if (info.name === 'owner') protection.owner = true
+    // `can(<slug>)` stores the slug itself (`args: args[0]`): every one on the chain must hold.
+    if (
+      info.name === 'can' &&
+      typeof args === 'string' &&
+      !protection.permissions.includes(args)
+    )
+      protection.permissions.push(args)
 
     const roles = accessOf(info.name, args)
     if (!roles) continue
@@ -657,14 +693,14 @@ function buildErrorResponses(
     codes.set(status, current)
   }
 
-  // The same keys the handler and `role.middleware.ts` translate, read in pt-BR.
+  // The same keys the handler and the access middlewares (`can`, `owner`, `role`) translate, in pt-BR.
   if (protection.authenticated)
     add(
       401,
       AUTOMATIC_CODES.unauthenticated,
       documentMessage('errors.unauthorized'),
     )
-  if (protection.roles.length > 0)
+  if (isGuarded(protection))
     add(403, AUTOMATIC_CODES.forbidden, documentMessage('errors.access_denied'))
   if (contract.body || contract.query || contract.params) {
     add(422, AUTOMATIC_CODES.validation, documentMessage('errors.validation'))
@@ -697,7 +733,7 @@ function buildErrorResponses(
     components[name] = errorSchema(status, declared)
 
     let description
-    if (status === 403) description = forbiddenDescription(protection.roles)
+    if (status === 403) description = forbiddenDescription(protection)
 
     // The messages came literally from the use case's `left(...)`, so they serve
     // as description without anyone writing anything.
@@ -812,7 +848,7 @@ export function securityOf(
   return undefined
 }
 
-function buildOperation(
+export function buildOperation(
   contract: Contract,
   input: {
     method: string
@@ -849,6 +885,9 @@ function buildOperation(
   // `authz:check` compares against the baseline: opening a route by accident is one
   // line less here, and without the field that line hides in a description.
   if (protection.roles.length > 0) operation['x-roles'] = protection.roles
+  if (protection.permissions.length > 0)
+    operation['x-permissions'] = protection.permissions
+  if (protection.owner) operation['x-owner'] = true
 
   const { parameters, body } = requestShape(
     contract,

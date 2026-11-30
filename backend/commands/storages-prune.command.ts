@@ -71,7 +71,17 @@ export default class StoragesPrune extends BaseCommand {
   })
   declare dryRun: boolean
 
+  /**
+   * Across every tenant on purpose (`TenantScope.system`, DECISIONS.md #1010): the sweep reads and deletes files of every tenant. Outside a
+   * request nothing is assumed, and a scoped read with no declaration throws.
+   */
   override async run() {
+    const { TenantScope } = await import('#core/tenant-scope')
+
+    await TenantScope.system(() => this.prune())
+  }
+
+  private async prune(): Promise<void> {
     const { StorageRepository } =
       await import('#repositories/storage/storage.repository')
     const { default: StoragesFileDeleteUseCase } =

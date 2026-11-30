@@ -22,6 +22,7 @@ import {
   uploadFile,
 } from '#tests/storages-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
+import { UploadEvents } from '#tests/upload-events-fixtures'
 import { loginOf } from '#tests/users-fixtures'
 
 const StoragesPage = ResponseRule.paginated(StoragesFileShowResponse)
@@ -33,6 +34,7 @@ const StoragesPage = ResponseRule.paginated(StoragesFileShowResponse)
  * repository base's (`TenantScoped`), so a new resource that uses it inherits this proof.
  */
 test.group('tenant scope > zero leakage', (group) => {
+  UploadEvents.silence(group)
   group.each.setup(() => resetDatabase())
 
   test("another tenant's file is 404 on show, download and delete, and absent from the list", async ({
@@ -126,7 +128,7 @@ test.group('tenant scope > zero leakage', (group) => {
 
     const file = await uploadFile(client, session)
 
-    assert.isTrue(file.path.startsWith(`${tenant.id}/`))
+    assert.isTrue(file.path.startsWith(`${tenant.slug}/${tenant.id}/`))
   })
 
   test("a parent tenant does not confirm its child's open upload", async ({
@@ -202,6 +204,7 @@ test.group('tenant scope > zero leakage', (group) => {
  * its own files in any tenant, and nothing else; the store's members read what it uploaded.
  */
 test.group('tenant scope > end customer', (group) => {
+  UploadEvents.silence(group)
   group.each.setup(() => resetDatabase())
 
   test("a customer's upload goes to the store, under its prefix, and the store's staff reads it", async ({
@@ -216,7 +219,7 @@ test.group('tenant scope > end customer', (group) => {
       session,
       await customerUploadPath(store),
     )
-    assert.isTrue(file.path.startsWith(`${store.id}/`))
+    assert.isTrue(file.path.startsWith(`${store.slug}/${store.id}/`))
 
     const own = await client.get(`/storages/${file.id}`).cookies(session)
     own.assertStatus(200)

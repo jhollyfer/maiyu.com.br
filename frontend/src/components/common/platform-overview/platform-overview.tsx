@@ -28,7 +28,8 @@ export function PlatformOverview({
 
   return (
     <div data-slot="platform-overview" className="flex flex-col gap-8">
-      <Table>
+      {/* Two or three short columns: no scroll, no region (#861). */}
+      <Table containerScrolls={false}>
         <TableCaption>{m.kit_platform_cities_caption()}</TableCaption>
         <TableHeader>
           <TableRow>
@@ -49,7 +50,8 @@ export function PlatformOverview({
           ))}
         </TableBody>
       </Table>
-      <Table>
+      {/* Two or three short columns: no scroll, no region (#861). */}
+      <Table containerScrolls={false}>
         <TableCaption>{m.kit_platform_tenants_caption()}</TableCaption>
         <TableHeader>
           <TableRow>

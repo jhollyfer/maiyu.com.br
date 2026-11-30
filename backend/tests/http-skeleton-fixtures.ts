@@ -5,11 +5,8 @@ import { TenantConfig } from '#config/tenant'
 import { FACTORY_PASSWORD, UserFactory } from '#database/factories/user.factory'
 import type Tenant from '#models/tenant'
 import type User from '#models/user'
-import {
-  authenticate,
-  truncateAndSeed,
-  type Session,
-} from '#tests/http-core-fixtures'
+import { DatabaseFixtures } from '#tests/database-fixtures'
+import { authenticate, type Session } from '#tests/http-core-fixtures'
 import { NO_NON_STAFF_ROLE, ROLE_FIXTURES } from '#tests/role-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
 import { loginOf } from '#tests/users-fixtures'
@@ -19,7 +16,7 @@ import { loginOf } from '#tests/users-fixtures'
  * tenant and its memberships, the platform roles and the `TenantConfig` swap. It is the project's
  * file (KIT.md §3.4): the sync creates this model when it is missing and never overwrites it. The
  * core (`tests/http-core-fixtures.ts`) does not import the skeleton, so a project without it
- * writes its own version of this file: it exports `resetDatabase` (the core's `truncateAndSeed`,
+ * writes its own version of this file: it exports `resetDatabase` (`DatabaseFixtures.reset()`,
  * with whatever the project arranges around it) and the sign-in helpers for the roles it has.
  * `tests/http-fixtures.ts`, the module the specs import, re-exports the core and this file.
  */
@@ -135,7 +132,7 @@ export async function resetDatabase() {
   // mode has its own specs, which swap the config again.
   app.container.swap(TenantConfig, () => new TenantConfig(null))
 
-  const teardown = await truncateAndSeed()
+  const teardown = await DatabaseFixtures.reset()
 
   return async () => {
     app.container.restore(TenantConfig)

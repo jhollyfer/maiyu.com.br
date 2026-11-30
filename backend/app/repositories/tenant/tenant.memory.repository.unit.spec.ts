@@ -1,5 +1,7 @@
 import { test } from '@japa/runner'
 
+import { ACTIVE_STATUS } from '@maiyu/shared'
+
 import { SessionMemoryRepository } from '#repositories/session/session.memory.repository'
 import { TenantMemoryRepository } from '#repositories/tenant/tenant.memory.repository'
 import {
@@ -117,5 +119,52 @@ test.group('TenantMemoryRepository > demo tenant (unit)', () => {
       ['real'],
     )
     assert.equal(overview.cities[0]?.tenants, 1)
+  })
+})
+
+/**
+ * The derived slug reads the occupied ones in one call (`Slug.firstFree`, DECISIONS.md #965): the
+ * double answers by the same rule as the Lucid query, per city and by prefix.
+ */
+test.group('TenantMemoryRepository > slugsStartingWith (unit)', () => {
+  test('lists the slugs of the city that start with the prefix, inactive ones included', async ({
+    assert,
+  }) => {
+    const tenant = { type: TENANT_TYPE_FIXTURE, parentId: null }
+    const { tenants } = setup()
+    tenants
+      .addTenant({
+        ...tenant,
+        id: 't1',
+        name: 'A',
+        slug: 'padaria',
+        cityId: 'c1',
+      })
+      .addTenant({
+        ...tenant,
+        id: 't2',
+        name: 'B',
+        slug: 'padaria-2',
+        cityId: 'c1',
+        status: ACTIVE_STATUS.INACTIVE,
+      })
+      .addTenant({
+        ...tenant,
+        id: 't3',
+        name: 'C',
+        slug: 'padaria',
+        cityId: 'c2',
+      })
+      .addTenant({
+        ...tenant,
+        id: 't4',
+        name: 'D',
+        slug: 'mercado',
+        cityId: 'c1',
+      })
+
+    const slugs = await tenants.slugsStartingWith('c1', 'padaria')
+
+    assert.sameMembers([...slugs], ['padaria', 'padaria-2'])
   })
 })

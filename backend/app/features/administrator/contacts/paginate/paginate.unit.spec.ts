@@ -6,7 +6,10 @@ import { ContactRepository } from '#repositories/contact/contact.repository'
 import { contactDoubles, pendingContact } from '#tests/contacts-unit-fixtures'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 
 async function setup() {
   const { contacts } = contactDoubles()
@@ -18,6 +21,7 @@ async function setup() {
 }
 
 test.group('administrator/contacts > paginate (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
 
   test('with no parameters, answers page 1 of 20, newest first', async ({

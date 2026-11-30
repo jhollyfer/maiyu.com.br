@@ -16,6 +16,25 @@ describe('runBulk', () => {
     expect(touched).toEqual([1, 2, 3, 4])
   })
 
+  it('runs at most `concurrency` items at the same time', async () => {
+    let running = 0
+    let peak = 0
+
+    const outcome = await runBulk(
+      [1, 2, 3, 4, 5, 6, 7],
+      async () => {
+        running += 1
+        peak = Math.max(peak, running)
+        await new Promise((resolve) => setTimeout(resolve, 1))
+        running -= 1
+      },
+      3,
+    )
+
+    expect(outcome).toEqual({ done: 7, failed: 0 })
+    expect(peak).toBe(3)
+  })
+
   it('returns zeros for an empty list', async () => {
     expect(await runBulk([], async () => undefined)).toEqual({
       done: 0,

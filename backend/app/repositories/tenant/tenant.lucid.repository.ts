@@ -365,6 +365,22 @@ export class TenantLucidRepository extends TenantRepository {
     return (await query.first()) !== null
   }
 
+  /**
+   * `LIKE`, not `ILIKE`: a slug is lowercase by `Rule.SLUG`, and the prefix comes from `Slug.base`,
+   * in the same alphabet, so it carries no `%` or `_` wildcard to escape.
+   */
+  async slugsStartingWith(
+    cityId: string,
+    prefix: string,
+  ): Promise<ReadonlyArray<string>> {
+    const rows = await TenantModel.query({ client: this.transaction.client() })
+      .where('cityId', cityId)
+      .whereLike('slug', `${prefix}%`)
+      .select('slug')
+
+    return rows.map((row) => row.slug)
+  }
+
   /** Find, then insert or update (`_standards/domain.md` §5.2). */
   async save(tenant: Tenant): Promise<void> {
     const client = this.transaction.client()

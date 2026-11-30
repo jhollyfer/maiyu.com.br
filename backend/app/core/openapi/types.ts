@@ -136,6 +136,10 @@ export type OpenAPIOperation = {
   security?: Array<Record<string, string[]>>
   /** The roles the middleware chain requires. Read by `authz:check`. */
   'x-roles'?: string[]
+  /** Every permission the chain's `can()` requires (`backend.md` §4.14). Read by `authz:check`. */
+  'x-permissions'?: string[]
+  /** `owner()` is on the chain: the platform owner alone. Read by `authz:check`. */
+  'x-owner'?: true
   parameters?: Array<OpenAPIParameter | OpenAPIParameterRef>
   requestBody?: {
     required: boolean

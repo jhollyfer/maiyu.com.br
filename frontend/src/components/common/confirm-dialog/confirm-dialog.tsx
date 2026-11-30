@@ -47,7 +47,7 @@ export type ConfirmDialogProps = Merge<
     /**
      * Where focus goes on close. Without it, Base UI's default: the trigger,
      * or the element focused before opening. Opened from a menu item, pass
-     * the `finalFocus` of `useMenuDialog`.
+     * the `finalFocus` of `useMenuDialog` (`hooks/use-menu-dialog.ts`).
      */
     readonly finalFocus?: AlertDialogPrimitive.Popup.Props['finalFocus']
     /** The alert parts: `ConfirmDialogHeader` and `ConfirmDialogFooter`. */

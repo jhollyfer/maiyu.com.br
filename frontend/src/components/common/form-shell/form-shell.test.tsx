@@ -2,6 +2,7 @@
 
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import axe from 'axe-core'
 import type * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -36,7 +37,7 @@ function renderForm(
   isPending: boolean,
   onSubmit: React.ComponentProps<'form'>['onSubmit'] = undefined,
 ) {
-  render(
+  return render(
     <FormShell formId="turma" backTo="/health-check" isPending={isPending}>
       <FormShellHeader>
         <FormShellBack />
@@ -92,6 +93,32 @@ describe('FormShell', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
+  it('shows the form error that belongs to no field, inside the form (DECISIONS.md #851)', () => {
+    const { container } = render(
+      <FormShell
+        formId="turma"
+        backTo="/health-check"
+        rootError="O servidor não conseguiu concluir."
+      >
+        <FormShellContent>
+          <FormShellCard>
+            <input name="name" />
+          </FormShellCard>
+        </FormShellContent>
+      </FormShell>,
+    )
+
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toBe('O servidor não conseguiu concluir.')
+    expect(container.querySelector('form')?.contains(alert)).toBe(true)
+  })
+
+  it('has no alert while the form has no root error', () => {
+    renderForm(false)
+
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('when the mutation is in flight, locks Salvar', () => {
     renderForm(true)
 
@@ -108,5 +135,53 @@ describe('FormShell', () => {
     expect(
       screen.getByRole('textbox', { name: 'Nome' }).closest('form')?.method,
     ).toBe('post')
+  })
+
+  it('on a phone the fixed bar takes the whole width, with border, background and safe area', () => {
+    renderForm(false)
+
+    const bar = document.querySelector('[data-slot="form-shell-actions"]')
+    const classes = bar?.className.split(' ') ?? []
+
+    expect(classes).toContain('max-sm:fixed')
+    expect(classes).toContain('max-sm:inset-x-0')
+    expect(classes).toContain('max-sm:w-full')
+    expect(classes).toContain('max-sm:border-t')
+    expect(classes).toContain('max-sm:bg-background')
+    expect(classes).toContain(
+      'max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+    )
+  })
+
+  it('inside the panel the form reserves room below the last field for the bar', () => {
+    renderForm(false)
+
+    const form = screen.getByRole('textbox', { name: 'Nome' }).closest('form')
+
+    expect(form?.className.split(' ')).toContain(
+      'max-sm:in-data-[slot=panel-shell]:pb-[calc(6rem+env(safe-area-inset-bottom))]',
+    )
+  })
+
+  it('while the bar is mounted the body reserves its room, except in the panel, and gives it back', () => {
+    const { unmount } = renderForm(false)
+    const reserve =
+      'max-sm:not-has-[[data-slot=panel-shell]]:pb-[calc(5rem+env(safe-area-inset-bottom))]'
+
+    expect(document.body.classList.contains(reserve)).toBe(true)
+
+    unmount()
+
+    expect(document.body.classList.contains(reserve)).toBe(false)
+  })
+
+  it('has no axe violation', async () => {
+    renderForm(false)
+
+    const { violations } = await axe.run(document.body, {
+      rules: { region: { enabled: false } },
+    })
+
+    expect(violations).toEqual([])
   })
 })

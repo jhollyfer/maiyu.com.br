@@ -11,6 +11,7 @@ import {
   type LoginIdentityValue,
 } from '@maiyu/shared'
 
+import SecurityEvent from '#core/security-event'
 import type { User } from '#domain/user/user.entity'
 import HTTPException from '#exceptions/http.exception'
 import {
@@ -43,21 +44,25 @@ export default class AuthenticationSessionSignInUseCase {
     try {
       // Whether it gets in is decided by the account (`canSignIn`), after the password is
       // checked.
-      const user = await this.find(LoginIdentity.of(payload.login))
+      const identity = LoginIdentity.of(payload.login)
+      const user = await this.find(identity)
 
       // A nonexistent account also spends the time of a hash, so the response
       // does not reveal by the clock that the login is not registered.
       if (!user) {
         await hash.make(payload.password)
 
-        return left(this.invalidCredentials())
+        return left(this.refused(identity, null, 'unknown_account'))
       }
 
       const stored = user.snapshot().password
       const passwordMatches = await hash.verify(stored, payload.password)
 
-      if (!passwordMatches || !user.canSignIn())
-        return left(this.invalidCredentials())
+      if (!passwordMatches)
+        return left(this.refused(identity, user.id, 'wrong_password'))
+
+      if (!user.canSignIn())
+        return left(this.refused(identity, user.id, 'account_unavailable'))
 
       // Sign-in is the only moment the plain password is at hand, so a hash with weaker
       // parameters than `config/hash.ts` is redone here (DECISIONS.md #314).
@@ -116,6 +121,26 @@ export default class AuthenticationSessionSignInUseCase {
         '[authentication/sessions > sign-in][rehash-error]',
       )
     }
+  }
+
+  /**
+   * The same 401 for every cause, and the cause on the `sign_in_refused` line only
+   * (`core/security-event.ts`): the log tells the operator what the response hides from the
+   * client. The login goes as its keyed pseudonym (it is an e-mail or a phone), the account by
+   * its id.
+   */
+  private refused(
+    identity: LoginIdentityValue,
+    userId: string | null,
+    reason: 'unknown_account' | 'wrong_password' | 'account_unavailable',
+  ): HTTPException {
+    SecurityEvent.recordCurrent(SecurityEvent.EVENTS.SIGN_IN_REFUSED, {
+      reason,
+      subjectHash: SecurityEvent.digest(identity.value),
+      userId,
+    })
+
+    return this.invalidCredentials()
   }
 
   private invalidCredentials(): HTTPException {

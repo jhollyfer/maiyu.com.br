@@ -19,10 +19,10 @@ test.group('pattern:check > catalog', () => {
   test('every rule has a unique id and points at a section of the standard', ({
     assert,
   }) => {
-    const ids = PatternRules.CATALOG.map((rule) => rule.id)
+    const all = [...PatternRules.CATALOG, ...PatternRules.TREE]
+    const ids = all.map((rule) => rule.id)
     assert.lengthOf(new Set(ids), ids.length)
-    for (const rule of PatternRules.CATALOG)
-      assert.match(rule.section, /\.md §?/)
+    for (const rule of all) assert.match(rule.section, /\.md §?/)
   })
 
   test('a barrel in app/ or src/ is refused; the shared package entry is not', ({
@@ -76,7 +76,7 @@ test.group('pattern:check > catalog', () => {
       rules([
         {
           path: 'backend/app/features/storages/files/show/show.use-case.ts',
-          text,
+          text: `${text}type Response = Either<HTTPException, null>\n`,
         },
       ]),
       ['request-logger'],
@@ -172,8 +172,8 @@ test.group('pattern:check > catalog', () => {
     assert.deepEqual(
       rules([
         {
-          path: 'backend/app/features/posts/show/show.use-case.ts',
-          text: "HttpContext.getOrFail().logger.error({ err: error }, 'x')\n",
+          path: 'backend/app/features/blog/posts/show/show.use-case.ts',
+          text: "type Response = Either<HTTPException, null>\nHttpContext.getOrFail().logger.error({ err: error }, 'x')\n",
         },
       ]),
       [],
@@ -302,6 +302,13 @@ test.group('pattern:check > catalog', () => {
         'class Rule {\n  static password() {\n    return vine.string().minLength(8)\n  }\n  static search() {\n    return vine.string().maxLength(100)\n  }\n}',
       ),
       [6],
+    )
+    // The normalize-then-check pair trims inside its own `parse` (`Rule.cpf()`, `Rule.cep()`).
+    assert.deepEqual(
+      PatternRules.untrimmedStrings(
+        "class Rule {\n  static cep() {\n    return vine\n      .string()\n      .parse((value: unknown) => {\n        if (typeof value !== 'string') return value\n        return SharedRule.normalizeCep(value.trim())\n      })\n      .use(cepRule())\n  }\n  static raw() {\n    return vine.string().parse((value: unknown) => value).maxLength(9)\n  }\n}",
+      ),
+      [12],
     )
   })
 
@@ -604,7 +611,7 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
       fields,
       '',
       'export const AuthenticationSignInValidator = vine.create({',
-      '  phone: vine.string().trim(),',
+      '  phone: vine.string().trim().maxLength(80),',
       '})',
     ].join('\n'),
   })
@@ -619,10 +626,10 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   test('a sign-up with only the minimum passes', ({ assert }) => {
     const file = validator(
       [
-        '  name: vine.string().trim(),',
-        '  email: vine.string().trim().email(),',
+        '  name: vine.string().trim().maxLength(80),',
+        '  email: vine.string().trim().email().maxLength(254),',
         '  password: Rule.password(),',
-        '  storeName: vine.string().trim(),',
+        '  storeName: vine.string().trim().maxLength(80),',
         '  cityId: vine.string().uuid(),',
         '  acceptTerms: vine.boolean(),',
         '})',
@@ -637,13 +644,13 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   }) => {
     const file = validator(
       [
-        '  name: vine.string().trim(),',
-        '  cpf: vine.string().trim(),',
+        '  name: vine.string().trim().maxLength(80),',
+        '  cpf: vine.string().trim().maxLength(80),',
         '  profile: vine.object({',
-        '    pixKey: vine.string().trim(),',
-        '    taxId: vine.string().trim(),',
-        '    birth_date: vine.string().trim(),',
-        '    emailAddress: vine.string().trim(),',
+        '    pixKey: vine.string().trim().maxLength(80),',
+        '    taxId: vine.string().trim().maxLength(80),',
+        '    birth_date: vine.string().trim().maxLength(80),',
+        '    emailAddress: vine.string().trim().maxLength(80),',
         '  }),',
         '})',
       ].join('\n'),
@@ -666,9 +673,9 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   test('phone next to the e-mail passes too', ({ assert }) => {
     const file = validator(
       [
-        '  name: vine.string().trim(),',
-        '  email: vine.string().trim().email(),',
-        '  phone: vine.string().trim(),',
+        '  name: vine.string().trim().maxLength(80),',
+        '  email: vine.string().trim().email().maxLength(254),',
+        '  phone: vine.string().trim().maxLength(80),',
         '  password: Rule.password(),',
         '})',
       ].join('\n'),
@@ -682,8 +689,8 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   }) => {
     const file = validator(
       [
-        '  name: vine.string().trim(),',
-        '  phone: vine.string().trim(),',
+        '  name: vine.string().trim().maxLength(80),',
+        '  phone: vine.string().trim().maxLength(80),',
         '  password: Rule.password(),',
         '})',
       ].join('\n'),
@@ -697,11 +704,11 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   }) => {
     const file = validator(
       [
-        '  email: vine.string().trim().email(),',
-        '  phone: vine.string().trim(),',
-        '  whatsapp: vine.string().trim(),',
-        '  ownerPhone: vine.string().trim(),',
-        '  cpf: vine.string().trim(),',
+        '  email: vine.string().trim().email().maxLength(254),',
+        '  phone: vine.string().trim().maxLength(80),',
+        '  whatsapp: vine.string().trim().maxLength(80),',
+        '  ownerPhone: vine.string().trim().maxLength(80),',
+        '  cpf: vine.string().trim().maxLength(80),',
         '})',
       ].join('\n'),
     )
@@ -715,8 +722,8 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   test('the finding names the field, besides the line', ({ assert }) => {
     const file = validator(
       [
-        '  name: vine.string().trim(),',
-        '  taxId: vine.string().trim(),',
+        '  name: vine.string().trim().maxLength(80),',
+        '  taxId: vine.string().trim().maxLength(80),',
         '})',
       ].join('\n'),
     )
@@ -730,7 +737,7 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   test('only the listed validators are read: a sign-in may ask for the phone', ({
     assert,
   }) => {
-    const file = validator('  name: vine.string().trim(),\n})')
+    const file = validator('  name: vine.string().trim().maxLength(80),\n})')
 
     assert.deepEqual(check(file, ['AuthenticationSignUpValidator']), [])
   })
@@ -739,7 +746,7 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
     const file = validator(
       [
         '  // cpf: the document is asked on the profile page, after the login',
-        '  name: vine.string().trim(),',
+        '  name: vine.string().trim().maxLength(80),',
         '})',
       ].join('\n'),
     )
@@ -750,9 +757,10 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   test('a listed name that no validator declares fails instead of checking nothing', ({
     assert,
   }) => {
-    const findings = check(validator('  name: vine.string().trim(),\n})'), [
-      'AuthenticationSignUpMissingValidator',
-    ])
+    const findings = check(
+      validator('  name: vine.string().trim().maxLength(80),\n})'),
+      ['AuthenticationSignUpMissingValidator'],
+    )
 
     assert.deepEqual(
       findings.map((finding) => finding.rule),
@@ -763,7 +771,7 @@ test.group('pattern:check > public sign-up minimum (DECISIONS.md #799)', () => {
   test('without a list there is no rule, so a project that has none keeps passing', ({
     assert,
   }) => {
-    const file = validator('  cpf: vine.string().trim(),\n})')
+    const file = validator('  cpf: vine.string().trim().maxLength(80),\n})')
 
     assert.deepEqual(check(file, []), [])
   })
@@ -900,6 +908,38 @@ test.group(
         files.map((f) => f.path),
         ['backend/app/a.ts'],
       )
+    })
+
+    test('an empty folder kept by .gitkeep is read, so required-directory sees it', ({
+      assert,
+    }) => {
+      writeFileSync(join(project, 'backend/adonisrc.ts'), 'export default {}\n')
+      const dirs = [
+        'abilities',
+        'core',
+        'domain',
+        'exceptions',
+        'features',
+        'guards',
+        'middleware',
+        'models',
+        'policies',
+        'repositories',
+        'services',
+        'validators',
+      ]
+      for (const dir of dirs) {
+        mkdirSync(join(project, 'backend/app', dir))
+        writeFileSync(join(project, 'backend/app', dir, '.gitkeep'), '')
+      }
+      git(project, 'add', '.')
+      const missing = () =>
+        run(PatternCheck.read(project))
+          .filter((finding) => finding.rule === 'required-directory')
+          .map((finding) => finding.file)
+      assert.deepEqual(missing(), [])
+      git(project, 'rm', '-q', '--cached', 'backend/app/policies/.gitkeep')
+      assert.deepEqual(missing(), ['backend/app/policies/'])
     })
 
     test('zero files in a project with backend/app fails instead of passing', ({

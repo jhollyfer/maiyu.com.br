@@ -23,6 +23,7 @@ import {
 } from '#tests/storages-fixtures'
 import { Stored } from '#tests/stored-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
+import { UploadEvents } from '#tests/upload-events-fixtures'
 
 /**
  * The file is a record the form does not own, and it is the one who uploaded it, or the staff of
@@ -38,9 +39,22 @@ const FULL_PART = pngBytes(PART_SIZE, 65)
 
 const SMALL = pngBytes(1024)
 
+/** The object keys directly under a folder of the test bucket. */
+class StorageFolder {
+  static async keys(folder: string): Promise<string[]> {
+    const { objects } = await drive.use().listAll(folder)
+    const keys: string[] = []
+
+    for (const object of objects) if ('key' in object) keys.push(object.key)
+
+    return keys
+  }
+}
+
 /** A `storages` row with no binary at all: only the metadata matters here. */
 
 test.group('storages > complete', (group) => {
+  UploadEvents.silence(group)
   group.each.setup(() => resetDatabase())
 
   test('confirms the upload and the file becomes UPLOADED', async ({
@@ -123,6 +137,79 @@ test.group('storages > complete', (group) => {
     assert.isFalse(await drive.use().exists(opened.storage.path))
   })
 
+  test('rewriting the signed single-part URL after complete does not change the served file (#951)', async ({
+    client,
+    assert,
+  }) => {
+    const session = await authenticateAsAdministrator(client)
+    const opened = await openUpload(client, session, {
+      fileName: 'capa.png',
+      mimetype: 'image/png',
+      size: SMALL.byteLength,
+    })
+    await putPart(partUrl(opened), SMALL)
+
+    const completed = await client
+      .post(`/storages/${opened.storage.id}/complete`)
+      .cookies(session)
+      .json({})
+    completed.assertStatus(200)
+    const file = body(completed, StoragesFileShowResponse)
+
+    // The URL pins type and size, not content, and is still valid: HTML of the
+    // same size, declared as `image/png`, goes over the key it signed.
+    const html = new Uint8Array(SMALL.byteLength).fill(0x20)
+    html.set(new TextEncoder().encode('<html><script>alert(1)</script>'))
+    await putPart(partUrl(opened), html)
+
+    assert.notEqual(file.path, opened.storage.path)
+    assert.equal((await Stored.storage(file.id))?.path, file.path)
+    const served = new Uint8Array(await (await fetch(file.url)).arrayBuffer())
+    assert.deepEqual(served, SMALL)
+  })
+
+  test('two concurrent completes answer the same sealed record and drop the staged key', async ({
+    client,
+    assert,
+  }) => {
+    const session = await authenticateAsAdministrator(client)
+    const opened = await openUpload(client, session, {
+      fileName: 'capa.png',
+      mimetype: 'image/png',
+      size: SMALL.byteLength,
+    })
+    await putPart(partUrl(opened), SMALL)
+
+    // The bucket is shared by the suite: what this test leaves is what the
+    // folder has after the completes and did not have before.
+    const folder = opened.storage.path.slice(
+      0,
+      opened.storage.path.lastIndexOf('/'),
+    )
+    const before = await StorageFolder.keys(folder)
+
+    const send = () =>
+      client
+        .post(`/storages/${opened.storage.id}/complete`)
+        .cookies(session)
+        .json({})
+    const [first, second] = await Promise.all([send(), send()])
+
+    first.assertStatus(200)
+    second.assertStatus(200)
+    const kept = (await Stored.storage(opened.storage.id))?.path ?? ''
+    assert.equal(body(first, StoragesFileShowResponse).path, kept)
+    assert.equal(body(second, StoragesFileShowResponse).path, kept)
+    assert.isTrue(await drive.use().exists(kept))
+    assert.isFalse(await drive.use().exists(opened.storage.path))
+    // The loser's copy is gone: exactly one new object, the kept one.
+    const after = await StorageFolder.keys(folder)
+    assert.deepEqual(
+      after.filter((key) => !before.includes(key)),
+      [kept],
+    )
+  })
+
   test('confirming twice returns the same record', async ({
     client,
     assert,
@@ -142,6 +229,7 @@ test.group('storages > complete', (group) => {
 })
 
 test.group('storages > complete > acesso e identificador', (group) => {
+  UploadEvents.silence(group)
   group.each.setup(() => resetDatabase())
 
   test('without a session responds 401', async ({ client }) => {
@@ -190,6 +278,7 @@ test.group('storages > complete > acesso e identificador', (group) => {
  * signed URL and confirming it, and cannot read a confirmed file through this route either.
  */
 test.group('storages > complete > autorização', (group) => {
+  UploadEvents.silence(group)
   group.each.setup(() => resetDatabase())
 
   test("another member cannot confirm a member's pending upload: 404, the upload stays PENDING and the author still completes it", async ({

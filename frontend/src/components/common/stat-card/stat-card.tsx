@@ -64,7 +64,7 @@ export function StatCardValue({
     <p
       data-slot="stat-card-value"
       className={cn(
-        'text-2xl font-semibold tabular-nums leading-tight',
+        'text-title font-semibold tabular-nums leading-tight',
         className,
       )}
       {...props}
@@ -78,7 +78,7 @@ type StatCardGoodWhen = 'up' | 'down'
 type StatCardDirection = 'up' | 'down' | 'flat'
 
 const deltaVariants = cva(
-  'inline-flex items-center gap-1 text-xs tabular-nums',
+  'inline-flex items-center gap-1 text-caption tabular-nums',
   {
     variants: {
       tone: {

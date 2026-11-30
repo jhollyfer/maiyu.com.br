@@ -16,6 +16,7 @@ import {
   type CredentialRecord,
 } from '#core/credential'
 import { PublicTenantFilter } from '#core/public-tenant-filter'
+import { TokenDigest } from '#core/token-digest'
 import HTTPException from '#exceptions/http.exception'
 import CredentialTenantMiddleware from '#middleware/credential-tenant.middleware'
 import { SessionMemoryRepository } from '#repositories/session/session.memory.repository'
@@ -103,13 +104,13 @@ function world() {
     GONE11: record('t-deleted'),
   })
   const tokens = new MemorySource({
-    abc123: record('t1', { secretHash: CredentialSecret.digest(SECRET) }),
+    abc123: record('t1', { secretHash: TokenDigest.of(SECRET) }),
     nohash: record('t1'),
     expired: record('t1', {
       expiresAt: PAST,
-      secretHash: CredentialSecret.digest(SECRET),
+      secretHash: TokenDigest.of(SECRET),
     }),
-    offtkn: record('t-off', { secretHash: CredentialSecret.digest(SECRET) }),
+    offtkn: record('t-off', { secretHash: TokenDigest.of(SECRET) }),
   })
 
   return { tenants, codes, tokens }

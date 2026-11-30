@@ -1,6 +1,7 @@
 import * as React from 'react'
 
 import { cn } from '#/lib/cn'
+import { m } from '#/paraglide/messages'
 import type { Merge } from '@maiyu/shared'
 
 /**
@@ -96,15 +97,31 @@ export function PageShellContent({
   className,
   ...props
 }: PageShellProps): React.JSX.Element {
+  // Área que rola precisa de foco pelo teclado e de nome (axe `scrollable-region-focusable`,
+  // serious): sem `tabIndex`, quem não usa mouse não rola a lista. O `aria-label` é o default do
+  // kit; a tela passa o dela (ou `aria-labelledby`) e o spread abaixo vence. O esqueleto
+  // (`aria-hidden`) fica sem: foco dentro de árvore escondida é `aria-hidden-focus` (serious).
+  let region: React.ComponentProps<'div'> = {}
+  const hidden =
+    props['aria-hidden'] === true || props['aria-hidden'] === 'true'
+  if (!hidden) {
+    region = {
+      role: 'region',
+      tabIndex: 0,
+      'aria-label': m.kit_page_shell_content(),
+    }
+  }
+
   return (
     <div
       data-slot="page-shell-content"
       data-scroll-restoration-id={SCROLL_ID}
+      {...region}
       // `*:shrink-0`: o filho de uma coluna flex encolhe abaixo do próprio conteúdo por default, e o
       // `Card` (`overflow-hidden`) encolhido tem o conteúdo cortado em vez de a área rolar. Com os
       // filhos sem encolher, é o `overflow-auto` desta área que absorve o excesso.
       className={cn(
-        'relative flex min-h-0 flex-1 flex-col overflow-auto *:shrink-0',
+        'focus-ring relative flex min-h-0 flex-1 flex-col overflow-auto *:shrink-0',
         className,
       )}
       {...props}

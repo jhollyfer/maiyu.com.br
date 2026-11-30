@@ -95,6 +95,15 @@ EXPOSE 3000
 ENV NODE_ENV=production \
     PORT=3000
 
+# Which build this is, answered by `/revision.txt` (DECISIONS.md #1146), the pair of the API's
+# `GET /version`. Without it the route answers 404 and the deploy cannot be checked
+# (`scripts/prod-check.sh`). Passed as a build argument:
+#   docker build -f frontend/Dockerfile-production --build-arg GIT_COMMIT=$(git rev-parse HEAD) .
+# Declared in the final stage, after the copy of `.output/`, so a new commit rebuilds only this
+# layer. On Coolify, `GIT_COMMIT=$SOURCE_COMMIT` in the runtime variables overrides the empty value.
+ARG GIT_COMMIT=""
+ENV GIT_COMMIT=$GIT_COMMIT
+
 # The orchestrator must know Nitro came up, not only that the process is alive: an SSR that died
 # on boot leaves the container up and the page blank. `/health-check` and not `/`: the home waits
 # on several API queries before rendering, so pointing there measured the **backend** and took the

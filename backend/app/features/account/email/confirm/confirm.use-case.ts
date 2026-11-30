@@ -4,7 +4,10 @@ import { I18n } from '@adonisjs/i18n'
 
 import { left, right, type Actor, type Either } from '@maiyu/shared'
 
+import { TokenDigest } from '#core/token-digest'
+import type { UserProps } from '#domain/user/user.entity'
 import HTTPException from '#exceptions/http.exception'
+import { AccountSecurity } from '#features/_shared.account-security'
 import { EmailChangeRepository } from '#repositories/email-change/email-change.repository'
 import {
   SessionRepository,
@@ -13,11 +16,17 @@ import {
 import { UnitOfWork } from '#repositories/unit-of-work/unit-of-work'
 import { UserRepository } from '#repositories/user/user.repository'
 import { ClockContract } from '#services/clock/clock.contract'
-import EmailToken from '#services/email-change/email-token'
 
 /** The session account and the token the e-mail carried. */
 type Payload = { readonly actor: Actor; readonly token: string }
 type Response = Either<HTTPException, SessionTokens>
+
+/** The new pair, and the account before and after the e-mail changed. */
+type Confirmed = {
+  readonly tokens: SessionTokens
+  readonly stored: Readonly<UserProps>
+  readonly saved: Readonly<UserProps>
+}
 
 /**
  * Proves the one-use token of the e-mail change and changes the e-mail (DECISIONS.md #442). The
@@ -42,44 +51,58 @@ export default class AccountEmailConfirmUseCase {
     private readonly i18n: I18n,
   ) {}
 
-  async execute({ actor, token }: Payload): Promise<Response> {
+  async execute(payload: Payload): Promise<Response> {
+    const confirmed = await this.confirm(payload)
+    if (confirmed.isLeft()) return left(confirmed.value)
+
+    // After the unit of work committed and outside the `try`: the e-mail changed and the other
+    // sessions ended. `record` never throws, so the line cannot turn the confirmation into a 500.
+    const { tokens, stored, saved } = confirmed.value
+    AccountSecurity.record({ stored, saved })
+
+    return right(tokens)
+  }
+
+  private async confirm({
+    actor,
+    token,
+  }: Payload): Promise<Either<HTTPException, Confirmed>> {
     try {
-      const user = await this.users.findById(actor.id)
-      if (!user)
-        return left(
-          HTTPException.Unauthorized(
-            this.i18n.t('sessions.missing'),
-            'AUTHENTICATION_REQUIRED',
-          ),
-        )
+      return await this.unitOfWork.run<HTTPException, Confirmed>(async () => {
+        const user = await this.users.findForCredentialChange(actor.id)
+        if (!user?.canSignIn())
+          return left(
+            HTTPException.Unauthorized(
+              this.i18n.t('sessions.missing'),
+              'AUTHENTICATION_REQUIRED',
+            ),
+          )
 
-      const now = this.clock.now().toJSDate()
-
-      return await this.unitOfWork.run(async (): Promise<Response> => {
+        const now = this.clock.now().toJSDate()
         const change = await this.changes.claim(
           user.id,
-          EmailToken.hash(token),
+          TokenDigest.of(token),
           now,
         )
         if (!change) return left(this.invalidToken())
 
-        const owner = await this.users.findByEmail(change.email)
-        if (owner && owner.id !== user.id) return left(this.emailTaken())
-
+        const stored = user.snapshot()
         user.update({ email: change.email }, now)
-        const saved = await this.users.save(user)
-        if (saved.isLeft()) return left(this.emailTaken())
+        const saved = await this.users.saveVerifiedEmail(user)
+        if (saved.isLeft()) {
+          if (saved.value.code === 'USER_EMAIL_TAKEN')
+            return left(this.emailTaken())
+          return left(this.internal())
+        }
 
         const tokens = await this.sessions.issue(user.id)
         if (!tokens) return left(this.internal())
 
-        return right(tokens)
+        return right({ tokens, stored, saved: user.snapshot() })
       })
-    } catch (error) {
-      HttpContext.getOrFail().logger.error(
-        { err: error },
-        '[account/email > confirm][error]',
-      )
+    } catch {
+      // Persistence errors may include contact data or credential bindings.
+      HttpContext.getOrFail().logger.error('[account/email > confirm][error]')
 
       return left(this.internal())
     }

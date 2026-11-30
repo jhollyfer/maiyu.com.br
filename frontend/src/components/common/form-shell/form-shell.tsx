@@ -10,6 +10,7 @@ type FormShellProps = Readonly<{
   backTo: LinkProps['to']
   backParams?: LinkProps['params']
   isPending?: boolean
+  rootError?: string
   children: React.ReactNode
 }>
 
@@ -35,10 +36,11 @@ export function FormShell({
   backTo,
   backParams,
   isPending = false,
+  rootError,
   children,
 }: FormShellProps): React.JSX.Element {
   // No `useMemo`: the React Compiler memoizes the object by what it reads.
-  const value = { formId, backTo, backParams, isPending }
+  const value = { formId, backTo, backParams, isPending, rootError }
 
   return (
     <PageShell data-slot="form-shell">

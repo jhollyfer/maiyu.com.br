@@ -11,7 +11,7 @@ import { ThemeProviderToaster } from '#/components/common/theme/theme-provider-t
 import { TooltipProvider } from '#/components/ui/tooltip'
 import { env } from '#/env'
 import { AppDevtools } from '#/integrations/tanstack-query/devtools'
-import { organizationJsonLd } from '#/lib/page-head'
+import { organizationJsonLd, themeColorMeta } from '#/lib/page-head'
 import { SITE_TITLE } from '#/lib/site'
 import { THEME_CLASS, readTheme } from '#/lib/theme'
 import { m } from '#/paraglide/messages'
@@ -69,6 +69,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { property: 'og:site_name', content: SITE_TITLE },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
+      // The browser's own bars in the page background, light and dark (`frontend.md` §6).
+      ...themeColorMeta(),
     ],
     links: [
       /*
@@ -97,12 +99,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
     // The site's identity on every route, and not only on the home: whoever arrives through a
     // shared article needs the crawler to know whose page it is.
-    scripts: [
-      {
-        type: 'application/ld+json',
-        children: organizationJsonLd(),
-      },
-    ],
+    scripts: [{ type: 'application/ld+json', children: organizationJsonLd() }],
   }),
   shellComponent: RootDocument,
 })
@@ -126,22 +123,6 @@ function RootDocument({
       suppressHydrationWarning
     >
       <head>
-        {/*
-          The system bar color on mobile, one per theme. Here and not in the route's
-          `head`: the `meta` merge deduplicates by `name`, and the light/dark pair has the
-          same `name`, so there the second would erase the first.
-          The values are the `--background` of `styles.css`.
-        */}
-        <meta
-          name="theme-color"
-          media="(prefers-color-scheme: light)"
-          content="#fafafa"
-        />
-        <meta
-          name="theme-color"
-          media="(prefers-color-scheme: dark)"
-          content="#080c14"
-        />
         <HeadContent />
       </head>
       <body>

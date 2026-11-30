@@ -45,13 +45,18 @@ describe('EmptyState', () => {
   it.each([
     'first-use',
     'filtered',
+    'success',
+    'trash',
     'forbidden',
   ] satisfies Array<EmptyStateReason>)(
-    'when the reason is %s, it is not announced as an alert',
+    'when the reason is %s, it is a polite status and not an alert',
     (reason) => {
       renderState(reason)
 
       expect(screen.queryByRole('alert')).toBeNull()
+      expect(screen.getByRole('status').getAttribute('data-reason')).toBe(
+        reason,
+      )
     },
   )
 

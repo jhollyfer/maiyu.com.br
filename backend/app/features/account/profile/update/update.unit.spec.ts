@@ -5,6 +5,7 @@ import { PLATFORM_ROLE, type Actor } from '@maiyu/shared'
 
 import AccountProfileUpdateUseCase from './update.use-case.ts'
 
+import { TokenDigest } from '#core/token-digest'
 import { EmailChangeMemoryRepository } from '#repositories/email-change/email-change.memory.repository'
 import { EmailChangeRepository } from '#repositories/email-change/email-change.repository'
 import { SessionRepository } from '#repositories/session/session.repository'
@@ -12,17 +13,20 @@ import { StorageRepository } from '#repositories/storage/storage.repository'
 import { UserRepository } from '#repositories/user/user.repository'
 import { EmailChangeContract } from '#services/email-change/email-change.contract'
 import { EmailChangeFake } from '#services/email-change/email-change.fake'
-import EmailToken from '#services/email-change/email-token'
 import { StorageContract } from '#services/storage/storage.contract'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
-import { insideHttpContext } from '#tests/http-context-fixtures'
+import {
+  asSystemProcess,
+  insideHttpContext,
+} from '#tests/http-context-fixtures'
 import {
   identityDoubles,
   PASSWORD,
   seedUser,
   USER_ID,
 } from '#tests/identity-unit-fixtures'
+import { SecurityEventFixtures } from '#tests/security-event-fixtures'
 import {
   FILE_ID,
   pendingFile,
@@ -64,7 +68,9 @@ async function setup(emailAvailable = true) {
 }
 
 test.group('account/profile > update (unit)', (group) => {
+  asSystemProcess(group)
   insideHttpContext(group)
+  const events = SecurityEventFixtures.capture(group)
 
   test('a new name keeps the sessions and the password', async ({ assert }) => {
     const { users, sessions, useCase } = await setup()
@@ -80,6 +86,7 @@ test.group('account/profile > update (unit)', (group) => {
     assert.equal(result.profile.name, 'Ana Maria')
     assert.isFalse(result.sessionsRevoked)
     assert.deepEqual(sessions.revokedAll, [])
+    assert.deepEqual(events(), [])
     const stored = await users.findById(USER_ID)
     assert.isTrue(
       await hash.verify(stored?.snapshot().password ?? '', PASSWORD),
@@ -101,6 +108,14 @@ test.group('account/profile > update (unit)', (group) => {
 
     assert.isTrue(result.sessionsRevoked)
     assert.deepEqual(sessions.revokedAll, [USER_ID])
+    assert.deepEqual(events(), [
+      { event: 'password_changed', userId: USER_ID },
+      {
+        event: 'sessions_revoked',
+        userId: USER_ID,
+        reasons: 'password_changed',
+      },
+    ])
     const stored = await users.findById(USER_ID)
     assert.isTrue(
       await hash.verify(stored?.snapshot().password ?? '', NEW_PASSWORD),
@@ -141,6 +156,7 @@ test.group('account/profile > update (unit)', (group) => {
       code: 'PASSWORD_SAME_AS_CURRENT',
     })
     assert.deepEqual(sessions.revokedAll, [])
+    assert.deepEqual(events(), [])
   })
 
   test('a new phone is saved and ends every session of the account', async ({
@@ -159,6 +175,9 @@ test.group('account/profile > update (unit)', (group) => {
     assert.equal(result.profile.phone, '+5597991234567')
     assert.isTrue(result.sessionsRevoked)
     assert.deepEqual(sessions.revokedAll, [USER_ID])
+    assert.deepEqual(events(), [
+      { event: 'sessions_revoked', userId: USER_ID, reasons: 'phone_changed' },
+    ])
     assert.equal(
       (await users.findById(USER_ID))?.snapshot().phone,
       '+5597991234567',
@@ -326,7 +345,7 @@ test.group('account/profile > update (unit)', (group) => {
     assert.equal(delivery?.to, 'nova@mail.com')
     const pending = await emailChanges.claim(
       USER_ID,
-      EmailToken.hash(delivery?.token ?? ''),
+      TokenDigest.of(delivery?.token ?? ''),
       new Date(),
     )
     assert.equal(pending?.email, 'nova@mail.com')

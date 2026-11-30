@@ -19,6 +19,7 @@ export function PlainForm({
     <form
       data-slot="plain-form"
       method="post"
+      noValidate
       className={cn('flex flex-col gap-6', className)}
       {...props}
     />

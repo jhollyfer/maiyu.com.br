@@ -5,7 +5,8 @@ import { Rule as SharedRule } from '@maiyu/shared'
 
 import { Rule } from '#core/validator'
 
-const validate = vine.compile(vine.object({ slug: Rule.slug() }))
+// Pre-compiled once with `vine.create` (_doc-lib/vinejs.md#getting_started, vinejs#1).
+const validate = vine.create({ slug: Rule.slug() })
 
 test.group('core > validator > slug (unit)', () => {
   test('refuses every reserved slug of the shared list', async ({ assert }) => {

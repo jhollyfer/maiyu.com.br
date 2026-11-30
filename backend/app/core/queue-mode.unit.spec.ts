@@ -3,23 +3,30 @@ import { test } from '@japa/runner'
 import QueueMode from '#core/queue-mode'
 
 test.group('core > queue-mode (unit)', () => {
-  test('when REDIS_URL is missing, the queue runs sync and declares no redis adapter', ({
-    assert,
-  }) => {
-    const config = QueueMode.adapters(undefined)
+  test('without SMTP or Redis the queue runs synchronously', ({ assert }) => {
+    const config = QueueMode.adapters(undefined, '')
 
-    assert.isFalse(QueueMode.usesRedis(undefined))
-    assert.isFalse(QueueMode.usesRedis(''))
     assert.equal(config.default, 'sync')
     assert.sameMembers(Object.keys(config.adapters), ['sync'])
   })
 
-  test('when REDIS_URL has a value, the queue defaults to redis and keeps sync declared', ({
+  test('SMTP without Redis uses the database as the persistent queue', ({
     assert,
   }) => {
-    const config = QueueMode.adapters('redis://cache.internal:6379')
+    const config = QueueMode.adapters('  ', 'mail.internal')
 
-    assert.isTrue(QueueMode.usesRedis('redis://cache.internal:6379'))
+    assert.equal(config.default, 'database')
+    assert.sameMembers(Object.keys(config.adapters), ['sync', 'database'])
+  })
+
+  test('a configured Redis connection keeps priority over the database', ({
+    assert,
+  }) => {
+    const config = QueueMode.adapters(
+      'redis://cache.internal:6379',
+      'mail.internal',
+    )
+
     assert.equal(config.default, 'redis')
     assert.sameMembers(Object.keys(config.adapters), ['sync', 'redis'])
   })

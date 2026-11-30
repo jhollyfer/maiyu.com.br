@@ -11,7 +11,7 @@ import { useFieldValidation } from '#/integrations/react-hook-form/use-field-val
 import { FieldRequiredMark } from './field-required-mark'
 
 type FieldCheckboxProps = {
-  readonly label: string
+  readonly label: React.ReactNode
   readonly description?: React.ReactNode
   readonly disabled?: boolean
   readonly required?: boolean
@@ -26,6 +26,9 @@ type FieldCheckboxProps = {
  * accessible name land on the focusable element and the `ref` focuses it
  * (`_doc-lib/base-ui.md#react/components/checkbox`,
  * https://base-ui.com/react/components/checkbox).
+ *
+ * The `label` is a node, not only a string, so it can carry links (`FieldTermsAcceptance`): the
+ * whole sentence is the accessible name, and the required mark follows it on the same line.
  */
 export function FieldCheckbox({
   label,
@@ -60,8 +63,17 @@ export function FieldCheckbox({
       />
       <FieldContent>
         <FieldLabel htmlFor={controlId}>
-          {label}
-          {required && <FieldRequiredMark />}
+          {/* One inline span: `FieldLabel` is a flex row, and a label with links or an asterisk as loose children would break the line between them. */}
+          <span>
+            {label}
+            {required && (
+              <>
+                {/* no-break space: the mark never wraps alone to the next line */}
+                {'\u00A0'}
+                <FieldRequiredMark />
+              </>
+            )}
+          </span>
         </FieldLabel>
         {description && <FieldDescription>{description}</FieldDescription>}
         {isInvalid && <FieldError id={errorId} errors={errors} />}

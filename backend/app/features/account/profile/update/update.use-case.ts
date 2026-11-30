@@ -15,7 +15,12 @@ import {
 import { ProfileRefusal } from '../_shared.profile-refusal.ts'
 import { ProfilePresenter } from '../profile.presenter.ts'
 
+import { TokenDigest } from '#core/token-digest'
 import HTTPException from '#exceptions/http.exception'
+import {
+  AccountSecurity,
+  type AccountChange,
+} from '#features/_shared.account-security'
 import { EmailChangeRepository } from '#repositories/email-change/email-change.repository'
 import { StorageRepository } from '#repositories/storage/storage.repository'
 import { UserRepository } from '#repositories/user/user.repository'
@@ -67,12 +72,23 @@ export default class AccountProfileUpdateUseCase {
     private readonly i18n: I18n,
   ) {}
 
-  async execute({
-    actor,
-    currentPassword,
-    email,
-    ...patch
-  }: Payload): Promise<Response> {
+  async execute(payload: Payload): Promise<Response> {
+    const changes: Array<AccountChange> = []
+    const response = await this.change(payload, changes)
+
+    // Outside the `try`, whatever the answer: a password or a phone that was saved is on the line
+    // even when a later step failed. `record` never throws, so it cannot turn a saved change into
+    // a 500.
+    for (const change of changes) AccountSecurity.record(change)
+
+    return response
+  }
+
+  /** The change itself; what it saved in the account goes to `changes`, for the security line. */
+  private async change(
+    { actor, currentPassword, email, ...patch }: Payload,
+    changes: Array<AccountChange>,
+  ): Promise<Response> {
     try {
       const user = await this.users.findById(actor.id)
 
@@ -124,10 +140,13 @@ export default class AccountProfileUpdateUseCase {
         patch.avatarId,
       ].some((value) => value !== undefined)
       if (changesAccount) {
+        const before = user.snapshot()
         user.update(patch, this.clock.now().toJSDate())
         const saved = await this.users.save(user)
         if (saved.isLeft())
           return left(ProfileRefusal.http(saved.value, this.i18n))
+
+        changes.push({ stored: before, saved: user.snapshot() })
       }
 
       if (email !== undefined) await this.requestEmailChange(user.id, email)
@@ -141,7 +160,7 @@ export default class AccountProfileUpdateUseCase {
         profile: ProfilePresenter.update(
           user,
           await this.bucket.withOptionalUrl(file),
-          actor.tenant,
+          actor,
           email ?? null,
         ),
         sessionsRevoked: patch.password !== undefined || phoneChanged,
@@ -170,7 +189,7 @@ export default class AccountProfileUpdateUseCase {
     await this.emailChanges.replace({
       userId,
       email,
-      tokenHash: EmailToken.hash(token),
+      tokenHash: TokenDigest.of(token),
       expiresAt: this.clock
         .now()
         .plus({ minutes: EmailToken.EXPIRES_IN_MINUTES })

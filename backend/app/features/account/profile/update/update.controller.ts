@@ -5,6 +5,7 @@ import AccountProfileUpdateUseCase from './update.use-case.ts'
 
 import { OpenApiDocs } from '#core/openapi/types'
 import { SessionCookie } from '#features/_shared.session-cookie'
+import { PasswordAttempts } from '#start/limiter.base'
 import { AccountProfileUpdateValidator } from '#validators/account/profile.validator'
 
 @inject()
@@ -30,19 +31,30 @@ export default class AccountProfileUpdateController {
       'Trocar a senha ou o celular **derruba todas as sessões da conta**, inclusive a que fez esta ' +
       'chamada, na mesma transação da gravação; a resposta `200` já limpa os cookies, e o dono entra ' +
       'de novo com a credencial nova. Trocar só o nome ou a foto, ou só pedir o e-mail, responde `200` e mantém as sessões e os cookies.\n\n' +
-      'Limite de 10 trocas por 15 minutos por usuário. O papel não muda por aqui.',
+      'Cada `currentPassword` errada gasta o mesmo limite da conta que o login gasta (20 por hora, com ' +
+      'bloqueio de 10 minutos): errar aqui ou no login esgota um contador só, e com ele esgotado a troca ' +
+      'responde `429`. Senha certa não gasta. O papel não muda por aqui.',
   })
 
-  constructor(private readonly useCase: AccountProfileUpdateUseCase) {}
+  constructor(
+    private readonly useCase: AccountProfileUpdateUseCase,
+    private readonly attempts: PasswordAttempts,
+  ) {}
 
   async handle(context: HttpContext) {
     const payload = await context.request.validateUsing(
       AccountProfileUpdateValidator,
     )
-    const result = await this.useCase.execute({
-      ...payload,
-      actor: context.actor,
-    })
+    // Only a wrong current password spends the account's sign-in budget, and an edit without one
+    // never meets it (DECISIONS.md #989).
+    const [throttled, result] = await this.attempts.penalize(
+      context.actor.id,
+      payload.currentPassword,
+      () => this.useCase.execute({ ...payload, actor: context.actor }),
+      (outcome) =>
+        outcome.isLeft() && outcome.value.code === 'CURRENT_PASSWORD_INVALID',
+    )
+    if (throttled) throw throttled
     if (result.isLeft()) throw result.value
 
     // The tokens are gone from the database; the cookies would only carry dead values.

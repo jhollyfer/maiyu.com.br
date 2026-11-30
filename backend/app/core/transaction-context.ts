@@ -29,6 +29,19 @@ export class TransactionContext {
   }
 
   /**
+   * Opens the transaction of a unit of work. Inside another one it is a savepoint of the open
+   * transaction (`transaction()` on a transaction client, same connection): rolling it back undoes
+   * what the inner unit wrote and leaves the outer one intact
+   * (_doc-lib/lucid.md#transactions, https://lucid.adonisjs.com/docs/transactions, "Savepoints").
+   */
+  begin(): Promise<TransactionClientContract> {
+    const current = TransactionContext.storage.getStore()
+    if (current) return current.transaction()
+
+    return db.transaction()
+  }
+
+  /**
    * Runs `work` inside the transaction in progress, or opens one for it: a repository write and
    * the revocation it motivates land together whoever calls (_standards/backend.md §4.2).
    */

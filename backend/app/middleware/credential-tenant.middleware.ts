@@ -128,7 +128,12 @@ export default class CredentialTenantMiddleware {
     const tenant = await this.tenants.findById(tenantId)
     // The project's `PublicTenantFilter` (DECISIONS.md #812): a credential of a tenant that is not
     // released is the same single 404; asked on every path, so the cost does not tell them apart.
-    const released = (await this.visibility.of(viewer, [tenantId])).length === 1
+    const released =
+      (
+        await this.visibility.of(viewer, [tenantId], (id) =>
+          this.tenants.membershipsOf(id),
+        )
+      ).length === 1
 
     const fresh =
       record !== null &&

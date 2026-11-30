@@ -3,7 +3,7 @@ import { readdir } from 'node:fs/promises'
 import app from '@adonisjs/core/services/app'
 import { test } from '@japa/runner'
 
-import { KIT_FIELD_LABELS, LOCALE, LOCALES } from '@maiyu/shared'
+import { KIT_FIELD_LABELS, LOCALE, LOCALES, PlainObject } from '@maiyu/shared'
 import type { Locale } from '@maiyu/shared'
 
 import * as core from '#core/validator'
@@ -60,16 +60,13 @@ const listing = await readdir(app.makePath('app/validators'), {
 })
 const files = listing.filter((file) => file.endsWith('.validator.ts'))
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 async function load(file: string): Promise<Record<string, unknown>> {
   const loaded: unknown = await import(
     `#validators/${file.replace(/\.ts$/, '')}`
   )
 
-  if (!isRecord(loaded)) throw new TypeError(`${file} does not export a module`)
+  if (!PlainObject.is(loaded))
+    throw new TypeError(`${file} does not export a module`)
 
   return loaded
 }
@@ -278,6 +275,9 @@ test.group('messages > validation provider', () => {
       'fileName.regex',
       'phone',
       'anyPhone',
+      'cpf',
+      'cnpj',
+      'cep',
     ]
 
     for (const locale of LOCALES) {
@@ -481,6 +481,106 @@ test.group('validator > Rule.phone', () => {
   })
 })
 
+/** The rule a refused value raised, read from the VineJS error, or `undefined` when it passed. */
+async function refusedRule(
+  validator: { validate: (data: unknown) => Promise<unknown> },
+  data: unknown,
+): Promise<unknown> {
+  const error = await validator
+    .validate(data)
+    .catch((caught: unknown) => caught)
+  if (!(error instanceof core.errors.E_VALIDATION_ERROR)) return undefined
+  const messages: unknown = error.messages
+  if (!Array.isArray(messages)) return undefined
+  const first: unknown = messages[0]
+  if (typeof first !== 'object' || first === null) return undefined
+  return Reflect.get(first, 'rule')
+}
+
+test.group('validator > Rule.cpf', () => {
+  const CpfValidator = core.vine.create({ document: core.Rule.cpf() })
+
+  test('when it comes masked or as digits, it gives the 11 digits', async ({
+    assert,
+  }) => {
+    for (const raw of ['529.982.247-25', '52998224725', ' 529.982.247-25 '])
+      assert.deepEqual(await CpfValidator.validate({ document: raw }), {
+        document: '52998224725',
+      })
+  })
+
+  test('when the check digit, the mask or the size is wrong, is `cpf`', async ({
+    assert,
+  }) => {
+    for (const raw of ['52998224724', '529.982.24725', '11111111111', 'abc'])
+      assert.equal(await refusedRule(CpfValidator, { document: raw }), 'cpf')
+  })
+
+  test('when the text is longer than the mask, is `maxLength`', async ({
+    assert,
+  }) => {
+    assert.equal(
+      await refusedRule(CpfValidator, { document: '5'.repeat(30) }),
+      'maxLength',
+    )
+  })
+})
+
+test.group('validator > Rule.cnpj', () => {
+  const CnpjValidator = core.vine.create({ document: core.Rule.cnpj() })
+
+  test('when it is numeric or alphanumeric, masked or not, it gives the 14 characters', async ({
+    assert,
+  }) => {
+    assert.deepEqual(
+      await CnpjValidator.validate({ document: '11.222.333/0001-81' }),
+      { document: '11222333000181' },
+    )
+    assert.deepEqual(
+      await CnpjValidator.validate({ document: '12.abc.345/01de-35' }),
+      { document: '12ABC34501DE35' },
+    )
+  })
+
+  test('when the check digit or the shape is wrong, is `cnpj`', async ({
+    assert,
+  }) => {
+    for (const raw of ['11222333000182', '00000000000000', '52998224725'])
+      assert.equal(await refusedRule(CnpjValidator, { document: raw }), 'cnpj')
+  })
+})
+
+test.group('validator > Rule.cents', () => {
+  const CentsValidator = core.vine.create({ amount: core.Rule.cents() })
+
+  test('when the amount is whole cents from zero, it passes as it came', async ({
+    assert,
+  }) => {
+    assert.deepEqual(await CentsValidator.validate({ amount: 0 }), {
+      amount: 0,
+    })
+    assert.deepEqual(await CentsValidator.validate({ amount: 4990 }), {
+      amount: 4990,
+    })
+  })
+
+  test('when the amount has a fraction, is negative or past the ceiling, it is refused', async ({
+    assert,
+  }) => {
+    assert.equal(
+      await refusedRule(CentsValidator, { amount: 49.9 }),
+      'withoutDecimals',
+    )
+    assert.equal(await refusedRule(CentsValidator, { amount: -1 }), 'min')
+    assert.equal(
+      await refusedRule(core.vine.create({ amount: core.Rule.cents(100) }), {
+        amount: 101,
+      }),
+      'max',
+    )
+  })
+})
+
 /**
  * `Rule.optionalText()` is absent-or-text-or-null: the key must stay optional in the type VineJS
  * infers. A `transform` that does not name `undefined` in its return makes the key required, and
@@ -495,5 +595,211 @@ test.group('Rule.optionalText', () => {
 
     assert.deepEqual(await validator.validate({}), absent)
     assert.deepEqual(await validator.validate({ note: '  ' }), { note: null })
+  })
+})
+
+test.group('validator > Rule.cep', () => {
+  const CepValidator = core.vine.create({ zip: core.Rule.cep() })
+
+  test('when it comes masked or as digits, it gives the eight digits', async ({
+    assert,
+  }) => {
+    for (const raw of ['69630-000', '69630000', ' 69.630-000 '])
+      assert.deepEqual(await CepValidator.validate({ zip: raw }), {
+        zip: '69630000',
+      })
+  })
+
+  test('when the punctuation makes the typed text long, the ceiling is read after normalizing', async ({
+    assert,
+  }) => {
+    assert.deepEqual(await CepValidator.validate({ zip: '1.2.3.4.5.6.7.8' }), {
+      zip: '12345678',
+    })
+  })
+
+  test('when it is short or has letters, is `cep`', async ({ assert }) => {
+    for (const raw of ['696', '69630-00a', 'cep 6963'])
+      assert.equal(await refusedRule(CepValidator, { zip: raw }), 'cep')
+  })
+})
+
+test.group('validator > Rule.email', () => {
+  const EmailValidator = core.vine.create({ email: core.Rule.email() })
+
+  test('when the address comes with spaces and capitals, it gives the stored form', async ({
+    assert,
+  }) => {
+    assert.deepEqual(await EmailValidator.validate({ email: ' Ana@X.com ' }), {
+      email: 'ana@x.com',
+    })
+  })
+
+  test('when the address fails the Email value object, is `email`', async ({
+    assert,
+  }) => {
+    for (const raw of ['a@b', 'ana.example.com', 'ana @x.com'])
+      assert.equal(await refusedRule(EmailValidator, { email: raw }), 'email')
+  })
+
+  test('when the JSON Schema is read, the field keeps the email format', ({
+    assert,
+  }) => {
+    assert.containSubset(EmailValidator.toJSONSchema(), {
+      properties: {
+        email: { type: 'string', format: 'email', maxLength: 254 },
+      },
+    })
+  })
+})
+
+test.group('validator > Rule.safeHref', () => {
+  const HrefValidator = core.vine.create({ href: core.Rule.safeHref() })
+
+  test('when it is http, https, mailto or a path of the site, it passes', async ({
+    assert,
+  }) => {
+    for (const href of ['https://x.com', 'mailto:a@x.com', '/tables', '#top'])
+      assert.deepEqual(await HrefValidator.validate({ href }), { href })
+  })
+
+  test('when the scheme runs on click or points to another host, is `safeHref`', async ({
+    assert,
+  }) => {
+    for (const href of [
+      'javascript:alert(1)',
+      'java\tscript:alert(1)',
+      'data:text/html,x',
+      '//evil.tld',
+      '\\\\evil.tld',
+    ])
+      assert.equal(await refusedRule(HrefValidator, { href }), 'safeHref')
+  })
+})
+
+test.group('validator > Rule.bulkIds', () => {
+  const UUID = '0b9f3c1e-6d2a-4f6b-9a51-2c7e8d4f1a33'
+
+  test('when the list is empty, has a non-uuid or passes the ceiling, it is refused', async ({
+    assert,
+  }) => {
+    const BulkValidator = core.vine.create({ ids: core.Rule.bulkIds(2) })
+
+    assert.equal(
+      await refusedRule(BulkValidator, { ids: [] }),
+      'array.minLength',
+    )
+    assert.equal(await refusedRule(BulkValidator, { ids: ['x'] }), 'uuid')
+    assert.equal(
+      await refusedRule(BulkValidator, { ids: [UUID, UUID, UUID] }),
+      'array.maxLength',
+    )
+    assert.deepEqual(await BulkValidator.validate({ ids: [UUID] }), {
+      ids: [UUID],
+    })
+  })
+})
+
+test.group('validator > ReorderValidator', () => {
+  const ID = '0b9f3c1e-6d2a-4f6b-9a51-2c7e8d4f1a33'
+
+  test('takes the parent in the route and the whole list of ids', async ({
+    assert,
+  }) => {
+    assert.deepEqual(
+      await core.ReorderValidator.validate({ params: { id: ID }, ids: [ID] }),
+      { params: { id: ID }, ids: [ID] },
+    )
+    assert.equal(
+      await refusedRule(core.ReorderValidator, { params: { id: ID }, ids: [] }),
+      'array.minLength',
+    )
+    assert.equal(
+      await refusedRule(core.ReorderValidator, {
+        params: { id: 'x' },
+        ids: [ID],
+      }),
+      'uuid',
+    )
+  })
+})
+
+test.group('validator > Rule.dateRangeFields', () => {
+  const RangeValidator = core.vine.create(core.Rule.dateRangeFields())
+
+  test('when the ends are absent or in order, it passes', async ({
+    assert,
+  }) => {
+    for (const range of [
+      {},
+      { dateFrom: '2026-01-01' },
+      { dateTo: '2026-01-01' },
+      { dateFrom: '2026-01-01', dateTo: '2026-01-01' },
+    ])
+      assert.deepEqual(await RangeValidator.validate(range), range)
+  })
+
+  test('when the end comes before the start, is `dateRange`; a bad format is `regex`', async ({
+    assert,
+  }) => {
+    assert.equal(
+      await refusedRule(RangeValidator, {
+        dateFrom: '2026-02-01',
+        dateTo: '2026-01-01',
+      }),
+      'dateRange',
+    )
+    assert.equal(
+      await refusedRule(RangeValidator, { dateFrom: '01/02/2026' }),
+      'regex',
+    )
+  })
+})
+
+test.group('validator > Rule.atLeastOneField', () => {
+  const UpdateValidator = core.vine.create(
+    core.vine
+      .object({ name: core.vine.string().optional() })
+      .use(core.Rule.atLeastOneField()),
+  )
+
+  test('when the update has nothing to change, is `atLeastOneField`', async ({
+    assert,
+  }) => {
+    assert.equal(await refusedRule(UpdateValidator, {}), 'atLeastOneField')
+  })
+
+  test('when a field came, it passes', async ({ assert }) => {
+    assert.deepEqual(await UpdateValidator.validate({ name: 'Ana' }), {
+      name: 'Ana',
+    })
+  })
+})
+
+test.group('validator > Rule.addressFields', () => {
+  const AddressValidator = core.vine.create(core.Rule.addressFields())
+  const address = {
+    cep: '69630-000',
+    street: 'Rua Principal',
+    number: '10',
+    neighborhood: 'Centro',
+    city: 'Benjamin Constant',
+    state: 'am',
+  }
+
+  test('when the address is whole, the CEP is the digits and the UF uppercase', async ({
+    assert,
+  }) => {
+    assert.containSubset(await AddressValidator.validate(address), {
+      cep: '69630000',
+      state: 'AM',
+    })
+  })
+
+  test('when the UF is not two letters, is `regex`', async ({ assert }) => {
+    assert.equal(
+      await refusedRule(AddressValidator, { ...address, state: 'A1' }),
+      'regex',
+    )
   })
 })

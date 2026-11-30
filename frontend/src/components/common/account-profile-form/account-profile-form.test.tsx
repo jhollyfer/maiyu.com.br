@@ -43,6 +43,8 @@ const ACCOUNT: AccountProfileShowResponse = {
   platformRole: PLATFORM_ROLE.USER,
   avatar: null,
   tenant: null,
+  capabilities: [],
+  isPlatformOwner: false,
 }
 
 const QUERY_CLIENT = new QueryClient()
@@ -63,6 +65,34 @@ function renderForm(): void {
       <AccountProfileForm account={ACCOUNT} />
     </QueryClientProvider>,
   )
+}
+
+const PHOTO_ID = '0b9f3c1e-6d2a-4f6b-9a51-2c7e8d4f1a33'
+const NEW_PHOTO_ID = '1c0a4d2f-7e3b-4a7c-8b62-3d8f9e5a2b44'
+const upload = vi.fn()
+const discard = vi.fn(async () => undefined)
+
+/** O perfil com a foto ligada: o envio e a limpeza do órfão entram por prop. */
+function renderFormWithPhoto(account: AccountProfileShowResponse): HTMLElement {
+  const { container } = render(
+    <QueryClientProvider client={QUERY_CLIENT}>
+      <AccountProfileForm account={account} upload={upload} discard={discard} />
+    </QueryClientProvider>,
+  )
+
+  return container
+}
+
+function fileInput(container: HTMLElement): HTMLInputElement {
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]')
+  if (!input) throw new Error('o seletor nativo não foi renderizado')
+
+  return input
+}
+
+const WITH_PHOTO: AccountProfileShowResponse = {
+  ...ACCOUNT,
+  avatar: fromPartial({ id: PHOTO_ID, url: 'https://x/foto.png' }),
 }
 
 /** O corpo que a mutation mandou no PUT: roda o `ApiCall` contra um cliente que só anota. */
@@ -143,5 +173,92 @@ describe('AccountProfileForm', () => {
         passwordConfirmation: 'NovaSenha#2026',
       },
     })
+  })
+
+  it('sem o envio por prop, o perfil não mostra o campo da foto', () => {
+    renderForm()
+
+    expect(screen.queryByText(m.kit_profile_photo_upload())).toBeNull()
+    expect(screen.queryByText('AM')).toBeNull()
+  })
+
+  it('com o envio por prop, mostra a foto com as iniciais e o botão de enviar', () => {
+    renderFormWithPhoto(ACCOUNT)
+
+    // O rótulo do campo aponta para o botão (`htmlFor`), que é o único elemento focável dele.
+    expect(
+      screen.getByRole('button', { name: m.kit_profile_photo() }).textContent,
+    ).toContain(m.kit_profile_photo_upload())
+    expect(screen.getByText('AM')).toBeTruthy()
+  })
+
+  it('foto nova vai no corpo como avatarId, junto do nome e da senha atual', async () => {
+    Object.assign(URL, {
+      createObjectURL: () => 'blob:local',
+      revokeObjectURL: vi.fn(),
+    })
+    upload.mockResolvedValue({ id: NEW_PHOTO_ID, url: 'https://x/nova.png' })
+    const user = userEvent.setup()
+    const container = renderFormWithPhoto(WITH_PHOTO)
+
+    await user.upload(
+      fileInput(container),
+      new File(['x'], 'nova.png', { type: 'image/png' }),
+    )
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1))
+    await user.type(
+      screen.getByLabelText(m.kit_profile_current_password(), LABEL_WITH_MARK),
+      'SenhaAtual#1',
+    )
+    await user.click(screen.getByRole('button', { name: m.kit_save() }))
+
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1))
+    expect(await sentBody()).toEqual({
+      body: {
+        name: 'Ana Maria',
+        currentPassword: 'SenhaAtual#1',
+        avatarId: NEW_PHOTO_ID,
+      },
+    })
+    expect(toast.info).not.toHaveBeenCalled()
+  })
+
+  it('a foto intocada fica fora do corpo', async () => {
+    const user = userEvent.setup()
+    renderFormWithPhoto(WITH_PHOTO)
+
+    await user.type(
+      screen.getByLabelText(m.kit_profile_current_password(), LABEL_WITH_MARK),
+      'SenhaAtual#1',
+    )
+    await user.click(screen.getByRole('button', { name: m.kit_save() }))
+
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1))
+    expect(await sentBody()).toEqual({
+      body: { name: 'Ana Maria', currentPassword: 'SenhaAtual#1' },
+    })
+  })
+
+  it('remover a foto manda avatarId null e não apaga o arquivo salvo', async () => {
+    const user = userEvent.setup()
+    renderFormWithPhoto(WITH_PHOTO)
+
+    await user.click(screen.getByRole('button', { name: m.kit_remove() }))
+    await user.type(
+      screen.getByLabelText(m.kit_profile_current_password(), LABEL_WITH_MARK),
+      'SenhaAtual#1',
+    )
+    await user.click(screen.getByRole('button', { name: m.kit_save() }))
+
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1))
+    expect(await sentBody()).toEqual({
+      body: {
+        name: 'Ana Maria',
+        currentPassword: 'SenhaAtual#1',
+        avatarId: null,
+      },
+    })
+    // A foto salva não é órfã deste campo: quem a apaga é o backend, no prune.
+    expect(discard).not.toHaveBeenCalled()
   })
 })

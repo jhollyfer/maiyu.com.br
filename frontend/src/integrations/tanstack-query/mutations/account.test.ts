@@ -12,6 +12,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 import type { Api, ApiCall } from '#/integrations/tanstack-query/http'
 import { accountKeys } from '#/integrations/tanstack-query/queries/account'
+import { AccountStore } from '#/lib/account-store'
 
 import {
   useAccountProfileUpdateMutation,
@@ -60,7 +61,7 @@ async function calledWith(call: ApiCall | undefined, method: 'post' | 'put') {
   return verb.mock.calls[0]
 }
 
-test('entrar posta a credencial e tira a conta do cache antes de a tela navegar', async () => {
+test('entrar posta a credencial e esvazia o cache antes de a tela navegar: a conta lida antes e o que a anterior deixou', async () => {
   send.mockResolvedValue(undefined)
   const { client, wrapper } = setup()
   const { result } = renderHook(() => useAuthenticationSignInMutation(), {
@@ -75,7 +76,50 @@ test('entrar posta a credencial e tira a conta do cache antes de a tela navegar'
     { body: { login: 'ana@mail.com', password: 'segredo' } },
   ])
   expect(client.getQueryData(accountKeys.profile())).toBeUndefined()
+  // O dado do painel de quem estava antes (sessão que venceu sem sair) não espera a conta nova.
+  expect(client.getQueryData(ORDERS.queryKey)).toBeUndefined()
+})
+
+test('a conta A vence sem sair e a conta B entra: nada de A no cache nem nos armazenamentos', async () => {
+  send.mockResolvedValue(undefined)
+  const draft = AccountStore.key('draft', '42')
+  window.localStorage.setItem(draft, 'rascunho de A')
+  window.localStorage.setItem('upload:foto.png:10:1', '{"storageId":"a"}')
+  window.localStorage.setItem('theme', 'dark')
+  window.sessionStorage.setItem('list-search:/orders', '?status=PENDING')
+  // A sessão de A venceu: a conta saiu do cache (a guarda), o resto ficou.
+  const { client, wrapper } = setup()
+  client.removeQueries({ queryKey: accountKeys.all })
+  const { result } = renderHook(() => useAuthenticationSignInMutation(), {
+    wrapper,
+  })
+
+  result.current.mutate({ login: 'bia@mail.com', password: 'segredo' })
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+
+  expect(client.getQueryCache().getAll()).toEqual([])
+  expect(window.localStorage.getItem(draft)).toBeNull()
+  expect(window.localStorage.getItem('upload:foto.png:10:1')).toBeNull()
+  expect(window.sessionStorage.getItem('list-search:/orders')).toBeNull()
+  expect(window.localStorage.getItem('theme')).toBe('dark')
+  window.localStorage.clear()
+})
+
+test('credencial errada não apaga nada: quem errou a senha continua com o que tinha', async () => {
+  send.mockRejectedValue(new Error('401'))
+  const draft = AccountStore.key('draft', '42')
+  window.localStorage.setItem(draft, 'rascunho')
+  const { client, wrapper } = setup()
+  const { result } = renderHook(() => useAuthenticationSignInMutation(), {
+    wrapper,
+  })
+
+  result.current.mutate({ login: 'ana@mail.com', password: 'errada' })
+  await waitFor(() => expect(result.current.isError).toBe(true))
+
   expect(client.getQueryData(ORDERS.queryKey)).toEqual(['pedido'])
+  expect(window.localStorage.getItem(draft)).toBe('rascunho')
+  window.localStorage.clear()
 })
 
 test('sair limpa a conta e leva para fora, com o cache já limpo', async () => {
@@ -98,6 +142,25 @@ test('sair limpa a conta e leva para fora, com o cache já limpo', async () => {
   await waitFor(() =>
     expect(client.getQueryData(ORDERS.queryKey)).toBeUndefined(),
   )
+})
+
+test('sair apaga do navegador o que é da conta e deixa o que é do aparelho', async () => {
+  send.mockResolvedValue(undefined)
+  const key = AccountStore.key('draft', '42')
+  window.localStorage.setItem(key, 'rascunho da conta')
+  window.localStorage.setItem('theme', 'dark')
+  const { wrapper } = setup()
+  const leave = vi.fn()
+  const { result } = renderHook(
+    () => useAuthenticationSignOutMutation({ leave }),
+    { wrapper },
+  )
+
+  result.current.mutate()
+
+  await waitFor(() => expect(window.localStorage.getItem(key)).toBeNull())
+  expect(window.localStorage.getItem('theme')).toBe('dark')
+  window.localStorage.clear()
 })
 
 test('sair leva para fora mesmo quando o servidor recusa (sessão que já venceu)', async () => {

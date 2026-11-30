@@ -6,6 +6,7 @@ import {
   type EmailChangeDelivery,
 } from '#services/email-change/email-change.contract'
 import EmailToken from '#services/email-change/email-token'
+import MailLayout from '#services/mail/mail-layout'
 import { MailContract } from '#services/mail/mail.contract'
 
 /**
@@ -16,11 +17,15 @@ import { MailContract } from '#services/mail/mail.contract'
  * The send goes through `sendLater` (_doc-lib/adonisjs.md#guides/digging-deeper/mail,
  * https://docs.adonisjs.com/guides/digging-deeper/mail): it is queued after the row is written, a
  * send that fails later is the queue's retry, and the owner who never gets it asks again, which
- * replaces the row and the token.
+ * replaces the row and the token. The body is the common layout (`MailLayout`, DECISIONS.md #947),
+ * which escapes every value and writes the plain text alternative.
  */
 @inject()
 export default class EmailChangeMailService extends EmailChangeContract {
-  constructor(private readonly mail: MailContract) {
+  constructor(
+    private readonly mail: MailContract,
+    private readonly layout: MailLayout,
+  ) {
     super()
   }
 
@@ -29,12 +34,15 @@ export default class EmailChangeMailService extends EmailChangeContract {
   }
 
   async deliver({ to, token }: EmailChangeDelivery, i18n: I18n): Promise<void> {
-    // The token is hex and the text is ours: nothing the owner typed reaches the HTML.
     const minutes = String(EmailToken.EXPIRES_IN_MINUTES)
-    await this.mail.sendLater({
-      to,
-      subject: i18n.t('email.change_subject'),
-      html: `<p>${i18n.t('email.change_body', { minutes })}</p><p><code>${token}</code></p>`,
-    })
+    const content = this.layout.render(
+      {
+        subject: i18n.t('email.change_subject'),
+        paragraphs: [i18n.t('email.change_body', { minutes })],
+        code: token,
+      },
+      i18n,
+    )
+    await this.mail.sendLater({ to, ...content })
   }
 }

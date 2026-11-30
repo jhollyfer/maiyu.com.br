@@ -5,6 +5,7 @@ import { BrandMark } from '#/components/common/brand-mark/brand-mark'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -14,6 +15,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '#/components/ui/sidebar'
+import { useHomeAccount } from '#/hooks/use-home-account'
 import { homeOf } from '#/lib/areas'
 import type { PanelMenuItem } from '#/lib/panel-menu'
 import { m } from '#/paraglide/messages'
@@ -45,9 +47,12 @@ function useActiveTo(items: ReadonlyArray<PanelMenuItem>): string | undefined {
  * `role="navigation"` no contêiner e não num `<nav>` interno: a marca fica no cabeçalho e o resto
  * dentro da mesma região, e o axe quer toda peça da sidebar dentro de um marco.
  */
-export function PanelShellSidebar(): React.JSX.Element {
+export function PanelShellSidebar({
+  footer,
+}: Readonly<{ footer?: React.ReactNode }>): React.JSX.Element {
   const { account, menu, badges } = usePanelShellContext('PanelShellSidebar')
   const { setOpenMobile } = useSidebar()
+  const home = useHomeAccount(account)
   const active = useActiveTo(menu.flatMap((group) => group.items))
 
   return (
@@ -62,7 +67,7 @@ export function PanelShellSidebar(): React.JSX.Element {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              render={<Link {...homeOf(account)} />}
+              render={<Link {...homeOf(home)} />}
               onClick={() => setOpenMobile(false)}
             >
               <BrandMark />
@@ -102,6 +107,9 @@ export function PanelShellSidebar(): React.JSX.Element {
           </SidebarGroup>
         ))}
       </SidebarContent>
+      {footer && (
+        <SidebarFooter className="shrink-0 border-t">{footer}</SidebarFooter>
+      )}
     </Sidebar>
   )
 }

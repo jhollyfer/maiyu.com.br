@@ -14,6 +14,8 @@ export type CityFields = {
   readonly west: number
   readonly north: number
   readonly east: number
+  /** The city a visitor lands on without choosing one; at most one city holds it (DECISIONS.md #845). */
+  readonly isDefault: boolean
 }
 
 export type CityProps = CityFields & {

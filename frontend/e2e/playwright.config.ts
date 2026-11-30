@@ -29,9 +29,11 @@ const SESSION = E2eEnv.withBackend && { storageState: E2eEnv.storageState }
 const AFTER_SETUP = E2eEnv.onlyWithBackend(['setup'])
 // The `painel` block's specs open a session against the API: without a backend they are left out,
 // like the setup, and the run covers only the public pages.
-const BACKEND_ONLY = [/session\.spec\.ts/, /panel-shell\.spec\.ts/].filter(
-  () => !E2eEnv.withBackend,
-)
+const BACKEND_ONLY = [
+  /session\.spec\.ts/,
+  /panel-shell\.spec\.ts/,
+  /panel-pages\.spec\.ts/,
+].filter(() => !E2eEnv.withBackend)
 
 export default defineConfig({
   // The config lives in `e2e/` (`_standards/architecture.md` §4): the specs'

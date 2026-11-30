@@ -13,6 +13,10 @@ import { TenantScope } from '#core/tenant-scope'
  * same 404 as a missing id (`_standards/backend.md` §4.6). A model query scope would do the same
  * filter, but it would still depend on every query remembering `withScopes`
  * (_doc-lib/lucid.md#model-query-scopes, página oficial não conferida: host fora da rede da sessão).
+ *
+ * Outside a request the scope is declared (DECISIONS.md #1010): `TenantScope.system` passes the
+ * query through unfiltered, `TenantScope.of` filters by its tenant, and a query with neither throws
+ * `TenantScopeMissingError` from `TenantScope.current()` instead of reading every tenant.
  */
 export default class TenantScoped {
   /** The column that holds the owner tenant, the same name in every tenant-owned table. */
@@ -20,22 +24,26 @@ export default class TenantScoped {
 
   /**
    * Rows the request reads: its tenant, the readable ones, and the platform's only for the
-   * platform owner. A scope that reads nothing (no membership) finds nothing.
+   * platform owner. A scope that reads nothing (no membership) finds nothing. With
+   * `platformOwn` the platform's rows are read by its whole staff, owner and administrator
+   * (DECISIONS.md #850), for a table the staff reads above the tenants.
    */
   static readable<TModel extends LucidModel, TResult>(
     query: ModelQueryBuilderContract<TModel, TResult>,
+    options: { readonly platformOwn?: boolean } = {},
   ): ModelQueryBuilderContract<TModel, TResult> {
     const scope = TenantScope.current()
     if (!scope) return query
 
     const column = TenantScoped.COLUMN
     const tenantIds = scope.tenantIds()
-    if (tenantIds.length === 0 && !scope.platform)
-      return query.whereRaw('false')
+    const readsPlatform =
+      scope.platform || (options.platformOwn === true && scope.platformStaff)
+    if (tenantIds.length === 0 && !readsPlatform) return query.whereRaw('false')
 
     return query.where((builder) => {
       if (tenantIds.length > 0) builder.whereIn(column, tenantIds)
-      if (scope.platform) builder.orWhereNull(column)
+      if (readsPlatform) builder.orWhereNull(column)
     })
   }
 

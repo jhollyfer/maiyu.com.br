@@ -27,6 +27,8 @@
  * DECISIONS.md #818): the English `sr-only` and `aria-label` strings for `m.kit_ui_*()`, and the
  * `next-themes` hook of the `sonner` for the `theme` prop. It is satisfied when `to` is in the file
  * (compared without whitespace, so Prettier may move it); `--fix` swaps `from` for `to`, once.
+ * An optional `present` (a multiline regex) also satisfies it: the file already has what `to` adds,
+ * in its own words, and inserting it again would duplicate it.
  *
  * Usage: `node scripts/check-ui-patches.mjs [--fix] [dir]` - `dir` defaults to `../src/components/ui` from this file, so it runs from any cwd; a missing dir fails.
  * `--fix` adds the missing tokens right after the anchor token and the missing `// casa:` comment,
@@ -40,7 +42,7 @@ import ts from 'typescript'
 
 /** @typedef {{ file: string, anchor: string, add: string[], remove?: string[], reason: string }} ClassPatch */
 /** @typedef {{ file: string, element: string, attribute: string, value: string, reason: string }} AttributePatch */
-/** @typedef {{ file: string, from: string, to: string, reason: string }} ReplacePatch */
+/** @typedef {{ file: string, from: string, to: string, present?: string, reason: string }} ReplacePatch */
 /** @typedef {ClassPatch | AttributePatch | ReplacePatch} UiPatch */
 /** @typedef {{ file: string, line: number, missing: string[], extra?: string[], comment: boolean, reason: string }} UiPatchProblem */
 
@@ -107,6 +109,10 @@ const bare = (text) => text.replace(/\s+/g, '')
  */
 export function replaceState(source, patch) {
   if (bare(source).includes(bare(patch.to))) return 'done'
+  // The project already has what the patch adds, written its own way (the `Badge` with its own
+  // `success:`/`warning:`): inserting the kit's would duplicate the keys, so it counts as done.
+  if (patch.present && new RegExp(patch.present, 'm').test(source))
+    return 'done'
   if (source.includes(patch.from)) return 'todo'
   return 'lost'
 }

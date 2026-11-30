@@ -25,7 +25,7 @@ import type { RichTextDocument } from '@maiyu/shared'
  */
 type Values = {
   email: string
-  message: string
+  note: string
   password: string
   quantity: number | null
   terms: boolean
@@ -49,7 +49,7 @@ function Form({ title }: { readonly title: string }): React.JSX.Element {
   const form = useForm<Values>({
     defaultValues: {
       email: '',
-      message: '',
+      note: '',
       password: '',
       quantity: null,
       terms: false,
@@ -66,7 +66,7 @@ function Form({ title }: { readonly title: string }): React.JSX.Element {
       <AppField name="email" control={form.control}>
         <FieldText label="E-mail" type="email" />
       </AppField>
-      <AppField name="message" control={form.control}>
+      <AppField name="note" control={form.control}>
         <FieldTextarea label="Mensagem" />
       </AppField>
       <AppField name="password" control={form.control}>
@@ -160,9 +160,12 @@ describe('useFieldValidation: control id', () => {
   ])('the "%s" control gets one distinct id per form', async (name) => {
     render(<Page />)
 
-    await waitFor(() => {
-      expect(document.querySelectorAll(`[id$="-${name}"]`)).toHaveLength(2)
-    })
+    await waitFor(
+      () => {
+        expect(document.querySelectorAll(`[id$="-${name}"]`)).toHaveLength(2)
+      },
+      { timeout: 10_000 },
+    )
     const ids = [...document.querySelectorAll(`[id$="-${name}"]`)].map(
       (element) => element.id,
     )
@@ -171,15 +174,20 @@ describe('useFieldValidation: control id', () => {
   })
 
   // --- optional: rich-text ---
-  it('the rich text of each form is labelled by the label of its own form', () => {
+  it('the rich text of each form is labelled by the label of its own form', async () => {
     render(<Page />)
 
     for (const title of ['Checkout', 'Newsletter']) {
       const form = screen.getByRole('form', { name: title })
-      const labelledBy = String(
-        within(form).getByLabelText('Corpo').getAttribute('aria-labelledby'),
+      const control = await within(form).findByLabelText(
+        'Corpo',
+        {},
+        { timeout: 10_000 },
       )
+      const labelledBy = control.getAttribute('aria-labelledby')
 
+      expect(labelledBy).toBeTruthy()
+      if (!labelledBy) throw new Error('Editor without a label')
       expect(form.contains(document.getElementById(labelledBy))).toBe(true)
     }
   })

@@ -67,6 +67,17 @@ test.group('middleware > detect-user-locale', (group) => {
     )
   })
 
+  test('the language of one request does not leak into the next', async ({
+    client,
+    assert,
+  }) => {
+    const base = await messageFor(client, LOCALE.PT_BR)
+
+    await messageFor(client, LOCALE.EN)
+
+    assert.equal(await messageFor(client), base)
+  })
+
   test('the three languages answer differently', async ({ client, assert }) => {
     const messages = new Set([
       await messageFor(client, LOCALE.PT_BR),

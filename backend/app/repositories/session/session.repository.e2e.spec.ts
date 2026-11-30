@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import app from '@adonisjs/core/services/app'
 import { test } from '@japa/runner'
+import { DateTime } from 'luxon'
 
 import { SessionLucidRepository } from './session.lucid.repository.ts'
 import { SessionMemoryRepository } from './session.memory.repository.ts'
@@ -76,11 +77,16 @@ for (const [name, make] of Object.entries(IMPLEMENTATIONS)) {
       const grant = await sessions.readRefresh(refreshToken)
       if (!grant) throw new Error('issued refresh token not read back')
 
+      // The mark keeps the instant the rotation hands it, not the database clock.
+      const at = DateTime.fromISO('2026-01-15T12:00:00.000Z')
+
       assert.isNull(await sessions.findReused(refreshToken))
-      assert.isTrue(await sessions.consume(grant))
-      assert.isFalse(await sessions.consume(grant))
+      assert.isTrue(await sessions.consume(grant, at))
+      assert.isFalse(await sessions.consume(grant, at))
       assert.isNull(await sessions.readRefresh(refreshToken))
-      assert.equal(await sessions.findReused(refreshToken), userId)
+      const mark = await sessions.findReused(refreshToken)
+      assert.equal(mark?.userId, userId)
+      assert.equal(mark?.consumedAt.toMillis(), at.toMillis())
     })
 
     test("revokeAll drops all the account's sessions and only its own", async ({

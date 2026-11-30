@@ -1,0 +1,16 @@
+{
+  "build": "vite build",
+  "build:deps": "pnpm --filter \"{.}^...\" build",
+  "lint": "pnpm i18n:compile && eslint . --max-warnings 0 && pnpm lint:notice",
+  "lint:notice": "eslint . --config eslint.notice.config.js",
+  "format": "prettier --write .",
+  "format:check": "prettier --check .",
+  "typecheck": "tsc --noEmit",
+  "i18n:compile": "paraglide-js compile --project ./project.inlang && node scripts/check-i18n-compile.mjs",
+  "i18n:check": "inlang check --project ./project.inlang --source ./src",
+  "check-cycles": "node scripts/check-chunk-cycles.mjs",
+  "check": "pnpm build:deps && pnpm i18n:compile && pnpm i18n:check && pnpm lint && pnpm typecheck && pnpm format:check && pnpm test:unit",
+  "test:unit": "vitest run",
+  "test:changed": "vitest run --changed origin/main",
+  "test:e2e": "pnpm i18n:compile && playwright test --config e2e/playwright.config.ts"
+}

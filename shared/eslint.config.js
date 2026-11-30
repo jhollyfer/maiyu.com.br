@@ -6,12 +6,23 @@ import { defineConfig } from 'eslint/config'
 import importX from 'eslint-plugin-import-x'
 import tseslint from 'typescript-eslint'
 
+import { FirstCycle } from './eslint/first-cycle.js'
+
 // The common block of `_standards/tooling.md` §4.1, the same ratchet as the backend and the
 // frontend. `shared/` only holds pure code: no container, no VineJS, no generated file.
 
 // Allowlist of `new` by symbol (`_standards/backend.md` §2.1). Empty, the `:not` becomes `^()$`,
 // which matches no name.
 const NEW_ALLOWLIST = []
+
+// `.then` only by `await` (`tooling.md` §4.1, `backend.md` §2 item 8): the chain hides the error path and
+// reads out of order. `Promise.resolve().then(fn)` schedules a microtask and chains no result, so it
+// stays (_doc-lib/eslint.md#docs/latest/rules/no-restricted-syntax).
+const THEN_RULE = {
+  selector:
+    "CallExpression[callee.property.name='then']:not([callee.object.callee.object.name='Promise'][callee.object.callee.property.name='resolve'])",
+  message: 'Use await, não .then (tooling.md §4.1).',
+}
 
 const NEW_SELECTOR =
   'NewExpression[callee.name=/(Service|UseCase|Policy|Controller|Repository|Seeder)$/]' +
@@ -89,13 +100,16 @@ const OUTSIDE_PATTERNS = [
   },
 ]
 
-export default defineConfig([
+const config = defineConfig([
   {
     // `dist/` is the `tsc` output; the config files sit outside `tsconfig.json` (`include:
     // src/**`), so `projectService` would turn each one into a parser error.
     ignores: [
       'dist/**',
       'eslint.config.js',
+      'eslint/**',
+      'eslint.enforce.config.js',
+      'eslint.notice.config.js',
       'prettier.config.js',
       'vitest.config.ts',
     ],
@@ -170,6 +184,7 @@ export default defineConfig([
           message:
             'Colaborador vem do container: injete por construtor (backend.md §2.1).',
         },
+        ...FirstCycle.when(THEN_RULE),
       ],
       // `.pipe()` neither propagates the error nor destroys the streams when one fails (`backend.md` §5.6).
       'no-restricted-properties': [
@@ -198,3 +213,15 @@ export default defineConfig([
     },
   },
 ])
+
+export default config
+
+/**
+ * `lint:notice` (`eslint.notice.config.js`): the rules in their first sync cycle, as `warn`, with the
+ * same exemptions the config above gives them (`_standards/tooling.md` §11.5, DECISIONS.md #1251).
+ */
+export const notice = FirstCycle.notice({
+  config,
+  ignores: ['dist/**'],
+  syntax: [THEN_RULE],
+})

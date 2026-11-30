@@ -1,5 +1,5 @@
 import { LocalizedPath, PagesList } from './support/pages-list'
-import { ResponsiveAudit } from './support/responsive-audit'
+import { NARROW_VIEWPORT, ResponsiveAudit } from './support/responsive-audit'
 import { expect, test } from './support/test'
 
 test.use({ storageState: PagesList.anonymous })
@@ -11,16 +11,14 @@ test.use({ storageState: PagesList.anonymous })
  * name (`ResponsiveAudit.repeatedNames`): the `Rail` rule that the list does not repeat the name of the
  * container, which the kit cannot see in a project. Pages: `support/pages.md`.
  */
-const NARROW = { width: 320, height: 640 } as const
-
 for (const path of PagesList.section('200')) {
   const url = LocalizedPath.of('/pt-br', path)
 
-  test(`when ${url} opens at ${NARROW.width}px, it does not scroll sideways, keeps the shell and repeats no name`, async ({
+  test(`when ${url} opens at ${NARROW_VIEWPORT.width}px, it does not scroll sideways, keeps the shell and repeats no name`, async ({
     page,
     expectNoHorizontalScroll,
   }) => {
-    await page.setViewportSize(NARROW)
+    await page.setViewportSize(NARROW_VIEWPORT)
     await page.goto(url)
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

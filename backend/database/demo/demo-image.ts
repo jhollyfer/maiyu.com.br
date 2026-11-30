@@ -50,7 +50,7 @@ export class DemoImage {
 
     const bytes = await readFile(app.makePath('database/data/demo/sample.png'))
     const storage = await app.container.make(StorageContract)
-    const path = storage.key(DemoImage.MIMETYPE, tenant.id)
+    const path = storage.key(DemoImage.MIMETYPE, tenant)
     await drive.use().put(path, bytes, { contentType: DemoImage.MIMETYPE })
 
     try {

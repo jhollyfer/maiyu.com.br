@@ -1,0 +1,12 @@
+{
+  "not_found": "Cuenta no encontrada",
+  "privileged": "No puede modificar una cuenta con un rol igual o superior al suyo",
+  "self": "No puede cambiar el rol ni el estado de su propia cuenta, ni archivarla",
+  "role_forbidden": "No puede conceder este rol",
+  "already_archived": "La cuenta ya está archivada",
+  "not_archived": "La cuenta no está archivada",
+  "email_taken": "Ya existe una cuenta con este correo",
+  "email_taken_field": "Este correo ya pertenece a otra cuenta.",
+  "phone_taken": "Ya existe una cuenta con este celular",
+  "phone_taken_field": "Este celular ya pertenece a otra cuenta."
+}

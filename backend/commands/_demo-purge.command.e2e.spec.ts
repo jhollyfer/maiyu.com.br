@@ -11,6 +11,7 @@ import Storage from '#models/storage'
 import Tenant from '#models/tenant'
 import User from '#models/user'
 import env from '#start/env'
+import { DemoFixtures } from '#tests/demo-fixtures'
 import { resetDatabase } from '#tests/http-fixtures'
 import { storageRow } from '#tests/storages-fixtures'
 import { Tenants } from '#tests/tenants-fixtures'
@@ -48,8 +49,12 @@ async function seedDemo() {
 test.group('demo > purge', (group) => {
   group.each.setup(async () => {
     const teardown = await resetDatabase()
+    // The purge is measured over a seeded demonstration, whatever the project's precondition
+    // answers (DECISIONS.md #1115).
+    const restoreReady = DemoFixtures.forceReady()
 
     return async () => {
+      restoreReady()
       env.set('SEED_DEMO_PASSWORD', '')
       await teardown()
     }

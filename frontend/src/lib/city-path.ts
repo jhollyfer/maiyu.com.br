@@ -12,6 +12,11 @@ export class CityPath {
     return segment ?? null
   }
 
+  /** The home of a city, in the router's path (the language prefix is put on by `localizeHref`). */
+  static homeOf(slug: string): string {
+    return `/${slug}`
+  }
+
   /** The same page in another city: only the first segment changes, the rest of the path stays. */
   static switchTo(pathname: string, slug: string): string {
     const [, ...rest] = pathname.split('/').filter(Boolean)

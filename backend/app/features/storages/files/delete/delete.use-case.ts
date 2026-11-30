@@ -5,11 +5,10 @@ import { I18n } from '@adonisjs/i18n'
 
 import { left, right, type Either, type Merge } from '@maiyu/shared'
 
-import { FileRefusal } from '../_shared.file-refusal.ts'
-
 import type { IdentifierPayload } from '#core/validator'
 import type { Storage } from '#domain/storage/storage.entity'
 import HTTPException from '#exceptions/http.exception'
+import { FileRefusal } from '#features/_shared.file-refusal'
 import { StorageRepository } from '#repositories/storage/storage.repository'
 import { MultipartContract } from '#services/multipart/multipart.contract'
 import { StorageContract } from '#services/storage/storage.contract'

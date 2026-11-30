@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 
 import app from '@adonisjs/core/services/app'
 
-import { FIELD_LABELS, RULE_MESSAGES } from '@maiyu/shared'
+import { FIELD_LABELS, PlainObject, RULE_MESSAGES } from '@maiyu/shared'
 import type { Locale } from '@maiyu/shared'
 
 /**
@@ -17,17 +17,13 @@ import type { Locale } from '@maiyu/shared'
 /** Each message by the full key path: `shared.fields.name`. */
 export type LangEntries = ReadonlyMap<string, string>
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function flatten(node: unknown, prefix: string, into: Map<string, string>) {
   if (typeof node === 'string') {
     into.set(prefix, node)
     return
   }
 
-  if (!isRecord(node)) {
+  if (!PlainObject.is(node)) {
     throw new Error(`"${prefix}" is neither text nor object`)
   }
 

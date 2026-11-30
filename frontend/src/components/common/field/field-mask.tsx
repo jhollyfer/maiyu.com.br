@@ -8,7 +8,7 @@ import {
 } from '#/components/ui/field'
 import { InputGroup, InputGroupInput } from '#/components/ui/input-group'
 import { useFieldValidation } from '#/integrations/react-hook-form/use-field-validation'
-import { QUIET_MASK } from '#/lib/mask'
+import { MASK_OPTIONS } from '#/lib/mask'
 import type { MaskAlias } from '#/lib/mask'
 
 import { FieldRequiredMark } from './field-required-mark'
@@ -72,7 +72,7 @@ export function FieldMask({
   const maskRef = useMaskInput({
     mask,
     register: field.ref,
-    options: QUIET_MASK,
+    options: MASK_OPTIONS[mask],
   })
 
   return (

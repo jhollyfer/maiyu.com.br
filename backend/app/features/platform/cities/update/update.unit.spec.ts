@@ -4,7 +4,12 @@ import PlatformCityUpdateUseCase from './update.use-case.ts'
 
 import { CityMemoryRepository } from '#repositories/city/city.memory.repository'
 import { CityRepository } from '#repositories/city/city.repository'
-import { CITY_FIELDS, CITY_ID, savedCity } from '#tests/cities-unit-fixtures'
+import {
+  CITY_FIELDS,
+  CITY_ID,
+  OTHER_CITY_ID,
+  savedCity,
+} from '#tests/cities-unit-fixtures'
 import { makeWithMemory } from '#tests/container-fixtures'
 import { rightOf } from '#tests/either-fixtures'
 import { insideHttpContext } from '#tests/http-context-fixtures'
@@ -34,6 +39,26 @@ test.group('platform/cities > update (unit)', (group) => {
     )
 
     assert.equal((await cities.findById(CITY_ID))?.snapshot().name, 'BC')
+  })
+
+  test('making it the default clears the one that held it', async ({
+    assert,
+  }) => {
+    const { cities, useCase } = await setup()
+    await cities.save(
+      savedCity({ slug: 'tabatinga', isDefault: true }, OTHER_CITY_ID),
+    )
+
+    rightOf(
+      await useCase.execute({
+        ...CITY_FIELDS,
+        params: { id: CITY_ID },
+        isDefault: true,
+      }),
+    )
+
+    assert.isTrue((await cities.findById(CITY_ID))?.snapshot().isDefault)
+    assert.isFalse((await cities.findBySlug('tabatinga'))?.snapshot().isDefault)
   })
 
   test('an unknown city is 404 CITY_NOT_FOUND', async ({ assert }) => {

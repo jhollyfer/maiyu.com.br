@@ -65,4 +65,25 @@ describe('QueryBoundary', () => {
     expect(screen.getByText('carregou')).toBeTruthy()
     expect(screen.queryByRole('alert')).toBeNull()
   })
+
+  it('draws the fallback the shell passes, with the retry wired', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    broken = true
+    render(
+      <QueryBoundary
+        fallback={(retry) => (
+          <button type="button" onClick={retry}>
+            outra tela de erro
+          </button>
+        )}
+      >
+        <Child />
+      </QueryBoundary>,
+    )
+
+    broken = false
+    fireEvent.click(screen.getByRole('button', { name: 'outra tela de erro' }))
+
+    expect(screen.getByText('carregou')).toBeTruthy()
+  })
 })

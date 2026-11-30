@@ -52,11 +52,29 @@ const BuildEnvSchema = z.object({
 export type BuildEnv = z.output<typeof BuildEnvSchema>
 
 /**
+ * Under Vitest (`import.meta.env.MODE === 'test'`, _doc-lib/vitejs.md#env-and-mode) a missing address
+ * gets a `.invalid` host: the TLD is reserved and never resolves (RFC 6761), so it is no network
+ * default in the sense of `DECISIONS.md` #335, and a unit test of a module that imports `src/env.ts`
+ * no longer dies on a checkout without `.env` (`DECISIONS.md` #861). What the source has still wins,
+ * and outside the test mode nothing is filled: the build and the dev server keep stopping.
+ */
+const TEST_DEFAULTS = {
+  VITE_API_URL: 'http://api.test.invalid',
+  VITE_SITE_URL: 'http://site.test.invalid',
+} as const
+
+function withTestDefaults(source: unknown): unknown {
+  if (typeof source !== 'object' || source === null) return source
+  if (!('MODE' in source) || source.MODE !== 'test') return source
+  return { ...TEST_DEFAULTS, ...source }
+}
+
+/**
  * The build variables, validated, or an error that names each wrong one. Throws on purpose: there
  * is no screen to fall back to when the address of the API is unknown.
  */
 export function readBuildEnv(source: unknown): BuildEnv {
-  const parsed = BuildEnvSchema.safeParse(source)
+  const parsed = BuildEnvSchema.safeParse(withTestDefaults(source))
 
   if (!parsed.success) {
     throw new Error(

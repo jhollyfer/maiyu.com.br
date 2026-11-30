@@ -230,17 +230,33 @@ test.group('e2e > accounts', (group) => {
     assert,
   }) => {
     const [first, second] = simulatedRoles()
-    const tenants = (await Tenant.query()).length
+    const tenantsBefore = new Set(
+      (await Tenant.query()).map((tenant) => tenant.id),
+    )
     const command = await withRoleMap([first, second], () => run())
     command.assertSucceeded()
     const line = printedOf(command)
 
     assert.sameMembers(Object.keys(line), ['project', first, second])
-    assert.lengthOf(await Tenant.query(), tenants)
+    // Measures only what the command created: a project whose seed or link makes its own tenant does
+    // not fail this, but no tenant born in the run may belong to the accounts the command printed.
+    const created = (await Tenant.query()).filter(
+      (tenant) => !tenantsBefore.has(tenant.id),
+    )
     for (const name of [first, second]) {
       const account = line[name]
       if (!account || !('login' in account))
         throw new Error(`${name} was not printed`)
+      const user = await User.findByOrFail('email', account.login)
+      const memberships = await TenantMembership.query().where(
+        'userId',
+        user.id,
+      )
+      assert.isEmpty(
+        memberships.filter((membership) =>
+          created.some((tenant) => tenant.id === membership.tenantId),
+        ),
+      )
       await authenticate(client, account.login, account.password)
     }
   })

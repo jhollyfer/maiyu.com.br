@@ -63,6 +63,16 @@ test.group('TrustedProxies', () => {
     }
   })
 
+  test('refuses a hop count, naming it, instead of reading it as an address', ({
+    assert,
+  }) => {
+    assert.throws(() => TrustedProxies.compile('1'), /not a hop count \(1\)/)
+    assert.throws(
+      () => TrustedProxies.compile('loopback,2'),
+      /not a hop count \(2\)/,
+    )
+  })
+
   test('cloudflare trusts the edge ranges and nothing outside them', ({
     assert,
   }) => {

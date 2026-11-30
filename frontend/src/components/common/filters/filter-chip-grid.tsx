@@ -164,7 +164,7 @@ function FilterChip({
       value={item.key}
       variant="outline"
       className={cn(
-        'focus-ring w-full justify-between gap-1.5 border-line px-2.5 py-1.5 text-left text-sm text-muted-foreground',
+        'focus-ring w-full justify-between gap-1.5 border-line px-2.5 py-1.5 text-left text-supporting text-muted-foreground',
         'transition-colors duration-150 ease-out motion-reduce:transition-none',
         'hover:border-primary/40 hover:bg-link-hover',
         // O par `aria-pressed:hover:` também: sem ele o fundo do chip ligado
