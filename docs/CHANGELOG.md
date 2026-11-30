@@ -8,6 +8,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Alterado
 
+- No tablet, o e-mail e o telefone do rodapé quebram linha quando não cabem na coluna, em vez de empurrar a página para o lado.
 - A cor da barra do navegador no celular passa a ser a do fundo de cada tema (papel claro e verde-escuro), gerada do tema, no lugar de dois valores escritos à mão que não eram os do fundo.
 - Para quem pediu menos movimento, o sistema desliga só o zoom e o deslize de janelas e menus (ficam o fade e as demais transições), em vez de zerar toda animação.
 - Nenhuma variável é renomeada; entram `GIT_COMMIT` e `BUILD_TIME` (API) e `GIT_COMMIT` (site), vazias por padrão. No Coolify, `GIT_COMMIT=$SOURCE_COMMIT` nos dois recursos para `GET /version` e `/revision.txt` provarem o deploy.

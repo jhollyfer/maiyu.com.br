@@ -6,6 +6,7 @@ import { BrandMark } from '#/components/common/brand-mark/brand-mark'
 import { ContactLink } from '#/components/common/contact-link/contact-link'
 import { MaiyuCredit } from '#/components/common/maiyu-credit/maiyu-credit'
 import { Button } from '#/components/ui/button'
+import { cn } from '#/lib/cn'
 import { CONTACT, SOCIALS } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
@@ -75,18 +76,29 @@ export function Footer(): React.JSX.Element {
             <ul className="text-body text-foreground/70">
               <li className="py-2">{CONTACT.street}</li>
               <li className="py-2">{CONTACT.district}</li>
+              {/*
+               * The contact column is 176px wide at 768px, narrower than the e-mail at
+               * `text-body`: the button's `whitespace-nowrap` would push the page sideways,
+               * so here the link wraps (`overflow-wrap: anywhere`) and grows in height.
+               */}
               <li>
                 <ContactLink
                   kind="email"
                   value={CONTACT.email}
-                  className={navLinkVariants({ tone: 'footer' })}
+                  className={cn(
+                    navLinkVariants({ tone: 'footer' }),
+                    'h-auto text-left whitespace-normal [overflow-wrap:anywhere]',
+                  )}
                 />
               </li>
               <li>
                 <ContactLink
                   kind="phone"
                   value={CONTACT.phone}
-                  className={navLinkVariants({ tone: 'footer' })}
+                  className={cn(
+                    navLinkVariants({ tone: 'footer' }),
+                    'h-auto text-left whitespace-normal [overflow-wrap:anywhere]',
+                  )}
                 />
               </li>
             </ul>
