@@ -6,8 +6,19 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ## [Não lançado]
 
+### Adicionado
+
+- Nova home: a promessa com o botão "Contar o meu projeto", os seis serviços em abas com a tela real de cada um, "Os sistemas que fizemos" com capa e estado, "Como trabalhamos", "Quem somos" com a equipe (Lenny Ramos, CEO; Jhollyfer Rodrigues, CTO; Dimerson e Matheus, trainees), três perguntas e o formulário.
+- O formulário de contato volta ao ar na home, no contato, na FAQ e na página de serviço, e pede telefone (opcional, de qualquer país), tipo de projeto, momento e faixa de investimento.
+- Página de perguntas frequentes, agrupada em Sobre, Processo e prazo, Preço, Código e manutenção e Tecnologia.
+- Página do serviço de MVP, com o problema, o que fazemos, o prazo (em geral até 90 dias), o que entra, o exemplo real e o formulário com o tipo já marcado.
+- Menu "Serviços" no cabeçalho; os serviços sem página ainda levam à aba deles na home.
+
 ### Alterado
 
+- O texto diz "empresa liderada por indígenas, com equipe mista" no lugar de "feita por indígenas", e cita o atendimento também na língua Tikuna. Tikuna passa a ser grafado com k.
+- O contato do cabeçalho vira um botão de contorno que leva à página de contato.
+- O projeto Jogos Estudantis passa a se chamar Arena Interclasse, nas três línguas.
 - No tablet, o e-mail e o telefone do rodapé quebram linha quando não cabem na coluna, em vez de empurrar a página para o lado.
 - A cor da barra do navegador no celular passa a ser a do fundo de cada tema (papel claro e verde-escuro), gerada do tema, no lugar de dois valores escritos à mão que não eram os do fundo.
 - Para quem pediu menos movimento, o sistema desliga só o zoom e o deslize de janelas e menus (ficam o fade e as demais transições), em vez de zerar toda animação.
@@ -33,7 +44,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 - Endereço que não existe passa a responder 404 de verdade, mantendo a tela "Você saiu da trilha" com menu e rodapé.
 - Saem da vitrine o serviço de aplicativos, que nenhum produto do portfólio usa, e a caixa de newsletter do diário, que não enviava e-mail.
 
-- Cada projeto mostra se está no ar ou em validação: Aporta, Curupira e Jogos Estudantis aparecem como "Em validação", e ADACAIBS e Maiyu Academy como "No ar".
+- Cada projeto mostra se está no ar ou em validação: Aporta, Curupira e Arena Interclasse aparecem como "Em validação", e ADACAIBS e Maiyu Academy como "No ar".
 
 - O Maiyu Academy, plataforma gratuita de ensino de tecnologia da própria Maiyu, entra no portfólio e na home entre os projetos no ar.
 
@@ -49,7 +60,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 - Os títulos voltam à Raleway, a fonte da marca, no lugar da serifa.
 
 - Novo visual editorial: fotos de Benjamin Constant, do porto e de Letícia com crédito, a faixa de trançado como divisor entre capítulos, no lugar do céu ilustrado.
-- Portfólio com os cinco produtos no ar (ADACAIBS, MatisCraft, Aporta, Curupira e Jogos Estudantis), cada um com a captura real da tela.
+- Portfólio com os cinco produtos no ar (ADACAIBS, MatisCraft, Aporta, Curupira e Arena Interclasse), cada um com a captura real da tela.
 - Diário com quatro artigos novos sobre o trabalho da Maiyu na tríplice fronteira, assinados pela Equipe Maiyu.
 - Carreiras vira banco de talentos por área (desenvolvimento, design de produto, análise e dados), com o jeito de trabalhar da Maiyu no lugar de benefícios.
 - Título e descrição de cada página pensados para quem busca software sob demanda na região, e imagem de compartilhamento nova.

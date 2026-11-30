@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
+import { CONTACT_BUDGETS } from '../../enums/contact-budget.js'
+import { CONTACT_PROJECT_TYPES } from '../../enums/contact-project-type.js'
+import { CONTACT_STAGES } from '../../enums/contact-stage.js'
 import { ValidationFixture } from '../../validation-fixtures.js'
 import { StorefrontContactCreateValidator } from './contacts.validator.js'
 
 const VALID = {
   name: 'Ana Souza',
   email: 'ana@exemplo.com',
+  projectType: 'mvp',
+  stage: 'idea',
+  budget: 'unsure',
   message: 'Quero conversar sobre um projeto.',
   locale: 'pt-BR',
 }
@@ -109,10 +115,13 @@ describe('StorefrontContactCreateValidator', () => {
     const result = StorefrontContactCreateValidator.safeParse({})
 
     expect(ValidationFixture.fields(result)).toEqual([
+      'budget',
       'email',
       'locale',
       'message',
       'name',
+      'projectType',
+      'stage',
     ])
   })
 
@@ -133,5 +142,79 @@ describe('StorefrontContactCreateValidator', () => {
 
     expect(result.success).toBe(true)
     expect(result.data?.website).toBeNull()
+  })
+
+  it('when the phone is absent, blank or null, it accepts and reads it as empty', () => {
+    const absent = StorefrontContactCreateValidator.safeParse(VALID)
+    const blank = StorefrontContactCreateValidator.safeParse({
+      ...VALID,
+      phone: '  ',
+    })
+    const sentNull = StorefrontContactCreateValidator.safeParse({
+      ...VALID,
+      phone: null,
+    })
+
+    expect(absent.success).toBe(true)
+    expect(blank.data?.phone).toBeNull()
+    expect(sentNull.data?.phone).toBeNull()
+  })
+
+  it('when the phone is from Brazil, Peru or Colombia as people type it, it accepts it as typed', () => {
+    for (const phone of [
+      '+55 (97) 98431-7149',
+      '97984317149',
+      '+51 965 123 456',
+      '+57 310 1234567',
+    ]) {
+      const result = StorefrontContactCreateValidator.safeParse({
+        ...VALID,
+        phone,
+      })
+
+      expect(result.data?.phone).toBe(phone)
+    }
+  })
+
+  it('when the phone has letters, is shorter than 8 or longer than 30 characters, it refuses the phone', () => {
+    for (const phone of ['ligue 9798431', '1234567', '1'.repeat(31)]) {
+      const result = StorefrontContactCreateValidator.safeParse({
+        ...VALID,
+        phone,
+      })
+
+      expect(ValidationFixture.fields(result)).toEqual(['phone'])
+    }
+  })
+
+  it('when the project type, the stage and the budget are each one of their values, it accepts', () => {
+    const accepted = [
+      ...CONTACT_PROJECT_TYPES.map((projectType) => ({
+        ...VALID,
+        projectType,
+      })),
+      ...CONTACT_STAGES.map((stage) => ({ ...VALID, stage })),
+      ...CONTACT_BUDGETS.map((budget) => ({ ...VALID, budget })),
+    ]
+
+    for (const payload of accepted)
+      expect(StorefrontContactCreateValidator.safeParse(payload).success).toBe(
+        true,
+      )
+  })
+
+  it('when the project type, the stage or the budget is outside the list, it refuses that field', () => {
+    const result = StorefrontContactCreateValidator.safeParse({
+      ...VALID,
+      projectType: 'website',
+      stage: 'later',
+      budget: '1000',
+    })
+
+    expect(ValidationFixture.fields(result)).toEqual([
+      'budget',
+      'projectType',
+      'stage',
+    ])
   })
 })

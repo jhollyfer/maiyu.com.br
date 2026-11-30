@@ -19,6 +19,10 @@ import {
 const PAYLOAD = {
   name: 'Ana Souza',
   email: 'ana@exemplo.com',
+  phone: '+55 (97) 98431-7149',
+  projectType: 'mvp',
+  stage: 'idea',
+  budget: 'from_15k_to_40k',
   message: 'Quero conversar sobre um projeto.',
   locale: 'pt-BR',
 } as const
@@ -81,6 +85,18 @@ test.group('storefront/contacts > create (unit)', (group) => {
       answeredAt: null,
       createdAt: clock.now().toJSDate(),
     })
+  })
+
+  test('a message without a phone is saved with the phone empty', async ({
+    assert,
+  }) => {
+    const contacts = new ContactMemoryRepository()
+    const { useCase } = await setup(contacts)
+
+    await useCase.execute({ ...PAYLOAD, phone: undefined, website: null })
+
+    const [saved] = await stored(contacts)
+    assert.isNull(saved?.snapshot().phone)
   })
 
   test('a filled honeypot answers with a receipt like a success and saves nothing', async ({

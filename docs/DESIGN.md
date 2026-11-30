@@ -9,15 +9,19 @@
 
 ## 1. Visão geral
 
-**Direção: conteúdo primeiro, voz factual** (decisão do dono, 2026-11-21; substitui a #18 "sóbria e editorial",
-`DECISIONS.md` #19). A home abre direto na lista do que a Maiyu fez (nome, o que resolve, cliente ou cidade,
-ano, link), depois um "quem somos" curto, depois o contato. Voz de primeira pessoa do plural, frases curtas e
-concretas, nome e número reais; app sem dado completo não aparece na lista pública (sem linha e sem marcador), e nada é inventado.
+**Direção: vitrine de produto com voz factual** (pedido do dono, 2026-11-30; substitui a #19 "conteúdo
+primeiro", `DECISIONS.md` #20). A home abre pela promessa e por uma tela real de produto, com um botão
+principal ("Contar o meu projeto"); os seis serviços ficam em abas com a tela real de cada um, cada serviço
+tem página própria, e o projeto real é o exemplo. A ordem: topo com abas, "Os sistemas que fizemos" (3+2),
+"Como trabalhamos" (5 passos), "Quem somos" com a equipe, três perguntas com o link da FAQ e o formulário.
+Voz de primeira pessoa do plural, frases curtas e concretas, nome e número reais, e nada é inventado.
 
 - **Regra (vale para qualquer projeto):** uma família sans neutra (a do sistema), hierarquia só por tamanho e
-  peso, sem serifa nem itálico de efeito; uma ação de contato discreta no topo (o cabeçalho) e uma no fim;
-  sem slogan, sem hero de imagem, sem coluna simétrica de três, sem seção de "valores", sem fio decorativo,
-  sem ícone em quadrado ou círculo, sem botão repetido. O que o tema não faz está em §11.
+  peso, sem serifa nem itálico de efeito; um botão principal no topo e o formulário no fim, e o contato do
+  cabeçalho é um botão de contorno; sem slogan vazio, sem coluna simétrica de três com ícone, sem seção de
+  "valores", sem fio decorativo, sem ícone em quadrado ou círculo, sem gradiente, sem `hover:scale` e sem
+  animação de entrada. Ficam fora número sem fonte, depoimento, logo de cliente e "saiu na imprensa".
+  O que o tema não faz está em §11.
 - **Valores do Maiyu:** fonte do sistema, urucum como acento, raio de 4 px; a lista de apps em linhas com fio de
   1 px (estrutura, não ornamento).
 - Modo dominante: Convencer (home), Experiência (portfólio), Ler (diário). Não há tela de operação.
@@ -215,13 +219,15 @@ que for detectável vira regra de lint no kit.
 
 | Fazer                                                         | Não fazer                                                    |
 | ------------------------------------------------------------- | ------------------------------------------------------------ |
-| Abrir pelo conteúdo real: a lista do que foi feito            | Slogan, hero de imagem, título gigante com parágrafo e botão |
+| Abrir pela promessa e por uma tela real de produto, com borda de 1 px | Moldura de notebook ou celular desenhada; tela inventada |
+| Serviço com o projeto real de exemplo em texto | Ícone em quadrado sobre cada serviço |
+| Abas e carrossel sem autoplay, por teclado e com botões | Rolagem automática, marquee |
 | Uma sans só; hierarquia por tamanho e peso                    | Serifa com itálico de efeito, várias famílias                |
 | Frases curtas, primeira pessoa do plural, nome e número reais | Texto de marketing vazio, "revolucione", "soluções de ponta" |
-| Um contato discreto no topo e um no fim                       | Botão escuro repetido a cada seção                           |
+| Um botão principal no topo e o formulário no fim              | Botão escuro repetido a cada seção                           |
 | Linha com fio de 1 px que organiza a lista                    | Fio decorativo, faixa de ornamento, grão                     |
 | App sem dado completo fora da lista pública                   | Contador, depoimento, logo ou cliente inventado              |
-| Lista e texto em coluna única, linhas diferentes              | Três colunas simétricas com ícone, seção de "valores"        |
+| Seção que ocupa a largura (título à esquerda, conteúdo no resto) | Três colunas simétricas com ícone, seção de "valores", lado vazio |
 | Estado e tecnologia como texto                                | Chip, pílula, ícone em círculo ou quadrado, emoji            |
 | Cor chapada, sem sombra                                       | Gradiente, brilho, vidro (`backdrop-blur`), sombra           |
 | Foto real com crédito, ou nenhuma                             | Banco de imagem, foto de pessoa sem consentimento            |
@@ -235,5 +241,44 @@ Referência é direção, não cópia (`frontend.md` §6.4).
 | ---------------------------- | --------------- | -------------------------------------------------------------------- | ---------- |
 | Guia da marca Maiyu          | arquivo do dono | o navy-noite do logotipo e o verde do símbolo (só no logotipo)       | 2026-11-04 |
 | Direção "sóbria e editorial" | decisão do dono | uma família display e uma de texto, um acento, foto real, sem efeito | 2026-11-20 |
+| Clicksoft (home, MVP, FAQ)   | clicksoft.com.br | ordem das seções; página de MVP com etapas e "o que entra"; FAQ em página própria; formulário por tipo de projeto (evitar: o texto, a identidade, os números, os depoimentos, os logos de clientes e o gradiente) | 2026-11-30 |
 
 Componentes trazidos de fora: Não se aplica: nenhum.
+
+## 13. Produto, público e voz
+
+- **Produto:** site institucional de uma consultoria que faz software sob encomenda.
+- **Público:** organizações de qualquer setor, povos e organizações indígenas, e quem quer trabalhar na Maiyu.
+- **Voz:** primeira pessoa do plural, em pt-BR, en e es. A Maiyu é "liderada por indígenas", com "equipe
+  mista"; nunca "empresa indígena" nem "equipe indígena". O atendimento é em quatro línguas (português,
+  espanhol, inglês e a língua Tikuna, sempre com k); o site é em três.
+
+## 14. Clima
+
+- **Palavras:** concreto, de confiança, da região.
+- **Nunca como:** template de agência, "startup" de gradiente.
+
+## 15. Marca
+
+Logo e símbolo de `assets/brand/`. Cores, fonte e raio sem mudança (§2, §3, §6). Fotos da equipe em
+`assets/team/` (WebP 400 × 400, com `width` e `height`), telas reais em `assets/screens/`.
+
+## 16. Restrições
+
+- Celular primeiro, sem rolagem horizontal a 320 px; o título do topo cabe em 2 linhas a 390 px nas três línguas.
+- Medida do texto de 45 a 75 caracteres (`max-w-[60ch]` a `[65ch]`).
+- WCAG 2.1 AA; abas e perguntas pelo teclado (Base UI `Tabs` e `Accordion`).
+- Temas claro e escuro.
+- Ícones Phosphor só quando carregam informação (o WhatsApp do botão).
+- Movimento só em transição de cor; nenhuma animação de entrada nas seções novas.
+
+## 17. Registro de decisões
+
+- 2026-11-30: a home passa a abrir com promessa e tela real, com serviços e destaque. Motivo: a lista sozinha
+  não dizia o que a Maiyu oferece (pedido do dono). `DECISIONS.md` #20, que substitui a #19.
+
+## 18. Perguntas em aberto
+
+- Modelo de preço e faixas de investimento: a recomendação do formulário aguarda a aprovação do dono.
+- Caso real de integração (sem nome, o serviço fica sem exemplo).
+- Sobrenome de Dimerson e Matheus, se o dono quiser mostrar.

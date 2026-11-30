@@ -81,10 +81,12 @@ export class ConsumedRefreshTokenSchema extends BaseModel {
 }
 
 export class ContactSchema extends BaseModel {
-  static $columns = ['answeredAt', 'createdAt', 'customerId', 'email', 'id', 'locale', 'message', 'name', 'tenantId', 'updatedAt'] as const
+  static $columns = ['answeredAt', 'budget', 'createdAt', 'customerId', 'email', 'id', 'locale', 'message', 'name', 'phone', 'projectType', 'stage', 'tenantId', 'updatedAt'] as const
   $columns = ContactSchema.$columns
   @column.dateTime()
   declare answeredAt: DateTime | null
+  @column()
+  declare budget: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
@@ -99,6 +101,12 @@ export class ContactSchema extends BaseModel {
   declare message: string
   @column()
   declare name: string
+  @column()
+  declare phone: string | null
+  @column()
+  declare projectType: string | null
+  @column()
+  declare stage: string | null
   @column()
   declare tenantId: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })

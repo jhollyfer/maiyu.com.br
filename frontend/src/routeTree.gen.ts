@@ -26,7 +26,9 @@ import { Route as PublicBlogIndexRouteImport } from './routes/_public/blog/index
 import { Route as PublicBlogSlugRouteImport } from './routes/_public/blog/$slug'
 import { Route as PublicCareerIndexRouteImport } from './routes/_public/career/index'
 import { Route as PublicContactIndexRouteImport } from './routes/_public/contact/index'
+import { Route as PublicFaqIndexRouteImport } from './routes/_public/faq/index'
 import { Route as PublicPortfolioIndexRouteImport } from './routes/_public/portfolio/index'
+import { Route as PublicServicesSlugRouteImport } from './routes/_public/services/$slug'
 
 const AuthenticationLayoutRoute = AuthenticationLayoutRouteImport.update({
   id: '/_authentication',
@@ -124,12 +126,26 @@ const PublicContactIndexRoute = PublicContactIndexRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_public/contact/index.lazy').then((d) => d.Route),
 )
+const PublicFaqIndexRoute = PublicFaqIndexRouteImport.update({
+  id: '/faq/',
+  path: '/faq/',
+  getParentRoute: () => PublicLayoutRoute,
+} as any).lazy(() =>
+  import('./routes/_public/faq/index.lazy').then((d) => d.Route),
+)
 const PublicPortfolioIndexRoute = PublicPortfolioIndexRouteImport.update({
   id: '/portfolio/',
   path: '/portfolio/',
   getParentRoute: () => PublicLayoutRoute,
 } as any).lazy(() =>
   import('./routes/_public/portfolio/index.lazy').then((d) => d.Route),
+)
+const PublicServicesSlugRoute = PublicServicesSlugRouteImport.update({
+  id: '/services/$slug',
+  path: '/services/$slug',
+  getParentRoute: () => PublicLayoutRoute,
+} as any).lazy(() =>
+  import('./routes/_public/services/$slug.lazy').then((d) => d.Route),
 )
 
 export interface FileRoutesByFullPath {
@@ -142,11 +158,13 @@ export interface FileRoutesByFullPath {
   '/$': typeof PublicSplatRoute
   '/profile/$': typeof PrivateProfileSplatRoute
   '/blog/$slug': typeof PublicBlogSlugRoute
+  '/services/$slug': typeof PublicServicesSlugRoute
   '/sign-in/': typeof AuthenticationSignInIndexRoute
   '/profile/': typeof PrivateProfileIndexRoute
   '/blog/': typeof PublicBlogIndexRoute
   '/career/': typeof PublicCareerIndexRoute
   '/contact/': typeof PublicContactIndexRoute
+  '/faq/': typeof PublicFaqIndexRoute
   '/portfolio/': typeof PublicPortfolioIndexRoute
 }
 export interface FileRoutesByTo {
@@ -159,11 +177,13 @@ export interface FileRoutesByTo {
   '/$': typeof PublicSplatRoute
   '/profile/$': typeof PrivateProfileSplatRoute
   '/blog/$slug': typeof PublicBlogSlugRoute
+  '/services/$slug': typeof PublicServicesSlugRoute
   '/sign-in': typeof AuthenticationSignInIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
   '/blog': typeof PublicBlogIndexRoute
   '/career': typeof PublicCareerIndexRoute
   '/contact': typeof PublicContactIndexRoute
+  '/faq': typeof PublicFaqIndexRoute
   '/portfolio': typeof PublicPortfolioIndexRoute
 }
 export interface FileRoutesById {
@@ -180,11 +200,13 @@ export interface FileRoutesById {
   '/_public/': typeof PublicIndexRoute
   '/_private/profile/$': typeof PrivateProfileSplatRoute
   '/_public/blog/$slug': typeof PublicBlogSlugRoute
+  '/_public/services/$slug': typeof PublicServicesSlugRoute
   '/_authentication/sign-in/': typeof AuthenticationSignInIndexRoute
   '/_private/profile/': typeof PrivateProfileIndexRoute
   '/_public/blog/': typeof PublicBlogIndexRoute
   '/_public/career/': typeof PublicCareerIndexRoute
   '/_public/contact/': typeof PublicContactIndexRoute
+  '/_public/faq/': typeof PublicFaqIndexRoute
   '/_public/portfolio/': typeof PublicPortfolioIndexRoute
 }
 export interface FileRouteTypes {
@@ -199,11 +221,13 @@ export interface FileRouteTypes {
     | '/$'
     | '/profile/$'
     | '/blog/$slug'
+    | '/services/$slug'
     | '/sign-in/'
     | '/profile/'
     | '/blog/'
     | '/career/'
     | '/contact/'
+    | '/faq/'
     | '/portfolio/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -216,11 +240,13 @@ export interface FileRouteTypes {
     | '/$'
     | '/profile/$'
     | '/blog/$slug'
+    | '/services/$slug'
     | '/sign-in'
     | '/profile'
     | '/blog'
     | '/career'
     | '/contact'
+    | '/faq'
     | '/portfolio'
   id:
     | '__root__'
@@ -236,11 +262,13 @@ export interface FileRouteTypes {
     | '/_public/'
     | '/_private/profile/$'
     | '/_public/blog/$slug'
+    | '/_public/services/$slug'
     | '/_authentication/sign-in/'
     | '/_private/profile/'
     | '/_public/blog/'
     | '/_public/career/'
     | '/_public/contact/'
+    | '/_public/faq/'
     | '/_public/portfolio/'
   fileRoutesById: FileRoutesById
 }
@@ -376,11 +404,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicContactIndexRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
+    '/_public/faq/': {
+      id: '/_public/faq/'
+      path: '/faq'
+      fullPath: '/faq/'
+      preLoaderRoute: typeof PublicFaqIndexRouteImport
+      parentRoute: typeof PublicLayoutRoute
+    }
     '/_public/portfolio/': {
       id: '/_public/portfolio/'
       path: '/portfolio'
       fullPath: '/portfolio/'
       preLoaderRoute: typeof PublicPortfolioIndexRouteImport
+      parentRoute: typeof PublicLayoutRoute
+    }
+    '/_public/services/$slug': {
+      id: '/_public/services/$slug'
+      path: '/services/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof PublicServicesSlugRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
   }
@@ -415,9 +457,11 @@ interface PublicLayoutRouteChildren {
   PublicSplatRoute: typeof PublicSplatRoute
   PublicIndexRoute: typeof PublicIndexRoute
   PublicBlogSlugRoute: typeof PublicBlogSlugRoute
+  PublicServicesSlugRoute: typeof PublicServicesSlugRoute
   PublicBlogIndexRoute: typeof PublicBlogIndexRoute
   PublicCareerIndexRoute: typeof PublicCareerIndexRoute
   PublicContactIndexRoute: typeof PublicContactIndexRoute
+  PublicFaqIndexRoute: typeof PublicFaqIndexRoute
   PublicPortfolioIndexRoute: typeof PublicPortfolioIndexRoute
 }
 
@@ -425,9 +469,11 @@ const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
   PublicSplatRoute: PublicSplatRoute,
   PublicIndexRoute: PublicIndexRoute,
   PublicBlogSlugRoute: PublicBlogSlugRoute,
+  PublicServicesSlugRoute: PublicServicesSlugRoute,
   PublicBlogIndexRoute: PublicBlogIndexRoute,
   PublicCareerIndexRoute: PublicCareerIndexRoute,
   PublicContactIndexRoute: PublicContactIndexRoute,
+  PublicFaqIndexRoute: PublicFaqIndexRoute,
   PublicPortfolioIndexRoute: PublicPortfolioIndexRoute,
 }
 

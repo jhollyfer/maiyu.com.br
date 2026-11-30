@@ -4866,7 +4866,7 @@
             }
           }
         },
-        "description": "O formulário de contato do site. **Pública**: não exige sessão, e por isso é a única escrita anônima da vitrine.\n\nGuarda o nome, o e-mail, a mensagem e o idioma, para a equipe responder a quem escreveu. O dado pessoal é guardado por 12 meses e apagado depois. A mensagem fica no cliente do site (o tenant de `TENANT_PROJECT.singleSlug`) e só a equipe dele a lê; sem cliente resolvido, `403` `TENANT_REQUIRED`.\n\nResponde `201` só com o recibo (`id` e `createdAt`), sem repetir o que o visitante digitou. O campo `website` é uma armadilha para robôs: preenchido, a resposta é a mesma `201` e nada é gravado, para o robô não aprender que foi barrado.\n\nLimite de 5 envios por hora por IP: o sexto responde `429`.",
+        "description": "O formulário de contato do site. **Pública**: não exige sessão, e por isso é a única escrita anônima da vitrine.\n\nGuarda o nome, o e-mail, o telefone (opcional), o tipo de projeto, o momento, a faixa de investimento, a mensagem e o idioma, para a equipe responder a quem escreveu. O dado pessoal é guardado por 12 meses e apagado depois. A mensagem fica no cliente do site (o tenant de `TENANT_PROJECT.singleSlug`) e só a equipe dele a lê; sem cliente resolvido, `403` `TENANT_REQUIRED`.\n\nResponde `201` só com o recibo (`id` e `createdAt`), sem repetir o que o visitante digitou. O campo `website` é uma armadilha para robôs: preenchido, a resposta é a mesma `201` e nada é gravado, para o robô não aprender que foi barrado.\n\nLimite de 5 envios por hora por IP: o sexto responde `429`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/AcceptLanguage"
@@ -6754,6 +6754,63 @@
           "email": {
             "type": "string"
           },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "custom_system",
+                  "mvp",
+                  "app",
+                  "integration",
+                  "hosting",
+                  "ai",
+                  "unsure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "idea",
+                  "for_organization",
+                  "existing_system"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "up_to_15k",
+                  "from_15k_to_40k",
+                  "from_40k_to_100k",
+                  "over_100k",
+                  "unsure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "message": {
             "type": "string"
           },
@@ -6799,6 +6856,10 @@
           "id",
           "name",
           "email",
+          "phone",
+          "projectType",
+          "stage",
+          "budget",
           "message",
           "locale",
           "answeredAt",
@@ -6828,6 +6889,63 @@
                 },
                 "email": {
                   "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "projectType": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "custom_system",
+                        "mvp",
+                        "app",
+                        "integration",
+                        "hosting",
+                        "ai",
+                        "unsure"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stage": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "idea",
+                        "for_organization",
+                        "existing_system"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "budget": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "up_to_15k",
+                        "from_15k_to_40k",
+                        "from_40k_to_100k",
+                        "over_100k",
+                        "unsure"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "message": {
                   "type": "string"
@@ -6874,6 +6992,10 @@
                 "id",
                 "name",
                 "email",
+                "phone",
+                "projectType",
+                "stage",
+                "budget",
                 "message",
                 "locale",
                 "answeredAt",
@@ -6967,6 +7089,63 @@
           "email": {
             "type": "string"
           },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "custom_system",
+                  "mvp",
+                  "app",
+                  "integration",
+                  "hosting",
+                  "ai",
+                  "unsure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "idea",
+                  "for_organization",
+                  "existing_system"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "up_to_15k",
+                  "from_15k_to_40k",
+                  "from_40k_to_100k",
+                  "over_100k",
+                  "unsure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "message": {
             "type": "string"
           },
@@ -7012,6 +7191,10 @@
           "id",
           "name",
           "email",
+          "phone",
+          "projectType",
+          "stage",
+          "budget",
           "message",
           "locale",
           "answeredAt",
@@ -11965,6 +12148,41 @@
             "maxLength": 254,
             "format": "email"
           },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30,
+            "pattern": "^\\+?[\\d\\s().-]{8,30}$"
+          },
+          "projectType": {
+            "enum": [
+              "custom_system",
+              "mvp",
+              "app",
+              "integration",
+              "hosting",
+              "ai",
+              "unsure"
+            ]
+          },
+          "stage": {
+            "enum": [
+              "idea",
+              "for_organization",
+              "existing_system"
+            ]
+          },
+          "budget": {
+            "enum": [
+              "up_to_15k",
+              "from_15k_to_40k",
+              "from_40k_to_100k",
+              "over_100k",
+              "unsure"
+            ]
+          },
           "message": {
             "type": "string",
             "minLength": 10,
@@ -11988,6 +12206,9 @@
         "required": [
           "name",
           "email",
+          "projectType",
+          "stage",
+          "budget",
           "message",
           "locale"
         ],

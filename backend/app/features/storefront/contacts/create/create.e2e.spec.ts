@@ -14,6 +14,10 @@ import { Stored } from '#tests/stored-fixtures'
 const VALID = {
   name: 'Ana Souza',
   email: 'ana@exemplo.com',
+  phone: '+51 965 123 456',
+  projectType: 'mvp',
+  stage: 'idea',
+  budget: 'from_15k_to_40k',
   message: 'Quero conversar sobre um projeto.',
   locale: 'pt-BR',
 } as const
@@ -48,10 +52,27 @@ test.group('storefront/contacts > create', (group) => {
     assert.deepInclude(saved?.serialize(), {
       name: 'Ana Souza',
       email: 'ana@exemplo.com',
+      phone: '+51 965 123 456',
+      projectType: 'mvp',
+      stage: 'idea',
+      budget: 'from_15k_to_40k',
       message: 'Quero conversar sobre um projeto.',
       locale: 'pt-BR',
       answeredAt: null,
     })
+  })
+
+  test('a message without a phone is saved with the phone empty', async ({
+    client,
+    assert,
+  }) => {
+    const response = await client
+      .post('/storefront/contacts')
+      .json({ ...VALID, phone: null })
+
+    response.assertStatus(201)
+    const [saved] = await Stored.contacts()
+    assert.isNull(saved?.phone)
   })
 
   test('the message is stored in the single-client tenant, owned by nobody', async ({
@@ -95,16 +116,40 @@ test.group('storefront/contacts > create', (group) => {
     assert.lengthOf(longEmail, 255)
 
     const invalid = [
-      { payload: {}, fields: ['email', 'locale', 'message', 'name'] },
+      {
+        payload: {},
+        fields: [
+          'budget',
+          'email',
+          'locale',
+          'message',
+          'name',
+          'projectType',
+          'stage',
+        ],
+      },
       {
         payload: {
           ...VALID,
           name: 'a'.repeat(121),
           email: 'ana',
+          phone: 'ligue 9798431',
+          projectType: 'website',
+          stage: 'later',
+          budget: '1000',
           message: '         ',
           locale: 'fr',
         },
-        fields: ['email', 'locale', 'message', 'name'],
+        fields: [
+          'budget',
+          'email',
+          'locale',
+          'message',
+          'name',
+          'phone',
+          'projectType',
+          'stage',
+        ],
       },
       { payload: { ...VALID, message: 'a'.repeat(9) }, fields: ['message'] },
       { payload: { ...VALID, message: 'a'.repeat(5001) }, fields: ['message'] },

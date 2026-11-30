@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { articles } from '#/lib/articles'
 import { readRuntimeEnv } from '#/lib/server-env'
+import { SERVICE_PAGES } from '#/lib/services'
 import { sitemapResponse } from '#/lib/sitemap'
 import type { SitemapSource } from '#/lib/sitemap'
 
@@ -13,13 +14,14 @@ const STATIC_PATHNAMES = [
   '/',
   '/portfolio',
   '/blog',
+  '/faq',
   '/career',
   '/contact',
 ] as const
 
 /**
  * The project's indexable pages (an extension point, DECISIONS.md #950): one source per group,
- * the static list first and then the articles, each mapping its records to `SitemapEntry`
+ * the static list first, then the service pages (`lib/services.ts`) and the articles, each mapping its records to `SitemapEntry`
  * (`pathname` without language prefix, `lastModified`). The articles come from `lib/articles.ts`,
  * and not from a list written here: a new article enters the sitemap in the same commit that
  * publishes it. The domain root answers 307 to `/pt-br` (`DECISIONS.md` #384), and the kit never
@@ -28,6 +30,10 @@ const STATIC_PATHNAMES = [
  */
 const SOURCES: ReadonlyArray<SitemapSource> = [
   () => STATIC_PATHNAMES.map((pathname) => ({ pathname })),
+  () =>
+    SERVICE_PAGES.map((service) => ({
+      pathname: '/services/'.concat(service.slug),
+    })),
   () =>
     articles.map((article) => ({
       pathname: '/blog/'.concat(article.slug),

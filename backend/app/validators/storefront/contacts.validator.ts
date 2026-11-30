@@ -1,4 +1,10 @@
-import { LOCALES } from '@maiyu/shared'
+import {
+  CONTACT_BUDGETS,
+  CONTACT_PHONE,
+  CONTACT_PROJECT_TYPES,
+  CONTACT_STAGES,
+  LOCALES,
+} from '@maiyu/shared'
 
 import { Rule, vine } from '#core/validator'
 import type { Infer } from '#core/validator'
@@ -15,6 +21,17 @@ import type { Infer } from '#core/validator'
 export const StorefrontContactCreateValidator = vine.create({
   name: vine.string().trim().minLength(1).maxLength(120),
   email: Rule.email(),
+  // Any country's phone, as typed (`CONTACT_PHONE` in the shared); blank arrives as `null`.
+  phone: vine
+    .string()
+    .trim()
+    .maxLength(CONTACT_PHONE.MAX_LENGTH)
+    .regex(CONTACT_PHONE.PATTERN)
+    .nullable()
+    .optional(),
+  projectType: vine.enum(CONTACT_PROJECT_TYPES),
+  stage: vine.enum(CONTACT_STAGES),
+  budget: vine.enum(CONTACT_BUDGETS),
   message: vine.string().trim().minLength(10).maxLength(5000),
   locale: vine.enum(LOCALES),
   website: Rule.optionalText(2048),

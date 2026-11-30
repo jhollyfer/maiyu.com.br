@@ -1,6 +1,11 @@
 import { column } from '@adonisjs/lucid/orm'
 
-import type { Locale } from '@maiyu/shared'
+import type {
+  ContactBudget,
+  ContactProjectType,
+  ContactStage,
+  Locale,
+} from '@maiyu/shared'
 
 import { ContactSchema } from '#database/schema'
 
@@ -16,4 +21,13 @@ export default class Contact extends ContactSchema {
    */
   @column()
   declare locale: Locale
+
+  @column()
+  declare projectType: ContactProjectType | null
+
+  @column()
+  declare stage: ContactStage | null
+
+  @column()
+  declare budget: ContactBudget | null
 }

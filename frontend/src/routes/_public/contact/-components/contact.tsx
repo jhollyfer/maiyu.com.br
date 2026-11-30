@@ -11,7 +11,7 @@ import { cn } from '#/lib/cn'
 import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
-import { ChannelsNotice } from '../../-components/channels-notice'
+import { ContactForm } from '../../-components/contact/contact-form'
 import { PageHero } from '../../-components/page-hero'
 import { Photo } from '../../-components/photo'
 import { REVEAL, STAGGER } from '../../-components/reveal'
@@ -24,7 +24,7 @@ type Channel = {
   lines: ReadonlyArray<{ text: string; href?: string }>
 }
 
-/** The ways to talk to Maiyu, since the site has no form. */
+/** The direct ways to talk to Maiyu, beside the form. */
 const CHANNELS: ReadonlyArray<Channel> = [
   {
     icon: WhatsappLogoIcon,
@@ -56,8 +56,8 @@ const CHANNELS: ReadonlyArray<Channel> = [
 ]
 
 /**
- * Contact: the channels in a ruled list, the notice that the form is offline
- * beside it and the city below.
+ * Contact: the channels in a ruled list, the form beside it (`DECISIONS.md` #17, revised by the
+ * owner) and the city below.
  *
  * The channels come from `CONTACT`, in `lib/site.ts`, and are not written here: the footer
  * and the root JSON-LD show the same data, and three copies of the phone number
@@ -121,7 +121,11 @@ export function Contact(): React.JSX.Element {
           </ul>
 
           <div className="lg:col-span-7">
-            <ChannelsNotice />
+            <h2 className="text-h3">{m.contact_form_title()}</h2>
+            <p className="mt-3 mb-8 max-w-[60ch] text-muted-foreground">
+              {m.contact_form_lead()}
+            </p>
+            <ContactForm />
           </div>
         </div>
       </section>

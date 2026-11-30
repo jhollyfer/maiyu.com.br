@@ -22,15 +22,15 @@ export function Footer(): React.JSX.Element {
   return (
     <footer data-slot="site-footer" className="relative pt-20">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <div className="grid grid-cols-1 border-y border-border md:grid-cols-4 md:divide-x md:divide-border">
-          <div className="border-b border-border py-8 md:border-b-0 md:px-8 md:first:pl-0">
+        <div className="grid grid-cols-1 border-y border-border md:grid-cols-2 md:gap-x-8 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-border">
+          <div className="border-b border-border py-8 lg:border-b-0 lg:px-8 lg:first:pl-0">
             <BrandMark className="mb-5" />
             <p className="max-w-xs text-body-lg leading-snug text-foreground/85">
               {m.footer_tagline()}
             </p>
           </div>
 
-          <div className="border-b border-border py-8 md:border-b-0 md:px-8 md:first:pl-0">
+          <div className="border-b border-border py-8 lg:border-b-0 lg:px-8 lg:first:pl-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_navigation()}
             </p>
@@ -48,7 +48,7 @@ export function Footer(): React.JSX.Element {
             </ul>
           </div>
 
-          <div className="border-b border-border py-8 md:border-b-0 md:px-8 md:first:pl-0">
+          <div className="border-b border-border py-8 lg:border-b-0 lg:px-8 lg:first:pl-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_social()}
             </p>
@@ -69,7 +69,7 @@ export function Footer(): React.JSX.Element {
             </ul>
           </div>
 
-          <div className="py-8 md:px-8 md:last:pr-0">
+          <div className="py-8 lg:px-8 lg:last:pr-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_contact()}
             </p>
