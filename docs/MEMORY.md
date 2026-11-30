@@ -19,7 +19,7 @@
 ## Parou em
 
 **LP de serviços, PR 2 (2026-11-30), branch `feat/vitrine-paginas-servico` a partir da `main` com o PR #65.**
-As seis páginas de serviço no ar (`hasPage: true` em `lib/services.ts`; sitemap por `SERVICE_PAGES`; `pageHead` com breadcrumb), no molde da do MVP, só com fatos do dono. Integrações: gateway de pagamento, IA por MCP e sistemas que conversam com o que a organização já usa, com o MCP do LowCodeJS como exemplo e sem caso de gateway nomeado. IA e integrações ficam sem tela: não há captura do LowCodeJS.
+As seis páginas de serviço no ar (`hasPage: true` em `lib/services.ts`; sitemap por `SERVICE_PAGES`; `pageHead` com breadcrumb), no molde da do MVP, só com fatos do dono. Integrações: gateway de pagamento (Pix, cartão de crédito e boleto), IA por MCP e sistemas que conversam com o que a organização já usa, com o MCP do LowCodeJS como exemplo e sem caso de gateway nomeado. IA e integrações ficam sem tela: não há captura do LowCodeJS.
 O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formulário em produção falha por falta do seed do tenant (com o dono).
 
 ## Próximos passos

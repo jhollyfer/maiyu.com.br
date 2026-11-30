@@ -499,7 +499,7 @@
   "service_integration_name": "Integraciones",
   "service_integration_summary": "Pagos, IA por MCP y sistemas que se comunican con lo que la organización ya usa.",
   "service_integration_problem": "Un sistema nuevo que no se comunica con lo que ya existe obliga a escribir todo dos veces.",
-  "service_integration_offer": "Integramos el sistema con una pasarela de pago, conectamos la IA a sistemas y datos por MCP y hacemos sistemas inteligentes que se comunican con lo que su organización ya usa.",
+  "service_integration_offer": "Integramos el sistema con una pasarela de pago, con Pix, tarjeta de crédito y boleto, conectamos la IA a sistemas y datos por MCP y hacemos sistemas inteligentes que se comunican con lo que su organización ya usa.",
   "service_hosting_name": "Soporte y alojamiento",
   "service_hosting_summary": "El sistema en línea, con actualización y cuidado después de la entrega.",
   "service_hosting_problem": "Un sistema entregado sin nadie que lo cuide se cae, se desactualiza y se vuelve un riesgo.",
