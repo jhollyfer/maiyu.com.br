@@ -42,10 +42,19 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com shoehorn: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
-- **Dado parcial em teste entra por `fromPartial`, nunca por `as` nem por `as unknown as`.** O `as` obriga a escrever o tipo à mão e o duplo `as` desliga a checagem; `fromPartial` infere o tipo do lugar e checa o parcial. [`#rEaDMe/problem`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#problem), [`#rEaDMe/frompartial`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#frompartial)
-- **Antes do `fromPartial`, a função testada pede só o dado que usa; o parcial fica para tipo de terceiro e código legado.** A página diz que precisar passar objeto enorme em teste é sinal de tipo frouxo. [`#rEaDMe/but-isnt-passing-partial-data-to-tests-bad`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#but-isnt-passing-partial-data-to-tests-bad)
-- **`fromAny` não serve como atalho de parcial.** Ele não falha com valor que não casa com o tipo, nem com uma string no lugar do objeto. [`#rEaDMe/fromany`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#fromany)
-- **Para alternar entre parcial e objeto completo sem trocar a forma do teste, `fromExact`.** Ele exige todas as propriedades do tipo. [`#rEaDMe/fromexact`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#fromexact)
+```doclib
+{
+  "packages": ["@total-typescript/shoehorn"],
+  "rules": [
+    {"id":"shoehorn#1","kind":"pattern-banned","files":["**/*.{test,spec}.{ts,tsx}","**/{tests,test,e2e,__tests__}/**/*.{ts,tsx}"],"regex":"\\bas\\s+unknown\\s+as\\b","fix":"fromPartial({ ... })","bad":"const request = { url: '/' } as unknown as Request","good":"import { fromPartial } from '@total-typescript/shoehorn'\nconst request = fromPartial<Request>({ url: '/' })","severity":"warn"}
+  ]
+}
+```
+
+- **Dado parcial em teste entra por `fromPartial`, nunca por `as` nem por `as unknown as`.** O `as` obriga a escrever o tipo à mão e o duplo `as` desliga a checagem; `fromPartial` infere o tipo do lugar e checa o parcial. [`#rEaDMe/problem`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#problem), [`#rEaDMe/frompartial`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#frompartial) `shoehorn#1`
+- **Antes do `fromPartial`, a função testada pede só o dado que usa; o parcial fica para tipo de terceiro e código legado.** A página diz que precisar passar objeto enorme em teste é sinal de tipo frouxo. [`#rEaDMe/but-isnt-passing-partial-data-to-tests-bad`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#but-isnt-passing-partial-data-to-tests-bad) `shoehorn#2`
+- **`fromAny` não serve como atalho de parcial.** Ele não falha com valor que não casa com o tipo, nem com uma string no lugar do objeto. [`#rEaDMe/fromany`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#fromany) `shoehorn#3`
+- **Para alternar entre parcial e objeto completo sem trocar a forma do teste, `fromExact`.** Ele exige todas as propriedades do tipo. [`#rEaDMe/fromexact`](https://github.com/total-typescript/shoehorn/blob/main/rEaDMe.md#fromexact) `shoehorn#4`
 
 ---
 

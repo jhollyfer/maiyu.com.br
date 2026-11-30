@@ -44,54 +44,54 @@ contradiga uma destas linhas está errada. Cada linha aponta a entrada e a pági
 
 ### Origem e disparo
 
-- **Repositório privado entra por GitHub App, com instalação automática no GitHub.com.** Ela configura permissões, webhook e credenciais de uma vez; deploy key só quando não dá para instalar o app. [`#applications/sources/github/app`](https://coolify.io/docs/applications/sources/github/app)
-- **GitHub App de instância self-hosted fica sem *System wide*, salvo quando todo time deve usá-lo.** *System wide* expõe o app a todos os times da instância. [`#applications/sources/github/app`](https://coolify.io/docs/applications/sources/github/app)
-- **O deploy automático é *Auto deploy* = *Deploy on push (webhooks)* em *Advanced > Deployment*.** Com GitHub App ele já vem ligado e não precisa de webhook manual. [`#applications/deployments/automatic-deployments`](https://coolify.io/docs/applications/deployments/automatic-deployments)
-- **Em *Watch Paths*, um padrão por linha.** Vírgula não separa: `a/**,b/**` vira um padrão só e não casa com nenhum dos dois; o último padrão que casa vence, e `!` nega. [`#applications/deployments/automatic-deployments`](https://coolify.io/docs/applications/deployments/automatic-deployments)
-- **Prove os *Watch Paths* com um commit só de documentação antes de confiar neles.** Eles só filtram evento do provedor Git e não seguram deploy manual nem o *Deploy Webhook*. [`#applications/deployments/automatic-deployments`](https://coolify.io/docs/applications/deployments/automatic-deployments)
-- **Token que dispara deploy é só de deploy e mora no cofre de segredos, nunca no workflow nem no repositório.** O token de deploy não tem leitura nem escrita geral na API, e o Coolify o mostra uma vez. [`#core/automation/deploy-webhooks`](https://coolify.io/docs/core/automation/deploy-webhooks)
+- **Repositório privado entra por GitHub App, com instalação automática no GitHub.com.** Ela configura permissões, webhook e credenciais de uma vez; deploy key só quando não dá para instalar o app. [`#applications/sources/github/app`](https://coolify.io/docs/applications/sources/github/app) `coolify#1`
+- **GitHub App de instância self-hosted fica sem *System wide*, salvo quando todo time deve usá-lo.** *System wide* expõe o app a todos os times da instância. [`#applications/sources/github/app`](https://coolify.io/docs/applications/sources/github/app) `coolify#2`
+- **O deploy automático é *Auto deploy* = *Deploy on push (webhooks)* em *Advanced > Deployment*.** Com GitHub App ele já vem ligado e não precisa de webhook manual. [`#applications/deployments/automatic-deployments`](https://coolify.io/docs/applications/deployments/automatic-deployments) `coolify#3`
+- **Em *Watch Paths*, um padrão por linha.** Vírgula não separa: `a/**,b/**` vira um padrão só e não casa com nenhum dos dois; o último padrão que casa vence, e `!` nega. [`#applications/deployments/automatic-deployments`](https://coolify.io/docs/applications/deployments/automatic-deployments) `coolify#4`
+- **Prove os *Watch Paths* com um commit só de documentação antes de confiar neles.** Eles só filtram evento do provedor Git e não seguram deploy manual nem o *Deploy Webhook*. [`#applications/deployments/automatic-deployments`](https://coolify.io/docs/applications/deployments/automatic-deployments) `coolify#5`
+- **Token que dispara deploy é só de deploy e mora no cofre de segredos, nunca no workflow nem no repositório.** O token de deploy não tem leitura nem escrita geral na API, e o Coolify o mostra uma vez. [`#core/automation/deploy-webhooks`](https://coolify.io/docs/core/automation/deploy-webhooks) `coolify#6`
 
 ### Build
 
-- ***Base Directory* é o contexto do build e a *Dockerfile Location* se resolve a partir dela.** Os dois começam com `/`, e `COPY`/`ADD` só alcançam o que está dentro da *Base Directory*. [`#applications/configuration/general`](https://coolify.io/docs/applications/configuration/general)
-- **Use *Force deploy (without cache)* para reconstruir o mesmo commit.** O Coolify reaproveita a imagem com a tag do commit quando ela existe e a configuração de build não mudou. [`#core/build-deployment-model`](https://coolify.io/docs/core/build-deployment-model)
-- **Variável que só o app lê depois de subir vai como *Not available during build*.** Variável nova nasce disponível no build e no container. [`#applications/configuration/environment-variables`](https://coolify.io/docs/applications/configuration/environment-variables)
-- **Valor sensível de build vai por *Docker BuildKit secrets*.** Build arg comum pode aparecer nos metadados da imagem. [`#applications/configuration/environment-variables`](https://coolify.io/docs/applications/configuration/environment-variables)
-- **Valor com `$` que não pode expandir usa *Literal*; chave privada ou certificado, *Multiline*.** Sem *Literal* o Coolify pode expandir a referência dentro do valor. [`#applications/configuration/environment-variables`](https://coolify.io/docs/applications/configuration/environment-variables)
+- ***Base Directory* é o contexto do build e a *Dockerfile Location* se resolve a partir dela.** Os dois começam com `/`, e `COPY`/`ADD` só alcançam o que está dentro da *Base Directory*. [`#applications/configuration/general`](https://coolify.io/docs/applications/configuration/general) `coolify#7`
+- **Use *Force deploy (without cache)* para reconstruir o mesmo commit.** O Coolify reaproveita a imagem com a tag do commit quando ela existe e a configuração de build não mudou. [`#core/build-deployment-model`](https://coolify.io/docs/core/build-deployment-model) `coolify#8`
+- **Variável que só o app lê depois de subir vai como *Not available during build*.** Variável nova nasce disponível no build e no container. [`#applications/configuration/environment-variables`](https://coolify.io/docs/applications/configuration/environment-variables) `coolify#9`
+- **Valor sensível de build vai por *Docker BuildKit secrets*.** Build arg comum pode aparecer nos metadados da imagem. [`#applications/configuration/environment-variables`](https://coolify.io/docs/applications/configuration/environment-variables) `coolify#10`
+- **Valor com `$` que não pode expandir usa *Literal*; chave privada ou certificado, *Multiline*.** Sem *Literal* o Coolify pode expandir a referência dentro do valor. [`#applications/configuration/environment-variables`](https://coolify.io/docs/applications/configuration/environment-variables) `coolify#11`
 
 ### Comandos de deploy
 
-- **Migration vai no *Post-deployment command*.** O *Pre-deployment* roda no container que está no ar, antes do build, e é pulado no primeiro deploy; o *Post-deployment* roda no container novo. [`#applications/configuration/general`](https://coolify.io/docs/applications/configuration/general)
-- **Falha do *Post-deployment* se confere no log do deploy.** O deploy já está marcado como concluído e continua com sucesso mesmo quando o comando falha. [`#applications/configuration/general`](https://coolify.io/docs/applications/configuration/general)
+- **Migration vai no *Post-deployment command*.** O *Pre-deployment* roda no container que está no ar, antes do build, e é pulado no primeiro deploy; o *Post-deployment* roda no container novo. [`#applications/configuration/general`](https://coolify.io/docs/applications/configuration/general) `coolify#12`
+- **Falha do *Post-deployment* se confere no log do deploy.** O deploy já está marcado como concluído e continua com sucesso mesmo quando o comando falha. [`#applications/configuration/general`](https://coolify.io/docs/applications/configuration/general) `coolify#13`
 
 ### Healthcheck e troca de container
 
-- **Em app de Dockerfile, o `HEALTHCHECK` da imagem é o que vale; o do painel só entra sem ele.** O Coolify detecta a instrução da imagem e a usa no lugar do check do painel; para passar ao do painel, remova a instrução e redeploye. [`#applications/configuration/health-checks`](https://coolify.io/docs/applications/configuration/health-checks)
-- **Check HTTP do painel exige `curl` ou `wget` na imagem final.** Ele roda dentro do container, e *Expected code* e *Expected response text* não são comparados: vale só o código de saída. [`#applications/configuration/health-checks`](https://coolify.io/docs/applications/configuration/health-checks)
-- **O healthcheck falha até o app atender requisição de verdade.** Sem healthcheck, container iniciado conta como pronto e o antigo sai antes da hora. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates)
-- **Para ter rolling update: nenhuma porta publicada no host, nenhum nome de container fixo ou customizado, e app que não é Compose.** Qualquer um desses faz o Coolify parar o container atual antes de subir o novo. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates)
-- **O app trata o sinal de término e sai dentro do *Stop Grace Period* (30 s por padrão).** Aumentar o prazo não dá desligamento gracioso a quem não o implementa. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates)
-- **Migration, API, fila e cache funcionam com as duas versões no ar ao mesmo tempo.** No rolling update a versão velha e a nova rodam juntas por um tempo. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates)
+- **Em app de Dockerfile, o `HEALTHCHECK` da imagem é o que vale; o do painel só entra sem ele.** O Coolify detecta a instrução da imagem e a usa no lugar do check do painel; para passar ao do painel, remova a instrução e redeploye. [`#applications/configuration/health-checks`](https://coolify.io/docs/applications/configuration/health-checks) `coolify#14`
+- **Check HTTP do painel exige `curl` ou `wget` na imagem final.** Ele roda dentro do container, e *Expected code* e *Expected response text* não são comparados: vale só o código de saída. [`#applications/configuration/health-checks`](https://coolify.io/docs/applications/configuration/health-checks) `coolify#15`
+- **O healthcheck falha até o app atender requisição de verdade.** Sem healthcheck, container iniciado conta como pronto e o antigo sai antes da hora. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates) `coolify#16`
+- **Para ter rolling update: nenhuma porta publicada no host, nenhum nome de container fixo ou customizado, e app que não é Compose.** Qualquer um desses faz o Coolify parar o container atual antes de subir o novo. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates) `coolify#17`
+- **O app trata o sinal de término e sai dentro do *Stop Grace Period* (30 s por padrão).** Aumentar o prazo não dá desligamento gracioso a quem não o implementa. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates) `coolify#18`
+- **Migration, API, fila e cache funcionam com as duas versões no ar ao mesmo tempo.** No rolling update a versão velha e a nova rodam juntas por um tempo. [`#applications/deployments/rolling-updates`](https://coolify.io/docs/applications/deployments/rolling-updates) `coolify#19`
 
 ### Rollback
 
-- **Rollback troca só a imagem: não desfaz migration, não restaura volume, e usa as variáveis atuais.** Só é seguro com schema compatível com a imagem antiga. [`#applications/deployments/rollbacks`](https://coolify.io/docs/applications/deployments/rollbacks)
-- **Defina *Images to keep* em *Image retention*.** Sem registry, imagem apagada pela limpeza deixa de ser alvo de rollback. [`#applications/deployments/rollbacks`](https://coolify.io/docs/applications/deployments/rollbacks)
+- **Rollback troca só a imagem: não desfaz migration, não restaura volume, e usa as variáveis atuais.** Só é seguro com schema compatível com a imagem antiga. [`#applications/deployments/rollbacks`](https://coolify.io/docs/applications/deployments/rollbacks) `coolify#20`
+- **Defina *Images to keep* em *Image retention*.** Sem registry, imagem apagada pela limpeza deixa de ser alvo de rollback. [`#applications/deployments/rollbacks`](https://coolify.io/docs/applications/deployments/rollbacks) `coolify#21`
 
 ### Dados e operação
 
-- **Arquivo que precisa sobreviver ao deploy fica em mount persistente, gravável pelo usuário do container.** O container é substituível, e o que ele grava no próprio sistema de arquivos some no redeploy. [`#applications/configuration/persistent-storage`](https://coolify.io/docs/applications/configuration/persistent-storage)
-- **Tarefa agendada é o comando como roda dentro do container, sem `docker exec`, no fuso do servidor.** O Coolify roda o comando por `sh` no container em execução; o timeout padrão é 300 s. [`#applications/operations/scheduled-tasks`](https://coolify.io/docs/applications/operations/scheduled-tasks)
-- **Preview de PR nunca recebe credencial de produção e fica em *Repository members only*.** O código do PR roda no servidor de deploy. [`#applications/deployments/preview-deployments`](https://coolify.io/docs/applications/deployments/preview-deployments)
+- **Arquivo que precisa sobreviver ao deploy fica em mount persistente, gravável pelo usuário do container.** O container é substituível, e o que ele grava no próprio sistema de arquivos some no redeploy. [`#applications/configuration/persistent-storage`](https://coolify.io/docs/applications/configuration/persistent-storage) `coolify#22`
+- **Tarefa agendada é o comando como roda dentro do container, sem `docker exec`, no fuso do servidor.** O Coolify roda o comando por `sh` no container em execução; o timeout padrão é 300 s. [`#applications/operations/scheduled-tasks`](https://coolify.io/docs/applications/operations/scheduled-tasks) `coolify#23`
+- **Preview de PR nunca recebe credencial de produção e fica em *Repository members only*.** O código do PR roda no servidor de deploy. [`#applications/deployments/preview-deployments`](https://coolify.io/docs/applications/deployments/preview-deployments) `coolify#24`
 
 ### Bancos e backup
 
-- **App fala com banco e Redis pela URL interna, na mesma rede de destino; porta pública só para cliente externo, com firewall.** Banco novo nasce sem endpoint público. [`#databases`](https://coolify.io/docs/databases)
-- **Ao ligar SSL no banco, copie a URL nova para o app.** O app só usa SSL quando a configuração de conexão dele pede. [`#databases/ssl`](https://coolify.io/docs/databases/ssl)
-- **Backup só vale depois de restaurado num banco descartável.** Backup com sucesso prova só que o arquivo foi criado. [`#databases/backups`](https://coolify.io/docs/databases/backups)
-- **Antes de importar, pare a escrita do app e faça backup do destino.** A importação pode sobrescrever dado e credencial. [`#databases/restore`](https://coolify.io/docs/databases/restore)
-- **O bucket do S3 existe antes de cadastrar e validar o storage.** A validação lista o bucket e falha sem ele. [`#core/s3-storage/overview`](https://coolify.io/docs/core/s3-storage/overview)
-- **Guarde o `APP_KEY` da instância fora do servidor.** Ele cifra os segredos salvos, e o backup da instância não o inclui. [`#core/backup-and-recovery/instance-backup`](https://coolify.io/docs/core/backup-and-recovery/instance-backup)
+- **App fala com banco e Redis pela URL interna, na mesma rede de destino; porta pública só para cliente externo, com firewall.** Banco novo nasce sem endpoint público. [`#databases`](https://coolify.io/docs/databases) `coolify#25`
+- **Ao ligar SSL no banco, copie a URL nova para o app.** O app só usa SSL quando a configuração de conexão dele pede. [`#databases/ssl`](https://coolify.io/docs/databases/ssl) `coolify#26`
+- **Backup só vale depois de restaurado num banco descartável.** Backup com sucesso prova só que o arquivo foi criado. [`#databases/backups`](https://coolify.io/docs/databases/backups) `coolify#27`
+- **Antes de importar, pare a escrita do app e faça backup do destino.** A importação pode sobrescrever dado e credencial. [`#databases/restore`](https://coolify.io/docs/databases/restore) `coolify#28`
+- **O bucket do S3 existe antes de cadastrar e validar o storage.** A validação lista o bucket e falha sem ele. [`#core/s3-storage/overview`](https://coolify.io/docs/core/s3-storage/overview) `coolify#29`
+- **Guarde o `APP_KEY` da instância fora do servidor.** Ele cifra os segredos salvos, e o backup da instância não o inclui. [`#core/backup-and-recovery/instance-backup`](https://coolify.io/docs/core/backup-and-recovery/instance-backup) `coolify#30`
 
 ---
 

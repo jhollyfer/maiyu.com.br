@@ -62,24 +62,33 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com react-error-boundary: projeto segue, e regra de `_standards/`
 que contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["react-error-boundary"],
+  "rules": [
+    {"id":"react-error-boundary#2","kind":"pattern-banned","files":"**/*.{ts,tsx}","regex":"\\bcomponentDidCatch\\s*\\(|\\bgetDerivedStateFromError\\s*\\(","fix":"ErrorBoundary de react-error-boundary","bad":"class Boundary extends Component {\n  static getDerivedStateFromError() {\n    return { failed: true }\n  }\n}","good":"import { ErrorBoundary } from 'react-error-boundary'","severity":"warn"}
+  ]
+}
+```
+
 ### O que a boundary pega
 
-- **Erro de render de filho se trata com error boundary, nunca com `try/catch` no componente.** `try/catch` não pega erro que acontece durante o render do React; só a boundary pega. [`#reference/eslint-plugin-react-hooks/lints/error-boundaries`](https://react.dev/reference/eslint-plugin-react-hooks/lints/error-boundaries)
-- **Não escreva a boundary como classe própria: use `react-error-boundary`.** O React não tem boundary em componente de função e aponta esta lib no lugar da classe. [`#reference/react/Component#catching-rendering-errors-with-an-error-boundary`](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary)
-- **Erro de evento e de código assíncrono vai à boundary por `useErrorBoundary`, ou por `startTransition` do `useTransition` no React 19.** A boundary não pega evento, SSR, `setTimeout` nem promise fora do render; a função passada ao `startTransition` é a exceção. [`#README/event-handler-and-async-errors`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#event-handler-and-async-errors)
-- **Ação em `startTransition` que falha mostra o erro pela boundary que envolve o componente que chama `useTransition`.** A página do hook manda envolver esse componente numa error boundary. [`#reference/react/useTransition#displaying-an-error-to-users-with-error-boundary`](https://react.dev/reference/react/useTransition#displaying-an-error-to-users-with-error-boundary)
+- **Erro de render de filho se trata com error boundary, nunca com `try/catch` no componente.** `try/catch` não pega erro que acontece durante o render do React; só a boundary pega. [`#reference/eslint-plugin-react-hooks/lints/error-boundaries`](https://react.dev/reference/eslint-plugin-react-hooks/lints/error-boundaries) `react-error-boundary#1`
+- **Não escreva a boundary como classe própria: use `react-error-boundary`.** O React não tem boundary em componente de função e aponta esta lib no lugar da classe. [`#reference/react/Component#catching-rendering-errors-with-an-error-boundary`](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) `react-error-boundary#2`
+- **Erro de evento e de código assíncrono vai à boundary por `useErrorBoundary`, ou por `startTransition` do `useTransition` no React 19.** A boundary não pega evento, SSR, `setTimeout` nem promise fora do render; a função passada ao `startTransition` é a exceção. [`#README/event-handler-and-async-errors`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#event-handler-and-async-errors) `react-error-boundary#3`
+- **Ação em `startTransition` que falha mostra o erro pela boundary que envolve o componente que chama `useTransition`.** A página do hook manda envolver esse componente numa error boundary. [`#reference/react/useTransition#displaying-an-error-to-users-with-error-boundary`](https://react.dev/reference/react/useTransition#displaying-an-error-to-users-with-error-boundary) `react-error-boundary#4`
 
 ### Onde e como
 
-- **Boundary onde faz sentido mostrar a mensagem de erro, não em volta de cada componente.** A página do React dá o exemplo: em volta da lista de conversas e de cada mensagem, não de cada avatar. [`#reference/react/Component#catching-rendering-errors-with-an-error-boundary`](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary)
-- **O fallback oferece o botão que chama `resetErrorBoundary`, e o estado que causou o erro se limpa em `onReset`.** É o caminho de "tentar de novo" do Quick start. [`#README/quick-start`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#quick-start)
-- **Erro amarrado a um estado identificável reseta a boundary por `resetKeys`.** A boundary volta sozinha quando a chave muda. [`#README/api`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#api)
-- **Log do erro vai em `onError`, que recebe o erro e a pilha de componentes.** É o callback previsto para mandar o erro ao serviço de relatório. [`#README/api`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#api)
-- **Com TanStack Query, `QueryErrorResetBoundary` (ou `useQueryErrorResetBoundary`) passa o `reset` ao `onReset` da `ErrorBoundary`.** Sem ele a query que falhou não sabe que deve tentar de novo no re-render. [`tanstack-query.md#guides/suspense`](https://tanstack.com/query/latest/docs/framework/react/guides/suspense)
+- **Boundary onde faz sentido mostrar a mensagem de erro, não em volta de cada componente.** A página do React dá o exemplo: em volta da lista de conversas e de cada mensagem, não de cada avatar. [`#reference/react/Component#catching-rendering-errors-with-an-error-boundary`](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) `react-error-boundary#5`
+- **O fallback oferece o botão que chama `resetErrorBoundary`, e o estado que causou o erro se limpa em `onReset`.** É o caminho de "tentar de novo" do Quick start. [`#README/quick-start`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#quick-start) `react-error-boundary#6`
+- **Erro amarrado a um estado identificável reseta a boundary por `resetKeys`.** A boundary volta sozinha quando a chave muda. [`#README/api`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#api) `react-error-boundary#7`
+- **Log do erro vai em `onError`, que recebe o erro e a pilha de componentes.** É o callback previsto para mandar o erro ao serviço de relatório. [`#README/api`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#api) `react-error-boundary#8`
+- **Com TanStack Query, `QueryErrorResetBoundary` (ou `useQueryErrorResetBoundary`) passa o `reset` ao `onReset` da `ErrorBoundary`.** Sem ele a query que falhou não sabe que deve tentar de novo no re-render. [`tanstack-query.md#guides/suspense`](https://tanstack.com/query/latest/docs/framework/react/guides/suspense) `react-error-boundary#9`
 
 ### Tipos
 
-- **`react` e `@types/react` na mesma versão.** A divergência entre os dois é a causa de "`ErrorBoundary` cannot be used as a JSX component". [`#README/faq`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#faq)
+- **`react` e `@types/react` na mesma versão.** A divergência entre os dois é a causa de "`ErrorBoundary` cannot be used as a JSX component". [`#README/faq`](https://github.com/bvaughn/react-error-boundary/blob/main/README.md#faq) `react-error-boundary#10`
 
 ---
 

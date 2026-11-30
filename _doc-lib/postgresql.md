@@ -42,26 +42,26 @@ contradiga uma destas linhas está errada. Cada linha aponta a entrada e a pági
 
 ### Dump e comparação de schema
 
-- **Para comparar dois dumps em texto, passe a mesma `--restrict-key` nos dois.** Sem ela, o `pg_dump` gera uma chave aleatória para o `\restrict` a cada execução; a opção existe para saída repetível, como comparar arquivos de dump. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html)
-- **Nunca use `--restrict-key` fixa em dump de produção que outro vai restaurar.** A página diz que ela não é para uso geral: um servidor malicioso que conhece a chave pode injetar código executado no `psql` de quem restaura. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html)
-- **`--schema-only` é o dump de definições; não confunda com `--schema`.** Ele tira dados e estatísticas; `--schema` filtra por schema do banco, outro sentido da palavra. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html)
-- **Rode o `pg_dump` com major igual ou maior que a do servidor.** Ele recusa servidor de major mais nova, e o dump não tem garantia de carregar em servidor de major mais antiga. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html)
-- **Papéis e tablespaces saem só do `pg_dumpall`.** O `pg_dump` cobre um banco; o que é do cluster inteiro fica de fora dele. [`#app-pg-dumpall`](https://www.postgresql.org/docs/current/app-pg-dumpall.html)
+- **Para comparar dois dumps em texto, passe a mesma `--restrict-key` nos dois.** Sem ela, o `pg_dump` gera uma chave aleatória para o `\restrict` a cada execução; a opção existe para saída repetível, como comparar arquivos de dump. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html) `postgresql#1`
+- **Nunca use `--restrict-key` fixa em dump de produção que outro vai restaurar.** A página diz que ela não é para uso geral: um servidor malicioso que conhece a chave pode injetar código executado no `psql` de quem restaura. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html) `postgresql#2`
+- **`--schema-only` é o dump de definições; não confunda com `--schema`.** Ele tira dados e estatísticas; `--schema` filtra por schema do banco, outro sentido da palavra. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html) `postgresql#3`
+- **Rode o `pg_dump` com major igual ou maior que a do servidor.** Ele recusa servidor de major mais nova, e o dump não tem garantia de carregar em servidor de major mais antiga. [`#app-pgdump`](https://www.postgresql.org/docs/current/app-pgdump.html) `postgresql#4`
+- **Papéis e tablespaces saem só do `pg_dumpall`.** O `pg_dump` cobre um banco; o que é do cluster inteiro fica de fora dele. [`#app-pg-dumpall`](https://www.postgresql.org/docs/current/app-pg-dumpall.html) `postgresql#5`
 
 ### Restauração
 
-- **Restaure dump em banco criado de `template0`.** Os dumps são relativos a `template0`; um `template1` com objetos locais faz a restauração conflitar. [`#backup-dump`](https://www.postgresql.org/docs/current/backup-dump.html)
-- **Script de dump roda com `psql -X --set ON_ERROR_STOP=on` (e `-1` quando tudo ou nada importa).** Sem isso o `psql` segue depois do erro e deixa o banco restaurado pela metade. [`#backup-dump`](https://www.postgresql.org/docs/current/backup-dump.html)
-- **Depois de restaurar, `ANALYZE` em cada banco.** O otimizador precisa das estatísticas que a restauração não refez. [`#backup-dump`](https://www.postgresql.org/docs/current/backup-dump.html)
-- **`--single-transaction` do `pg_restore` não combina com `--jobs`, e em banco grande prefira `--transaction-size`.** Uma transação só trava cada objeto restaurado e pode esgotar a tabela de locks. [`#app-pgrestore`](https://www.postgresql.org/docs/current/app-pgrestore.html)
+- **Restaure dump em banco criado de `template0`.** Os dumps são relativos a `template0`; um `template1` com objetos locais faz a restauração conflitar. [`#backup-dump`](https://www.postgresql.org/docs/current/backup-dump.html) `postgresql#6`
+- **Script de dump roda com `psql -X --set ON_ERROR_STOP=on` (e `-1` quando tudo ou nada importa).** Sem isso o `psql` segue depois do erro e deixa o banco restaurado pela metade. [`#backup-dump`](https://www.postgresql.org/docs/current/backup-dump.html) `postgresql#7`
+- **Depois de restaurar, `ANALYZE` em cada banco.** O otimizador precisa das estatísticas que a restauração não refez. [`#backup-dump`](https://www.postgresql.org/docs/current/backup-dump.html) `postgresql#8`
+- **`--single-transaction` do `pg_restore` não combina com `--jobs`, e em banco grande prefira `--transaction-size`.** Uma transação só trava cada objeto restaurado e pode esgotar a tabela de locks. [`#app-pgrestore`](https://www.postgresql.org/docs/current/app-pgrestore.html) `postgresql#9`
 
 ### Banco por clone (template)
 
-- **Feche toda conexão com o banco base antes de `CREATE DATABASE ... TEMPLATE`.** O comando falha se houver outra sessão no template quando começa, e bloqueia conexões novas a ele até terminar. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html)
-- **`CREATE DATABASE` fora de transação.** A página proíbe executá-lo dentro de um bloco de transação. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html)
-- **Configuração de banco (`ALTER DATABASE ... SET`) e `GRANT` de banco se reaplicam no clone.** Nenhum dos dois é copiado do template. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html)
-- **Template pequeno usa a estratégia padrão `WAL_LOG`; `FILE_COPY` só para template grande.** `FILE_COPY` força checkpoint antes e depois da criação. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html)
-- **Marque o banco base com `datistemplate` quando quem clona não é superusuário nem dono.** Com a flag, qualquer papel com `CREATEDB` clona; sem ela, só superusuário e dono. [`#manage-ag-templatedbs`](https://www.postgresql.org/docs/current/manage-ag-templatedbs.html)
+- **Feche toda conexão com o banco base antes de `CREATE DATABASE ... TEMPLATE`.** O comando falha se houver outra sessão no template quando começa, e bloqueia conexões novas a ele até terminar. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html) `postgresql#10`
+- **`CREATE DATABASE` fora de transação.** A página proíbe executá-lo dentro de um bloco de transação. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html) `postgresql#11`
+- **Configuração de banco (`ALTER DATABASE ... SET`) e `GRANT` de banco se reaplicam no clone.** Nenhum dos dois é copiado do template. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html) `postgresql#12`
+- **Template pequeno usa a estratégia padrão `WAL_LOG`; `FILE_COPY` só para template grande.** `FILE_COPY` força checkpoint antes e depois da criação. [`#sql-createdatabase`](https://www.postgresql.org/docs/current/sql-createdatabase.html) `postgresql#13`
+- **Marque o banco base com `datistemplate` quando quem clona não é superusuário nem dono.** Com a flag, qualquer papel com `CREATEDB` clona; sem ela, só superusuário e dono. [`#manage-ag-templatedbs`](https://www.postgresql.org/docs/current/manage-ag-templatedbs.html) `postgresql#14`
 
 ---
 

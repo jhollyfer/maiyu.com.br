@@ -52,18 +52,29 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com `@poppinss/ts-exec`: projeto segue, e regra de `_standards/`
 que contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["@poppinss/ts-exec"],
+  "rules": [
+    {"id":"ts-exec#2","kind":"pattern-banned","files":["Dockerfile-production","Dockerfile"],"regex":"@poppinss/ts-exec","fix":"node build/bin/server.js (saída do node ace build)","bad":"CMD [\"node\", \"--import=@poppinss/ts-exec\", \"bin/server.ts\"]","good":"CMD [\"node\", \"bin/server.js\"]","severity":"warn"},
+    {"id":"ts-exec#3","kind":"dep-banned","deps":["tsx"],"fix":"@poppinss/ts-exec","bad":"{\"devDependencies\":{\"tsx\":\"4.20.0\"}}","good":"{\"devDependencies\":{\"@poppinss/ts-exec\":\"1.5.2\"}}","severity":"warn"},
+    {"id":"ts-exec#6","kind":"config-pattern","file":"package.json","regex":"\"#[^\"\\n]*\"\\s*:\\s*\"[^\"\\n]*\\.tsx?\"","fix":"alias de imports aponta para .js","bad":"{ \"imports\": { \"#models/*\": \"./app/models/*.ts\" } }","good":"{ \"imports\": { \"#models/*\": \"./app/models/*.js\" } }","severity":"warn"}
+  ]
+}
+```
+
 ### Papel no AdonisJS
 
-- **TypeScript do Adonis em desenvolvimento roda pelo `@poppinss/ts-exec`, não pelo loader nativo do Node.** O nativo não suporta decorator experimental (injeção de dependência, decorators do Lucid) nem JSX, e o ts-exec é a camada de compatibilidade. [`#dev-environment`](https://docs.adonisjs.com/dev-environment.md)
-- **Produção roda o JavaScript do `node ace build`, nunca o ts-exec.** O build de produção compila com `tsc` para `build/`, e só essa pasta é entregue. [`#dev-environment`](https://docs.adonisjs.com/dev-environment.md)
-- **Não troque o ts-exec por `tsx`.** O `tsx` não suporta decorator legado e aceita import que quebra depois de compilado. [`#README/-why-not-tsx`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#-why-not-tsx)
+- **TypeScript do Adonis em desenvolvimento roda pelo `@poppinss/ts-exec`, não pelo loader nativo do Node.** O nativo não suporta decorator experimental (injeção de dependência, decorators do Lucid) nem JSX, e o ts-exec é a camada de compatibilidade. [`#dev-environment`](https://docs.adonisjs.com/dev-environment.md) `ts-exec#1`
+- **Produção roda o JavaScript do `node ace build`, nunca o ts-exec.** O build de produção compila com `tsc` para `build/`, e só essa pasta é entregue. [`#dev-environment`](https://docs.adonisjs.com/dev-environment.md) `ts-exec#2`
+- **Não troque o ts-exec por `tsx`.** O `tsx` não suporta decorator legado e aceita import que quebra depois de compilado. [`#README/-why-not-tsx`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#-why-not-tsx) `ts-exec#3`
 
 ### Script e import
 
-- **Script TypeScript solto roda com `node --import=@poppinss/ts-exec <arquivo>.ts`.** É o uso documentado para executar um arquivo direto, sem build. [`#README/-usage`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#-usage)
-- **Import relativo leva a extensão do arquivo (`./x.ts` com `rewriteRelativeImportExtensions`, ou `./x.js`); nunca sem extensão nem de diretório.** O ts-exec segue a resolução do Node, e o que roda nele roda igual depois de compilado. [`#README/-imports-with-ts-file-extension`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#-imports-with-ts-file-extension)
-- **Alias de `imports` no `package.json` aponta para `.js`.** O `package.json` não passa pelo compilador e vale igual em desenvolvimento e depois do build; o `rewriteRelativeImportExtensions` não toca alias. [`#README/subpath-import-aliases`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#subpath-import-aliases)
-- **Arquivo `.ts` carregado por `require` (`createRequire`) exige `rewriteRelativeImportExtensions`, e `.tsx` carregado assim não usa `module.exports`.** As mesmas regras de resolução valem para o `require`, e `.jsx`/`.tsx` sempre compilam como ES module. [`#README/files-loaded-using-require`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#files-loaded-using-require)
+- **Script TypeScript solto roda com `node --import=@poppinss/ts-exec <arquivo>.ts`.** É o uso documentado para executar um arquivo direto, sem build. [`#README/-usage`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#-usage) `ts-exec#4`
+- **Import relativo leva a extensão do arquivo (`./x.ts` com `rewriteRelativeImportExtensions`, ou `./x.js`); nunca sem extensão nem de diretório.** O ts-exec segue a resolução do Node, e o que roda nele roda igual depois de compilado. [`#README/-imports-with-ts-file-extension`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#-imports-with-ts-file-extension) `ts-exec#5`
+- **Alias de `imports` no `package.json` aponta para `.js`.** O `package.json` não passa pelo compilador e vale igual em desenvolvimento e depois do build; o `rewriteRelativeImportExtensions` não toca alias. [`#README/subpath-import-aliases`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#subpath-import-aliases) `ts-exec#6`
+- **Arquivo `.ts` carregado por `require` (`createRequire`) exige `rewriteRelativeImportExtensions`, e `.tsx` carregado assim não usa `module.exports`.** As mesmas regras de resolução valem para o `require`, e `.jsx`/`.tsx` sempre compilam como ES module. [`#README/files-loaded-using-require`](https://github.com/poppinss/ts-exec/blob/1.x/README.md#files-loaded-using-require) `ts-exec#7`
 
 ---
 

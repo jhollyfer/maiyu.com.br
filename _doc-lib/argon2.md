@@ -55,22 +55,33 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com argon2: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["argon2"],
+  "rules": [
+    {"id":"argon2#1","kind":"pattern-banned","when":"from ['\"]argon2['\"]","regex":"\\btype\\s*:\\s*(?:argon2\\.)?argon2[di]\\b","fix":"argon2id (o padrão do pacote)","bad":"import argon2 from 'argon2'\nconst hash = await argon2.hash(password, { type: argon2.argon2i })","good":"import argon2 from 'argon2'\nconst hash = await argon2.hash(password, { type: argon2.argon2id })","severity":"warn"},
+    {"id":"argon2#2","kind":"pattern-banned","ignore":["**/*.{spec,test}.{ts,tsx}","{tests,e2e}/**"],"when":"from ['\"]argon2['\"]","regex":"\\b(?:memoryCost|timeCost|parallelism|hashLength)\\s*:","fix":"para senha, deixe os parâmetros padrão do pacote","bad":"import argon2 from 'argon2'\nconst hash = await argon2.hash(password, { memoryCost: 8192, timeCost: 1 })","good":"import argon2 from 'argon2'\nconst hash = await argon2.hash(password)","severity":"warn"},
+    {"id":"argon2#3","kind":"pattern-banned","when":"from ['\"]argon2['\"]","regex":"\\b(?:argon2\\.)?hash\\([^()]{0,300}\\b(?:salt|raw|version)\\s*:","fix":"tire salt, raw e version: o sal já é gerado e gravado no hash","bad":"import argon2 from 'argon2'\nconst hash = await argon2.hash(password, { raw: true })","good":"import argon2 from 'argon2'\nconst hash = await argon2.hash(password, { secret: pepper })","severity":"warn"}
+  ]
+}
+```
+
 ### Parâmetros
 
-- **Senha usa a variante `argon2id`.** É a híbrida, resistente a ataque por GPU e por troca de tempo por memória, e é o padrão do pacote. [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options)
-- **Para senha, os parâmetros padrão do pacote ficam como estão.** O README diz que eles seguem a recomendação do time do Argon2 e que, para senha, não há por que mudar. [`#README/usage`](https://github.com/ranisalt/node-argon2/blob/master/README.md#usage), [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options)
-- **Nunca passar `salt`, `raw` nem `version` para hash de senha.** O sal aleatório já é gerado e gravado no hash, `raw: true` impede o `verify`, e a página põe os três em "Here be dragons". [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options)
-- **Pepper, quando houver, entra por `secret` como `Buffer`, aleatório e guardado com segurança.** Ao contrário do sal, ele não fica gravado no hash, e a página pede valor imprevisível e protegido. [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options)
-- **A memória do container comporta `memoryCost` (64 MiB por thread no padrão) vezes o login simultâneo.** A página avisa que valor alto com muita concorrência esgota a memória e trava o sistema. [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options)
+- **Senha usa a variante `argon2id`.** É a híbrida, resistente a ataque por GPU e por troca de tempo por memória, e é o padrão do pacote. [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options) `argon2#1`
+- **Para senha, os parâmetros padrão do pacote ficam como estão.** O README diz que eles seguem a recomendação do time do Argon2 e que, para senha, não há por que mudar. [`#README/usage`](https://github.com/ranisalt/node-argon2/blob/master/README.md#usage), [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options) `argon2#2`
+- **Nunca passar `salt`, `raw` nem `version` para hash de senha.** O sal aleatório já é gerado e gravado no hash, `raw: true` impede o `verify`, e a página põe os três em "Here be dragons". [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options) `argon2#3`
+- **Pepper, quando houver, entra por `secret` como `Buffer`, aleatório e guardado com segurança.** Ao contrário do sal, ele não fica gravado no hash, e a página pede valor imprevisível e protegido. [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options) `argon2#4`
+- **A memória do container comporta `memoryCost` (64 MiB por thread no padrão) vezes o login simultâneo.** A página avisa que valor alto com muita concorrência esgota a memória e trava o sistema. [`#wiki/Options`](https://github.com/ranisalt/node-argon2/wiki/Options) `argon2#5`
 
 ### Migração e stdlib
 
-- **Hash antigo (scrypt, bcrypt) migra no login: ramifica pelo prefixo do hash gravado, confere com a função antiga e grava o novo com Argon2.** É o caminho gradual da página, sem forçar troca de senha. [`#wiki/Migrating-from-another-hash-function`](https://github.com/ranisalt/node-argon2/wiki/Migrating-from-another-hash-function)
-- **Quem usa `crypto.argon2` da stdlib escolhe e grava os parâmetros e faz a verificação por conta própria.** A tabela do README mostra que a nativa não formata PHC, não verifica PHC, não diz se precisa refazer e não traz padrão. [`#README/comparison-with-the-nodecrypto-native-implementation`](https://github.com/ranisalt/node-argon2/blob/master/README.md#comparison-with-the-nodecrypto-native-implementation)
+- **Hash antigo (scrypt, bcrypt) migra no login: ramifica pelo prefixo do hash gravado, confere com a função antiga e grava o novo com Argon2.** É o caminho gradual da página, sem forçar troca de senha. [`#wiki/Migrating-from-another-hash-function`](https://github.com/ranisalt/node-argon2/wiki/Migrating-from-another-hash-function) `argon2#6`
+- **Quem usa `crypto.argon2` da stdlib escolhe e grava os parâmetros e faz a verificação por conta própria.** A tabela do README mostra que a nativa não formata PHC, não verifica PHC, não diz se precisa refazer e não traz padrão. [`#README/comparison-with-the-nodecrypto-native-implementation`](https://github.com/ranisalt/node-argon2/blob/master/README.md#comparison-with-the-nodecrypto-native-implementation) `argon2#7`
 
 ### Instalação
 
-- **A imagem usa o binário pré-compilado (Ubuntu 22.04, Alpine 3.18, macOS, Windows e FreeBSD listados); fora dessa lista, a etapa de build tem `node-gyp`, GCC 5 ou maior (ou Clang 3.3) e Node 22 ou maior.** Sem binário para a plataforma, o pacote compila do fonte. [`#README/prebuilt-binaries`](https://github.com/ranisalt/node-argon2/blob/master/README.md#prebuilt-binaries), [`#README/before-installing`](https://github.com/ranisalt/node-argon2/blob/master/README.md#before-installing)
+- **A imagem usa o binário pré-compilado (Ubuntu 22.04, Alpine 3.18, macOS, Windows e FreeBSD listados); fora dessa lista, a etapa de build tem `node-gyp`, GCC 5 ou maior (ou Clang 3.3) e Node 22 ou maior.** Sem binário para a plataforma, o pacote compila do fonte. [`#README/prebuilt-binaries`](https://github.com/ranisalt/node-argon2/blob/master/README.md#prebuilt-binaries), [`#README/before-installing`](https://github.com/ranisalt/node-argon2/blob/master/README.md#before-installing) `argon2#8`
 
 ---
 

@@ -84,11 +84,14 @@ backend/
 │   │   ├── response.ts              # envelope { message, status, code, errors? }, Paginated<T>
 │   │   ├── same-site.ts             # valor de sameSite do cookie de sessão, decidido no boot (backend.md §4.10)
 │   │   ├── trusted-proxies.ts       # TRUSTED_PROXIES em lista, validado no boot; igual em todo projeto (_templates/code/, DECISIONS #280)
-│   │   ├── transaction-context.ts   # AsyncLocalStorage da transação, lido por 2+ repositories (domain.md §6)
-│   │   ├── tenant-scope.ts          # o que a requisição lê e escreve entre os tenants (backend.md §4.14, DECISIONS #390)
-│   │   ├── membership-access.ts     # quando uma escrita de vínculo tira acesso e derruba a sessão (backend.md §4.14, DECISIONS #581)
+│   │   ├── request-id.ts            # X-Request-Id só de proxy de TRUSTED_PROXIES e com forma fixa, senão UUID; Adonis no servidor Node do bin/server.ts, Fastify no genReqId (backend.md §5.6, DECISIONS #1015)
+│   │   ├── env-blocks.ts  env-secrets.ts   # o portão do boot depois do schema: bloco pela metade e segredo fraco (APP_KEY curta, Redis sem senha em produção); backend.md §6.2, DECISIONS #417, #880
+│   │   ├── transaction-context.ts   # AsyncLocalStorage da transação, lido por 2+ repositories; `begin()` abre o savepoint do `run` aninhado (domain.md §6)
+│   │   ├── audit-context.ts  audit-changes.ts   # bloco `audit`: conta, tenant e requisição da entrada; o resumo `diff`/`of` sem segredo (backend.md §4.17)
+│   │   ├── tenant-scope.ts          # o que a requisição lê e escreve entre os tenants (backend.md §4.14, DECISIONS #390); sai no lote 7 (#1050)
+│   │   ├── membership-access.ts     # quando uma escrita de vínculo tira acesso e derruba a sessão (backend.md §4.14, DECISIONS #581); sai no lote 7 (#1050)
 │   │   ├── profile-gate.ts          # quais campos do perfil faltam para uma função; a recusa é `_shared.profile-gate-refusal.ts` (backend.md §4.16, DECISIONS #799)
-│   │   ├── credential.ts            # contrato e peças da credencial pública que acha o tenant (backend.md §4.14, DECISIONS #583)
+│   │   ├── credential.ts            # contrato e peças da credencial pública que acha o tenant (backend.md §4.14, DECISIONS #583); sai no lote 7 (#1050)
 │   │   ├── validator.ts             # Fastify: reexporta o z de shared/ + regras só do backend; Adonis: o vine do backend (arquivo)
 │   │   ├── validator.unit.spec.ts   # meta-spec dos validators (backend.md §4.4)
 │   │   ├── memory-rows.ts  page-criteria.ts  unique-conflict.ts   # helpers nomeados (DECISIONS #340)
@@ -101,12 +104,14 @@ backend/
 │   │   │   ├── <entidade>.entity.ts       # classe rica: create/restore, transições, invariantes
 │   │   │   ├── <entidade>.errors.ts       # fatos de domínio (sem status HTTP)
 │   │   │   └── <entidade>.unit.spec.ts
-│   │   └── shared/<nome>.value-object.ts  # value object só do backend (Slug com unicidade…); o que roda no front, Money incluído, vai para shared/src/value-objects/ (domain.md §3)
+│   │   └── shared/<nome>.value-object.ts  # value object só do backend (Slug com unicidade…; `trash.value-object.ts`, o `deletedAt` e suas transições, DECISIONS #932); o que roda no front, Money incluído, vai para shared/src/value-objects/ (domain.md §3)
 │   ├── repositories/
 │   │   ├── shared/tenant-scoped.ts        # o filtro de `tenant_id` de toda tabela de tenant (backend.md §4.14)
 │   │   ├── shared/<nome>.ts               # serve a 2+ repositories e importa model ou faz I/O de persistência (Adonis: lucid-mapping.ts; driver: conexão, coleção com escopo); helper puro vai para core/ (DECISIONS #278)
 │   │   ├── unit-of-work/{unit-of-work.ts, unit-of-work.lucid.ts, unit-of-work.memory.ts}   # domain.md §6
 │   │   ├── session/                       # contrato e implementações da sessão (DECISIONS #339)
+│   │   ├── audit-log/                     # bloco `audit`: a trilha, só `append` e `paginate` (backend.md §4.17, DECISIONS #840)
+│   │   ├── idempotency/                   # bloco `idempotency`: `claim`, `complete`, `release`, `purgeExpired` das chaves de entrada (backend.md §4.11, DECISIONS #844)
 │   │   └── <entidade>/
 │   │       ├── <entidade>.repository.ts            # contrato: abstract class, métodos por intenção
 │   │       ├── <entidade>.lucid.repository.ts      # implementação (Adonis); .mongo. no Fastify
@@ -120,8 +125,9 @@ backend/
 │   │       ├── <nome>.service.ts    # implementação (provedor real)
 │   │       ├── <nome>.fake.ts       # dublê em memória para unit
 │   │       └── <nome>.unit.spec.ts
-│   ├── policies/<entidade>.policy.ts (+ .unit.spec.ts)   # base comum: session-scoped-policy.base.ts
-│   ├── middleware/<nome>.middleware.ts (+ .e2e.spec.ts)   # inclui private-cache.middleware.ts (Cache-Control com sessão, DECISIONS #339; credential-tenant.middleware.ts (tenant de código, token ou protocolo, #583)
+│   │   (csv-export/ é a exceção sem contrato: não fala com o mundo de fora, só escreve o CSV em stream; backend.md §4.5, DECISIONS #961)
+│   ├── policies/<entidade>.policy.ts (+ .unit.spec.ts)   # base comum: permission-policy.base.ts (`allows`, `hidden`, `forbidden`, backend.md §4.14, #1070); session-scoped-policy.base.ts a estende até o lote 7
+│   ├── middleware/<nome>.middleware.ts (+ .e2e.spec.ts)   # inclui private-cache.middleware.ts (Cache-Control com sessão, DECISIONS #339; credential-tenant.middleware.ts (tenant de código, token ou protocolo, #583); idempotency.middleware.ts (`Idempotency-Key` de entrada, bloco `idempotency`, #844)
 │   ├── exceptions/{http.exception.ts, handler.ts}   # HTTPException e fábricas por status (backend.md §4.2); handler → envelope
 │   └── features/
 │       ├── health-check.controller.ts  health-check.controller.e2e.spec.ts   # infra pura, sem módulo (§7)
@@ -129,13 +135,19 @@ backend/
 │       ├── documentation/reference/show/                   # página do Scalar (openapi.md, DECISIONS #357)
 │       ├── _shared.<tema>.ts        # só função pura, usada por 2+ módulos (backend.md §4.9)
 │       ├── _shared.refusal.base.ts  # base dos tradutores de fato de domínio em HTTPException (DECISIONS #341)
+│       ├── _shared.trash.base.ts    # archive/unarchive/delete de todo recurso com lixeira, sobre o `Trash` (backend.md §4.8, DECISIONS #932)
+│       ├── _shared.reorder.base.ts  # `PATCH /reorder` de todo recurso com ordem escolhida, sobre o `Ordering` e o `Positions` (backend.md §4.7, DECISIONS #1102)
 │       ├── _shared.<tema>-refusal.ts       # refusal usado por 2+ módulos
 │       ├── _shared.<entidade>.presenter.ts # presenter usado por 2+ módulos
 │       ├── _shared.session-cookie.ts       # cookie da sessão (authentication e account), sem I/O (DECISIONS #414)
 │       ├── authentication/{sessions,registrations,invitations,passwords,tenants}/<ação>/   # DECISIONS #339; tenants: vínculos e escolha (#390)
+│       ├── administrator/audit-logs/{paginate,show,stats}/   # o kit ainda em `administration/` até o lote U2; bloco `audit`: a leitura da trilha pela equipe do tenant, o detalhe e as contagens (backend.md §4.17, DECISIONS #962)
+│       ├── administrator/{permission-groups,permissions,user-groups}/<ação>/   # o kit ainda em `administration/` até o lote U2; grupos de permissão, catálogo com `grantable` e grupos de uma conta (backend.md §4.14, DECISIONS #1165)
+│       ├── lookup/{users,permission-groups}/paginate/   # seletores dos formulários: contas (#954) e grupos, com `assignable` (#1225)
+│       ├── public/instance/version/         # `GET /version`: commit, build e ambiente, a prova do deploy (tooling.md §10.1, DECISIONS #963)
 │       ├── platform/{cities,overview}/<ação>/   # área do dono da plataforma (backend.md §4.14)
 │       ├── storefront/{cities,tenants}/list/    # catálogo público de cidades e clientes da cidade
-│       └── <módulo>/                # público ou contexto: administrator, storefront, authentication, account
+│       └── <módulo>/                # só do catálogo fechado de módulos (regra abaixo, DECISIONS #1021)
 │           ├── _shared.<tema>.ts    # só função pura, usada por 2+ recursos do módulo
 │           ├── _shared.<tema>.base.ts   # abstract class de template method de 2+ recursos (backend.md §3)
 │           └── <recurso>/           # substantivo no plural: posts, users, sessions, profile
@@ -146,34 +158,58 @@ backend/
 │                   ├── <ação>.use-case.ts
 │                   ├── <ação>.unit.spec.ts        # use-case com memory repository + fakes
 │                   └── <ação>.e2e.spec.ts         # rota real, banco real
-├── commands/<recurso>-<verbo>.command.ts
+├── commands/<recurso>-<verbo>.command.ts   # `audit-purge.command.ts` (`audit:purge`) é do bloco `audit`; `idempotency-purge.command.ts` (`idempotency:purge`), do bloco `idempotency`
 ├── commands/_<recurso>-<verbo>.command.e2e.spec.ts   # o loader do Ace ignora o que começa com `_`
 ├── config/<nome>.ts                 # só configuração; Adonis: session-token.ts guarda nome e atributos do cookie (DECISIONS #339)
 ├── database/
 │   ├── migrations/                  # nome do framework (backend.md §3)
 │   ├── seeders/{<nome>.seed.ts, dev/<nome>.ts}   # só seeder: o Lucid carrega todo .ts daqui como seeder
 │   ├── demo/{demo.config,demo-seed,demo-purge,demo-image}.ts, demo.project.ts   # a demonstração (backend.md §6.2, #802): lógica do `demo.seed.ts` e do `demo:purge`; `demo.project.ts` é do projeto. Fora de `seeders/` por isso
+│   ├── permissions/permission-seed.ts   # lógica do `permission.seed.ts` (catálogo e grupos de sistema, backend.md §4.14, #1070), fora de `seeders/` pelo mesmo motivo
 │   ├── factories/<entidade>.factory.ts   # só para teste
-│   └── data/{<nome>.ts, <nome>/}    # dado de seed/conteúdo, fora de seeders/; a pasta guarda asset (DECISIONS #354); `data/demo/sample.png` é a imagem da demonstração
-├── scripts/{pattern-check.ts, pattern-check.config.ts, pattern-check.rules.ts, authz-check.ts, check-report.ts, <nome>-check.ts} (+ .unit.spec.ts)
+│   └── data/{<nome>.ts, <nome>.project.ts, <nome>/}    # dado de seed/conteúdo, fora de seeders/; `cities.project.ts` e `permission-groups.project.ts` (#1070) são do projeto (#849); a pasta guarda asset (DECISIONS #354); `data/demo/sample.png` é a imagem da demonstração
+├── scripts/{pattern-check.ts, pattern-check.config.ts, pattern-check.rules.ts, pattern-check.route-rules.ts, pattern-check.permission-rules.ts, authz-check.ts, check-report.ts, <nome>-check.ts} (+ .unit.spec.ts)
 ├── (operação é comando em `commands/`, nunca script em `scripts/`; shell de operação não existe, DECISIONS #348)
 ├── scripts/depcruise.config.ts      # regras de camada (domain.md §8), passado por `depcruise --config`
 ├── scripts/openapi/{introspect,emit,errors}.ts   # Adonis; Fastify: {generate,introspect,emit,errors}.ts (openapi.md, DECISIONS #357)
-├── start/{env.ts, kernel.ts, limiter.base.ts, limiter.ts}   # limiter.base.ts: os do kit, limiter.ts: os do projeto; [opc] mail.ts scheduler.ts transmit.ts events.ts, com a dependência (DECISIONS #351)
+├── start/{env.ts, kernel.ts, limiter.base.ts, limiter.ts, events.ts}   # limiter.base.ts: os do kit, limiter.ts: os do projeto; events.ts: os eventos do kit (`EventsList`) e os listeners dos blocos ligados (DECISIONS #968); [opc] mail.ts scheduler.ts transmit.ts, com a dependência (DECISIONS #351)
 └── tests/
     ├── bootstrap.ts | setup.<suíte>.ts
     ├── database-guard.ts (+ .unit.spec.ts)   # recusa banco sem `_test` no nome ou fora de host local (backend.md §7, DECISIONS #350)
     ├── seeders/{<nome>.seed.e2e.spec.ts, dev/<nome>.seed.e2e.spec.ts}   # spec do seeder, espelha database/seeders/ (DECISIONS #380); a demonstração tem também `demo.config.unit.spec.ts` e `demo-image.e2e.spec.ts` aqui (#802)
-    ├── migrations/<nome>.e2e.spec.ts   # spec de migration de dado, mesmo nome do arquivo sem o timestamp (DECISIONS #380)
+    ├── migrations/<nome>.e2e.spec.ts   # spec de migration de dado, mesmo nome do arquivo sem o timestamp (DECISIONS #380); o molde é o `data-migration.e2e.spec.ts` do kit, com `MigrationFixtures.up` (#1117)
     └── <tema>-fixtures.ts           # helper usado por 2+ specs; sem helpers.ts genérico
 ```
 
 Regras da árvore:
 
 - **Sempre três níveis em `features/`**: `<módulo>/<recurso>/<ação>/`. O módulo é o público ou o
-  contexto (`administrator`, `storefront`, `authentication`, `account`); o recurso é substantivo
-  no plural; a ação é verbo. Quando módulo e recurso coincidem, repete-se (`account/profile/`).
-  Nenhum módulo sem recurso.
+  contexto; o recurso é substantivo no plural; a ação é verbo. Quando módulo e recurso coincidem,
+  repete-se (`account/profile/`). Nenhum módulo sem recurso.
+- **O primeiro nível de `features/` sai de um catálogo fechado** (`DECISIONS.md` #1021). Cada módulo
+  tem um significado e o middleware do grupo dele (`backend.md` §4.8, grupos por quem entra):
+
+  | Módulo | Quem entra | Middleware do grupo |
+  |---|---|---|
+  | `authentication` | quem ainda não tem sessão, e a troca de tenant | `public()` no login e no refresh / `auth()` no sign-out e em `tenants` |
+  | `account` | a própria conta logada | `auth()` |
+  | `administrator` | a equipe que administra (o painel) | `auth()` + `staff({ roles })`; `platform({ roles })` nos usuários da plataforma |
+  | `platform` | o dono da plataforma | `auth()` + `platform()` |
+  | `storefront` | o visitante da vitrine | `public()` + `publicTenant()` |
+  | `public` | qualquer um, sem tenant (`instance/version`) | `public()` |
+  | `lookup` | opções de seletor do painel | `auth()` |
+  | `storages` | envio e leitura de arquivo | `auth()` (`publicTenant` na rota anônima) |
+  | `payments` | cobrança | `auth()` + `idempotency()` |
+  | `webhooks` | provedor externo | `public()` + assinatura do provedor |
+  | `documentation` | o OpenAPI e o Scalar | `documentation()` |
+
+  Rota sem `auth()`, `silentAuth()`, `public()` ou `documentation()` na cadeia responde 401
+  (`session-required.middleware.ts`, `backend.md` §4.10, `DECISIONS.md` #1112): "nenhum" não é opção.
+
+  O nome é `administrator`, nunca `administration` (o kit renomeia; `MIGRATIONS.md`, "Todos os
+  projetos"). Módulo do produto fora da tabela entra no `pattern-check.config.ts` do projeto com a
+  linha em `docs/DECISIONS.md`; módulo novo da casa entra aqui por `DECISIONS.md`. Cobrança:
+  `pattern:check` (módulo fora do catálogo; peça de kit prevista: lote U2).
 - **Ação é pasta**, sempre, inclusive a trivial. Os arquivos repetem o verbo
   (`archive/archive.controller.ts`). Não existe `.service.ts` dentro da ação: persistência é
   repository, regra é domínio, mundo de fora é `services/`.
@@ -198,6 +234,19 @@ Regras da árvore:
 - **Classe deriva do caminho**: `features/administrator/posts/archive/` →
   `AdministratorPostArchiveController`. Validator, código de 500 e tag de log também derivam; a
   tabela completa é a de `backend.md` §3.
+- **Augmentação de módulo do framework mora no arquivo que a provoca** (`config/<x>.ts`,
+  `start/<x>.ts`). Pacote sem tipos tem `backend/types/<pacote>.d.ts`, um por pacote. Pasta com `_` na
+  raiz do app não existe (o `_types/fastify.d.ts` do kit Fastify migra para `types/`).
+- **Presenter recebe a URL assinada pronta** e nunca importa `#services/` como valor: quem assina é o
+  use-case, pelo contrato do storage.
+- **Evento se declara em `start/events.ts`** (`EventsList`). Listener que faz mais que despachar um job
+  é classe em `app/listeners/<recurso>-<particípio>.listener.ts`, ligada por
+  `emitter.on(evento, [Listener, 'handle'])`.
+- **Gerador de código, se existir, é do upstream** (`scripts/`): gera o molde do kit e sai verde no
+  `pattern:check`. Gerador por projeto não existe.
+- **O kit cumpre o que cobra**: todo use-case de `_templates/code/` tem `unit.spec` ao lado, cobrado por
+  `scripts/kit-use-case-unit.test.mjs` com a lista de pendentes que só encolhe (`DECISIONS.md` #1064). O
+  `pattern:check` rodar também sobre `_templates/` (no `kit-check`) é peça de kit prevista: lote W.
 - Alias de import por subpath imports do `package.json` (`#core/*`, `#domain/*`,
   `#repositories/*`, `#models/*`, `#services/*`, `#policies/*`, `#middleware/*`, `#features/*`,
   `#exceptions/*`, `#start/*`, `#config/*`) — nativo do Node, igual em qualquer framework. O
@@ -212,12 +261,27 @@ Não nascem vazias "para depois" (YAGNI). Entram quando a necessidade aparece, c
 | `app/extensions/<grupo>/<tipo>/<id>/` | `manifest.json`, `boot.ts`, e dentro a mesma fatia vertical (`<recurso>/<ação>/…`, validators em `shared/`; no Adonis, o VineJS em `app/validators/`) | produto com funcionalidade instalável (plugin). Descoberta por varredura de pasta no boot; o `pattern:check` aplica as mesmas regras com raiz na extensão |
 | `frontend/src/extensions/<grupo>/<tipo>/<id>/index.tsx` | tela da extensão do backend, mesmo caminho lógico; componente em `export default`, achado por `import.meta.glob` em `lib/extensions-registry.ts` e carregado sob demanda (_doc-lib/vitejs.md#features); dado pela mesma camada de API do app (`integrations/tanstack-query/`), nunca uma própria | extensão do backend que tem tela; nada fora de `extensions/` e do registry importa de lá |
 | `app/hooks/<nome>/` | `<nome>.contract.ts` + `<nome>.service.ts` | ciclo de vida do framework que não é requisição (`onReady`, carga de extensões). Hook global de requisição (`onRequest`, `preParsing`, `onSend`) não mora aqui: é `app/middleware/<n>.middleware.ts` com `static hook()` registrado no kernel (DECISIONS #360) |
-| `app/core/tenant-scope.ts` | escopo por `AsyncLocalStorage` (`node:async_hooks`), lido por todo repository | app multi-tenant. Falta de escopo **lança** (erro fechado), nunca vira "sem filtro" |
-| `app/core/request-context.ts` | `AsyncLocalStorage` com o `request.log` da requisição, preenchido no `onRequest` | só Fastify, quando código fora do handler loga (`backend.md` §5.6, item 4). No Adonis o `HttpContext` já cumpre esse papel |
+| `app/domain/shared/ownership.value-object.ts` | value object `Ownership` (`of({ createdBy, collaboratorIds })`, `reaches(actorId)`, `owns(actorId)`), lido pela entidade do recurso; coluna `created_by` e tabela `<recurso>_collaborators` nas migrations do projeto | bloco `ownership` (lote 10, `DECISIONS.md` #1050): recurso com autor e colaboradores e permissão `_OWN` (`backend.md` §4.14) |
+| `app/core/resource-access.ts` + `app/middleware/member.middleware.ts` | `ResourceAccess<TRole>` sobre o contrato `ResourceMembershipRepository<TRole>` (`roleOf`, `resourceIdsOf`), implementado pelo projeto; o recurso dono (`stores`, `schools`) e a tabela de membros são do domínio do projeto | bloco `owner-resource` (lote 11, #1050): vários clientes no mesmo deploy, recurso ativo na URL, dono como primeiro parâmetro do repositório, sem `AsyncLocalStorage` |
+| `app/core/tenant-scope.ts` | escopo por `AsyncLocalStorage` (`node:async_hooks`), lido por todo repository | **sai no lote 7** (#1050, que revê a #394): enquanto existir, falta de escopo **lança** (erro fechado), nunca vira "sem filtro". Feature nova usa o recurso dono, acima |
+| `app/core/request-context.ts` | `AsyncLocalStorage` com o `request.log` da requisição, preenchido no `onRequest` | só Fastify, quando código fora do handler loga (`backend.md` §5.6, item 4). **Não existe no kit ainda** (lote previsto): hoje o Fastify correlaciona pelo `request.log` de quem recebe a requisição (handler global incluído). No Adonis o `HttpContext` já cumpre esse papel |
 | `app/services/<nome>/internal/<sub>/` | sub-service não injetável de fora | integração grande que se divide por dentro |
 
 Varredura de pasta por convenção usa **um** utilitário de listagem em `core/` — não um `readdir`
 por mecanismo.
+
+Regras da extensão (`app/extensions/`), quando a camada existe:
+
+- A extensão se registra no núcleo (`boot.ts` chama `<Núcleo>.register(...)`) e reage por evento
+  tipado. `core/`, `domain/`, `features/`, `services/`, `repositories/`, `middleware/` e `hooks/` nunca
+  importam `app/extensions/` (depcruise).
+- Toda rota de extensão leva o guard de ativa (`404 EXTENSION_NOT_ACTIVE`). O estado ligado/desligado
+  é da instalação: o kit não tem tenant, e o cliente que divide o deploy é recurso dono do projeto
+  (`backend.md` §4.14, `DECISIONS.md` #1050; tenant sai no lote 7).
+- `requires.<núcleo>` do manifesto é conferido por semver no `load()`; incompatível fica
+  `available: false`, com log.
+- O refusal comum das extensões mora em `app/extensions/_shared.<x>-refusal.ts`; `boot.ts` é a
+  exceção nomeada de "nenhuma função solta" (`typescript.md` §6).
 
 ### 3.2 Só no AdonisJS
 
@@ -234,14 +298,20 @@ backend/
 │   ├── validators/<módulo>/_shared.<tema>.ts   # par VineJS do `_shared` de mesmo caminho em shared/src/validators/: regra de 2+ recursos do módulo, classe static (typescript.md §6)
 │   ├── validators/_shared.<tema>.ts   # a mesma regra entre módulos, par de shared/src/validators/_shared.<tema>.ts; nunca importa `_shared` de outro módulo
 │   ├── jobs/<nome>.job.ts
+│   ├── services/image-processing/   # [opc] bloco `image-processing`: versão web da imagem enviada (sharp), rodada pelo `jobs/optimize-image.job.ts` (DECISIONS #968)
 │   └── listeners/<nome>.listener.ts # [opc] com o primeiro evento, registrado em start/events.ts (DECISIONS #351)
 ├── .adonisjs/{client,server}/       # gerado pelo framework e VERSIONADO: o código importa `#generated/*` (§3.4)
 ├── providers/{repository.provider.ts, <contrato>.provider.ts, i18n.provider.ts}   # composition root, um por contrato; i18n.provider: bind(I18n) para fora de requisição (ace, job, seeder) (DECISIONS #334, #340)
 ├── database/{schema.ts (gerado), schema_rules.ts}
 ├── resources/lang/{pt-BR,es,en}/{*.json, validator/shared/fields.json}   # i18n.md §3; fields.json: rótulo de campo do projeto
 ├── resources/views/emails/<template>.edge   # [opc] com o primeiro e-mail (DECISIONS #351)
-└── start/{routes.ts, validator.ts}
+└── start/{routes.ts, routes/<módulo>.ts, validator.ts}
 ```
+
+`start/routes.ts` é o preload das rotas. Quando o arquivo ultrapassa o limite do linter, ele
+pode importar módulos de rotas em `start/routes/<módulo>.ts`. Cada módulo registra os seus
+grupos completos no mesmo router e mantém prefixos, nomes, ordem de resolução e middleware.
+Confira as rotas emitidas e a matriz de autorização após a extração.
 
 `tmp/` (pasta de trabalho do Adonis) é ignorada pelo `.gitignore` e **não** leva `.gitkeep`: o
 framework a cria quando precisa (_doc-lib/adonisjs.md#folder-structure,
@@ -253,13 +323,28 @@ Suítes Japa: os globs estão em §8 (fonte única, DECISIONS #330). _doc-lib/ad
 
 ```
 backend/
-├── bin/server.ts                    # boot HTTP + workers + shutdown
-├── tsup.config.ts  vitest.unit.config.ts  vitest.e2e.config.ts
-├── app/core/{di-registry.ts, openapi/schema.generated.ts}
-├── app/services/i18n/               # service de i18n injetado (i18n.md §3)
+├── bin/server.ts                    # boot HTTP + workers; o desligamento é o ServerLifecycle de start/server.base.ts (DECISIONS #984)
+├── tsdown.config.ts  tsdown.project.ts  vitest.unit.config.ts  vitest.e2e.config.ts   # build do kit + o que o projeto soma (DECISIONS #983)
+├── app/core/{di-registry.ts, controllers.ts, request-headers.ts, openapi/schema.generated.ts}   # ControllerLoader + PUBLIC_ROUTE e leitura tipada de cabeçalho (DECISIONS #980)
+├── app/core/{i18n.ts, i18n.catalog.ts}   # tipos do catálogo; o .catalog.ts é ponto de extensão (DECISIONS #981)
+├── app/core/openapi/{types.ts, model-resource.ts}   # vocabulário do gerador; o model-resource.ts sai no lote M2b (openapi.md, registro-de-resposta)
+├── app/services/http-response/http-response.service.ts   # saída única da recusa no controller (DECISIONS #985)
+├── _types/fastify.d.ts              # decoração da requisição (locale, actor, config.public); ponto de extensão (DECISIONS #985)
+├── app/exceptions/{handler.base.ts, handler.ts}   # envelope de erro do kit; o handler.ts do projeto o estende (DECISIONS #982)
+├── app/services/i18n/{i18n.service,i18n.fake}.ts   # service de i18n injetado (i18n.md §3, DECISIONS #981)
+├── app/services/multipart/          # leitura do arquivo do upload sob o teto da rota, sem contrato (backend-fastify.md §11 item 7)
+├── app/middleware/{origin,rate-limit}.middleware.ts   # barreira de origem e guarda de limite do kit (DECISIONS #939, #941)
+├── app/middleware/{session-required,docs-guard,private-cache}.middleware.ts   # negar por padrão, documentação 404, cache privado (DECISIONS #971, #972)
+├── app/services/docs-access/docs-access.{contract,service}.ts   # quem lê a documentação; o .service.ts é ponto de extensão, fechado no esqueleto (DECISIONS #972)
+├── app/services/queue/{queue-producer,queue-worker}.base.ts   # [opc] bases BullMQ (backend-fastify.md §9, DECISIONS #973)
+├── app/features/{health-check.controller.ts, documentation/openapi/show/}   # features mínimas do kit (DECISIONS #970)
+├── start/env.base.ts                # EnvReader/EnvSecrets/EnvBoot: leitor Zod síncrono do kit; o env.ts do projeto declara as chaves (DECISIONS #973)
+├── start/server.base.ts             # ServerLifecycle: SIGTERM/SIGINT para os passos na ordem, com prazo; exceção não tratada sai 1 (DECISIONS #984)
+├── start/kernel.base.ts             # HttpEdge: a borda do kit na ordem de backend-fastify.md §11; o kernel.ts do projeto o chama (DECISIONS #940)
 ├── resources/lang/{pt-BR,es,en}/*.json   # mensagens de negócio (i18n.md §3)
 ├── database/
 │   ├── migrations/<NN>-migrate-<descrição>.ts
+│   ├── seeders/{<epoch>-<nome>.seed.ts, main.ts}   # main.ts roda os seeders em ordem; demonstração pela mesma SEED_DEMO_PASSWORD do Adonis, sem DEMO_MODE
 │   ├── remodels/<descrição>.ts      # manual, destrutivo, dry-run por padrão
 │   └── runners/{migration,remodel}-runner.ts
 └── tests/{setup.unit.ts, setup.e2e.ts, <tema>-fixtures.ts}
@@ -286,6 +371,7 @@ Arquivo que não é código de camada também tem casa. O que não está aqui ne
 | spec ao lado do código | junto do coberto | em pasta de papel (`domain/<e>/`, `services/<n>/`, `repositories/<e>/`) o spec leva o nome da pasta (`storage.unit.spec.ts`, nunca `storage.service.unit.spec.ts`); em pasta plana, o nome do arquivo coberto; assunto vira `group` dentro do spec, não arquivo novo (`DECISIONS.md` #342) |
 | `scripts/openapi/errors.ts` | `backend/scripts/openapi/` | componentes de erro compartilhados do gerador estático (`openapi.md` #erros-do-use-case). Quando o kernel registra os componentes em runtime (`addSchema` do Fastify), eles moram em `app/core/openapi/`: `app/` não importa de `scripts/` (`DECISIONS.md` #264) |
 | `shared/src/merge.ts` | `shared/src/` | o utilitário `Merge` (`typescript.md` §8), exportado pelo `index.ts` |
+| `shared/src/plain-object.ts` | `shared/src/` | `PlainObject.is`/`field`/`omit`: a guarda de objeto e a cópia sem chaves que backend, frontend e scripts do kit usam; sai pelo `validator.ts`, que a usa (`DECISIONS.md` #959) |
 | `shared/src/validators/client/<nome>.validator.ts` | `shared/src/validators/client/` | schema de dado que nasce e fica no navegador (`localStorage`, retomada de upload), sem recurso par no backend; vale o resto de §9 |
 | `shared/src/<tema>-fixtures.ts` | `shared/src/`, fora do `tsconfig.build.json` | helper de teste usado por 2+ specs; mesmo molde de `tests/<tema>-fixtures.ts` do backend |
 | `frontend/project.inlang/paraglide.config.ts` | `project.inlang/` | opções do compilador, lidas pelo plugin do Vite e pela CLI: uma config só para as duas não divergirem (_doc-lib/paraglide.md#/vite, https://paraglidejs.com/vite, aberta em 2026-10-31) |
@@ -326,12 +412,12 @@ frontend/
     ├── routes/
     │   ├── __root.tsx  health-check.ts  sitemap[.]xml.ts  robots[.]txt.ts   # frontend.md §9.7
     │   ├── _public/{layout.tsx, $.tsx, index.tsx, index.lazy.tsx, -components/, <área>/…}
-    │   ├── _authentication/{layout.tsx, sign-in/, sign-up/, forgot-password/, reset-password/}{index,index.lazy}.tsx   # [painel] layout e sign-in são do kit; as outras telas são do projeto, montadas em AuthShell
+    │   ├── _authentication/{layout.tsx, sign-in/, sign-up/, forgot-password/, reset-password/}{index,index.lazy}.tsx   # [painel] layout e sign-in são do kit; as outras telas são do projeto, montadas em AuthShell; -auth-aside.tsx é ponto de extensão (#906)
     │   ├── _setup/{layout.tsx, <etapa>/…}  # opcional: instalação (lowcodejs) (DECISIONS #356)
     │   └── _private/
     │       ├── layout.tsx  -use-session-expiry-redirect.ts  profile/{index,index.lazy}.tsx   # [painel] portão único: sessão (esqueleto do projeto, monta PanelShell); perfil e hook do kit
     │       └── <área>/
-    │           ├── layout.tsx              # guard da área: SessionGuard.requireArea(context.account, AREAS.<área>)
+    │           ├── layout.tsx              # guard da área: SessionGuard.requireArea({ context }, AREAS.<área>)
     │           └── <recurso>/
     │               ├── layout.tsx          # opcional: só quando não há área e o papel muda por recurso (DECISIONS #356)
     │               ├── index.tsx  index.lazy.tsx  -search.ts   # -search.ts: validateSearch e to<Recurso>Params (nunca inline)
@@ -343,15 +429,21 @@ frontend/
     │   ├── ui/<shadcn>.tsx                 # registry inteiro, Base UI; só variante cva e rótulo, marcados // casa:
     │   └── common/
     │       ├── <peça-do-kit>/{<peça>.tsx, <peça>-<parte>.tsx, <peça>-context.ts, use-<peça>-<parte>.ts, <peça>.test.tsx}   # kit, sem index.ts
-    │       │   # [painel] panel-shell/ auth-shell/ sign-in-form/ account-profile-form/ tenant-switcher/ plain-form/
+    │       │   # [painel] panel-shell/ consumer-shell/ account-menu/ auth-shell/ sign-in-form/ account-profile-form/ tenant-switcher/ plain-form/
+    │       │   # [site] site-shell/ (+ lib/site-menu.ts, lib/site.ts)   # a casca de routes/_public/ (frontend.md §1.1, #1216)
     │       ├── <recurso>/{form-fields.tsx, combobox.tsx, …}     # peça de domínio que serve 2+ rotas
     │       └── <peça-de-domínio>/…
     ├── hooks/
     │   ├── use-mutation-form.ts  use-resource-form.ts  use-read-paginated-infinite.ts  use-multipart-upload.ts   # kit
     │   ├── use-async-combobox-source.ts  use-selected-options.ts  use-items-by-id.ts  use-is-below.ts   # kit: AsyncCombobox (frontend.md §2.1)
     │   ├── use-upload-queue.ts  use-file-drop.ts  use-is-overflowing.ts  use-shortcut-modifier.ts   # kit: MultiFileUpload, TruncatedText, GlobalSearch (frontend.md §8)
+    │   ├── use-home-account.ts   # [painel] kit: a conta com os vínculos que decidem a casa (frontend.md §3.4, #855)
+    │   ├── use-permission.ts   # [painel] kit: `usePermission(PERMISSION.X)` sobre `capabilities` do perfil (frontend.md §3.4, #1201)
+    │   │   # [groups] kit, fora de hooks/: `routes/_private/administration/groups/` (a tela de grupos), `components/common/{permission-checklist,user-groups-form}/`,
+    │   │   # `integrations/tanstack-query/{queries,mutations}/permission-groups.ts`, `lib/permission-labels.ts` e o ponto de extensão `lib/permission-labels.project.ts` (frontend.md §3.4, #1226 a #1228)
     │   ├── use-filter-draft.ts   # kit: rascunho do painel de filtro do ListShell (frontend.md §2.1)
-    │   ├── use-geolocation.ts    # [vitrine] kit: posição só no clique (frontend.md §3.5)
+    │   ├── use-geolocation.ts  use-locate-city.ts   # kit: posição só no clique, e a cidade mais próxima (frontend.md §3.5)
+    │   ├── use-required-context.ts   # kit: o `use` + `throw` de todo contexto de compound (frontend.md §6.1, #905)
     │   ├── use-<recurso>-permission.ts  use-<nome>.ts (+ .test.ts)
     │   ├── use-channel.ts                  # opcional: SSE (DECISIONS #351)
     │   └── tanstack-query/_query-keys.ts
@@ -362,12 +454,13 @@ frontend/
     │   ├── tenant/tenant-context.tsx       # kit: TenantProvider, useCity, useTenant (frontend.md §3.5)
     │   └── theme/get-theme.ts
     └── lib/
-        ├── cn.ts labels.ts i18n.ts form-errors.ts form-a11y.ts list-search.ts filter-draft.ts grid-navigation.ts fit-columns.ts scroll-frame.ts redirect-search.ts page-head.ts
-        ├── sitemap.ts load-or-not-found.ts local-store.ts bulk.ts chunking.ts upload-transport.ts upload-resume.ts dropped-files.ts accept-files.ts csv-export.ts
-        ├── server-env.ts security-headers.ts mask.ts city-path.ts city-guard.ts
-        ├── vitrine-search.ts geolocation.ts nearest-city.ts legacy-city-redirect.ts   # [vitrine] kit (frontend.md §3.5)
-        ├── area-capability.ts session-guard.ts breadcrumbs.ts panel-menu.ts account-name.ts static-data.d.ts   # [painel] kit
-        ├── areas.ts panel.ts               # [painel] do projeto: AREAS e homeOf; PANEL_MENU (nenhum arquivo `menu` em _private/-components)
+        ├── cn.ts clock-format.ts labels.ts i18n.ts form-errors.ts form-a11y.ts list-search.ts filter-draft.ts grid-navigation.ts fit-columns.ts scroll-frame.ts redirect-search.ts page-head.ts pressed-pointer.ts
+        ├── sitemap.ts load-or-not-found.ts local-store.ts bulk.ts chunking.ts multipart-upload.ts upload-transport.ts upload-resume.ts dropped-files.ts accept-files.ts csv-export.ts storage-download.ts
+        ├── server-env.ts security-headers.ts mask.ts city-path.ts city-guard.ts city-cookie.ts geolocation.ts nearest-city.ts
+        ├── city-entry.ts                   # [city] kit: a entrada em `/` sem escolher cidade (frontend.md §3.5)
+        ├── vitrine-search.ts legacy-city-redirect.ts   # [vitrine] kit (frontend.md §3.5)
+        ├── area-capability.ts session-guard.ts home-binding.ts breadcrumbs.ts panel-menu.ts account-name.ts static-data.d.ts   # [painel] kit
+        ├── areas.ts panel.ts home-bindings.ts   # [painel] do projeto: AREAS e homeOf; PANEL_MENU; HOME_BINDINGS (vínculos que decidem a casa, #855) (nenhum arquivo `menu` em _private/-components)
         ├── messages.test.ts                # meta-teste das mensagens
         └── <tema>.ts (+ <tema>.test.ts)    # cada um com teste ao lado
 ```
@@ -377,6 +470,8 @@ frontend/e2e/
 ├── playwright.config.ts            # projeto setup (+ teardown cleanup); mobile, tablet, desktop; sem globalSetup
 ├── auth.setup.ts  cleanup.teardown.ts
 ├── pages.spec.ts  responsive.spec.ts  touch-targets.spec.ts  a11y.spec.ts  locale.spec.ts
+├── support.spec.ts                 # a rede de erros e os helpers do kit provados no navegador
+├── session.spec.ts  panel-shell.spec.ts  panel-pages.spec.ts   # bloco `painel`
 ├── <fluxo>.spec.ts
 └── support/{test.ts, env.ts, client-address.ts, sign-in-retry.ts, session.ts, <tema>.ts, <tema>.md}
 ```
@@ -407,7 +502,7 @@ O que muda por framework, e só isto:
 
 | Ponto | AdonisJS | Fastify + fastify-decorators |
 |---|---|---|
-| Registro de rota | `start/routes.ts`, apontando para o controller da ação | decorator no controller (`@Controller`, `@POST`), bootstrap por diretório `app/features` |
+| Registro de rota | `start/routes.ts` ou módulo de rotas importado por ele (§3.2), apontando para o controller da ação | decorator no controller (`@Controller`, `@POST`), bootstrap por diretório `app/features` |
 | DI | `@inject()` + container; contrato ligado em provider | `@Service()` + registry de contratos |
 | Model | Lucid (`models/<entidade>.ts` estende o schema gerado) | driver `mongodb` tipado |
 | Repository | `<entidade>.lucid.repository.ts` | `<entidade>.mongo.repository.ts` |
@@ -460,6 +555,12 @@ confere `200`, `Cache-Control: no-store` e o corpo.
 
 - Resposta: `200`, `Cache-Control: no-store`, corpo mínimo `{ "status": "ok" }`. Sem auth, sem
   detalhe de infraestrutura (versão, banco, memória).
+- **O frontend também responde o commit do build**: `/revision.txt` (ou campo no health), lido de
+  `GIT_COMMIT` no build, como o `GET /version` da API. A conferência de produção lê o **corpo** e compara
+  com o SHA do merge; status `200` sozinho não prova a troca do container (`tooling.md` §8.3). No kit é a
+  rota de servidor `frontend/src/routes/revision[.]txt.ts`, com o corpo em `lib/revision.ts`: uma linha com o
+  commit, `text/plain` e `no-store`; sem `GIT_COMMIT` responde 404, nunca 200 com marcador
+  (`DECISIONS.md` #1146).
 - É **liveness**. Checagem detalhada (no Adonis, `HealthChecks` com `DbCheck`/`MemoryHeapCheck`) é
   opcional e, quando existe, vai para outra rota **protegida** — a resposta expõe infraestrutura
   interna. _doc-lib/adonisjs.md#guides/digging-deeper/health-checks.
@@ -555,11 +656,12 @@ Um repositório por produto, monorepo com **pnpm workspace** (`DECISIONS.md` #11
 <projeto>/
 ├── AGENTS.md  CLAUDE.md             # documentation.md §3
 ├── README.md                        # opcional, pt-BR
-├── package.json                     # scripts de topo + devDeps de repositório (commitlint, husky)
+├── package.json                     # scripts de topo (`check`, `doclib:check`) + devDeps de repositório (commitlint, husky)
 ├── pnpm-workspace.yaml              # packages: backend, frontend, shared
 ├── pnpm-lock.yaml                   # um lockfile, na raiz
 ├── .commitlintrc.json  .gitignore  .editorconfig  .gitleaks.toml   # §3.4
 ├── .husky/{pre-commit,commit-msg}   # um hook para o repositório inteiro (tooling.md)
+├── scripts/doclib-check.mjs         # kit: decisões da _doc-lib cobráveis por texto (tooling.md §11)
 ├── .github/dependabot.yml          # tooling.md §9; sem workflows/: nada roda no Actions (tooling.md §8.1)
 ├── docs/{PRD,ARCHITECTURE,RULES,DESIGN,USER-FLOWS,TASKS,MEMORY,ENV,CHANGELOG,DECISIONS,SECURITY,TEST-PLAN}.md
 ├── .specs/features/<feature>/       # tlc-spec-driven, durante a feature
@@ -577,6 +679,7 @@ shared/
     ├── index.ts                     # o que o pacote exporta, e só isto
     ├── either.ts                    # Either<L, R>, left, right: usado por value objects, domínio e use-case
     ├── merge.ts                     # Merge<A, B> (typescript.md §8)
+    ├── plain-object.ts              # PlainObject: guarda de objeto lido de `unknown` e `omit` tipado, para os dois lados e os scripts (DECISIONS #959)
     ├── <tema>-fixtures.ts           # helper de teste de 2+ specs; fora de dist/ (§3.4)
     ├── validator.ts                 # z configurado (z.config + locale) + regras compartilhadas + mensagens das regras (pt-BR/es/en)
     ├── validators/client/<nome>.validator.ts   # dado só do navegador, sem par no backend (§3.4)
@@ -584,7 +687,9 @@ shared/
     ├── validators/<módulo>/_shared.<tema>.ts   # regra de domínio de 2+ recursos do mesmo módulo; só função pura em classe static (typescript.md §6)
     ├── validators/_shared.<tema>.ts   # a mesma regra entre módulos diferentes: sobe para a raiz de validators/, nunca importa `_shared` de outro módulo
     ├── enums/<nome>.ts              # POST_STATUS / PostStatus / POST_STATUSES
-    ├── value-objects/<nome>.ts      # Cpf, Cnpj, Email, Phone, Money: create() devolve Either; formatação pura
+    ├── enums/permission.ts  enums/permission.project.ts   # catálogo de permissões: KIT_PERMISSION + PERMISSION/PERMISSIONS + PermissionCatalog (kit); PROJECT_PERMISSION e PROJECT_PERMISSION_AREAS (ponto de extensão) (backend.md §4.14, DECISIONS #1050)
+    ├── enums/storage-mimetype.ts  enums/storage-signature.ts  enums/storage-mimetype.project.ts   # allowlist do upload: KIT_STORAGE_TYPES (extensão + assinatura), STORAGE_MIMETYPES e StorageTypeCatalog (kit); Signature e STORAGE_SIGNATURE_FAMILY; PROJECT_STORAGE_TYPES (ponto de extensão, vazio) (backend.md §5.4, DECISIONS #1106)
+    ├── value-objects/<nome>.ts      # Cpf, Cnpj, Email, Phone, Money: create() devolve Either; formatação pura; CsvCell, a célula CSV dos dois lados, e CsvFile, o `Content-Disposition` dos dois kits (DECISIONS #961)
     ├── records/<contexto>.ts        # tipo de registro e constante que os dois lados leem (Table, Row, User); sem schema
     ├── rich-text-schema.ts          # [opc] com @tiptap/core (bloco opcional do sync): lista única de extensões do Tiptap + conversão HTML/Markdown → JSON (editor e migration)
     └── responses/<módulo>/<recurso>.response.ts     # schemas Zod de resposta + tipos (§10)
@@ -703,3 +808,33 @@ export class RowSchemaBuilder {
     da row, num lookup por `FieldType`. Tipo de campo novo entra no `FIELD_TYPE`, no `FieldValueMap`,
     no `RULES` do builder e no lookup do driver; o `satisfies Record<FieldType, …>` faz o compilador
     apontar cada lugar que faltou.
+
+## 11. Service as Software (serviço executado por software) *(opinião da casa, `DECISIONS.md` #854)*
+
+Modelo das aplicações da casa: o cliente compra o **resultado** de um serviço executado por software
+com IA, sob a marca do prestador, por assinatura; não compra a ferramenta para operar. É a evolução
+do SaaS (Sequoia, "Services: The New Software", 2025). A regra vale para **todo projeto que tiver
+serviço com IA**; nenhum projeto ganha IA à força. Projeto novo nasce com use-case chamável como
+tool (§2, `domain.md` §7), mesmo sem agente ainda. Produto de referência: ERS 6.0 do Maiyu
+Commerce, §20 a §29.
+
+- **Core determinístico.** Regra de negócio, preço, estoque e dinheiro moram no domínio e nos
+  use-cases. Modelo de IA não decide regra.
+- **O agente nunca escreve no banco nem chama repository.** Age só por **use-case exposto como
+  tool**, com schema de entrada e saída em Zod no `shared/` (§10), tenant, autorização (policy) e
+  idempotência (`Idempotency-Key`, bloco `idempotency` do kit, `backend.md` §4.11). A tool é a
+  mesma porta que o controller usa, sem atalho.
+- **Autonomia por serviço e por ação:** manual, assistida, supervisionada, semiautônoma, autônoma.
+  Ação sensível (dinheiro, dado pessoal, envio externo, compra) exige **aprovação humana**
+  vinculada ao conteúdo exato da ação e com validade; mudou o conteúdo ou venceu, pede de novo.
+  Nenhuma configuração elimina controle legal nem a autorização do servidor.
+- **Toda execução é auditável** (bloco `audit`, `backend.md` §4.17): quem pediu, qual tool, entrada,
+  resultado, id e versão do agente.
+- **Desligamento por serviço**, sem derrubar a operação manual: PDV, painel e API seguem sem IA.
+- **Entrada externa é dado não confiável.** Mensagem, documento ou resposta de terceiro nunca é
+  instrução nem autorização; entra na tool como dado validado pelo schema.
+- **Nenhuma credencial no contexto do modelo.** Segredo fica no backend, atrás da tool.
+- **Resultado faturável exige evidência e chave única.** Tentativa não conta como sucesso; só o
+  efeito confirmado, uma vez por chave, entra na cobrança.
+- **Efeito assíncrono por outbox e workflow persistido**, com retries limitados e reconciliação ou
+  compensação quando a ação é externa.

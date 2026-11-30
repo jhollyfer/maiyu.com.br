@@ -29,16 +29,16 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 
 ### Instalação e licença
 
-- **Pré-requisito: `npx shadcn@latest init`** (`components.json`, helper `cn`, alias `@/`, tokens de tema). O Cult UI usa o que o `init` cria. [`#docs/installation`](https://www.cult-ui.com/docs/installation.md)
-- **Instalação por `npx shadcn@latest add @cult-ui/<nome>`**; o CLI escreve em `components/ui/` e instala as dependências npm. [`#docs/installation`](https://www.cult-ui.com/docs/installation.md)
-- **Dependências por componente**: o `halo-button` instala `@base-ui/react` e `motion`. [`#docs/components/halo-button`](https://www.cult-ui.com/docs/components/halo-button.md)
-- **Licença MIT** ("Copyright (c) 2023 Jordan-Gilliam") no `LICENSE.md` do repositório; anote no topo do arquivo copiado. [`#license`](https://raw.githubusercontent.com/nolly-studio/cult-ui/main/LICENSE.md)
+- **Pré-requisito: `npx shadcn@latest init`** (`components.json`, helper `cn`, alias `@/`, tokens de tema). O Cult UI usa o que o `init` cria. [`#docs/installation`](https://www.cult-ui.com/docs/installation.md) `cult-ui#1`
+- **Instalação por `npx shadcn@latest add @cult-ui/<nome>`**; o CLI escreve em `components/ui/` e instala as dependências npm. [`#docs/installation`](https://www.cult-ui.com/docs/installation.md) `cult-ui#2`
+- **Dependências por componente**: o `halo-button` instala `@base-ui/react` e `motion`. [`#docs/components/halo-button`](https://www.cult-ui.com/docs/components/halo-button.md) `cult-ui#3`
+- **Licença MIT** ("Copyright (c) 2023 Jordan-Gilliam") no `LICENSE.md` do repositório; anote no topo do arquivo copiado. [`#license`](https://raw.githubusercontent.com/nolly-studio/cult-ui/main/LICENSE.md) `cult-ui#4`
 
 ### Conflito com a régua
 
-- **`lucide-react`** (`Loader2` no `halo-button`): troca por Phosphor, e o spinner da casa já é peça do kit (`DECISIONS.md` #195).
-- **`motion/react` direto**: envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192).
-- **Botão, input, switch** do Cult UI (`halo-*`) são primitivos interativos: não entram; o kit tem os dele.
+- **`lucide-react`** (`Loader2` no `halo-button`): troca por Phosphor, e o spinner da casa já é peça do kit (`DECISIONS.md` #195). `cult-ui#5`
+- **`motion/react` direto**: envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192). `cult-ui#6`
+- **Botão, input, switch** do Cult UI (`halo-*`) são primitivos interativos: não entram; o kit tem os dele. `cult-ui#7`
 - Tailwind v4 e tokens do shadcn batem com a casa; cores só por token do projeto.
 
 ---

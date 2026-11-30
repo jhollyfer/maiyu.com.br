@@ -56,28 +56,37 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com ioredis: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["ioredis"],
+  "rules": [
+    {"id":"ioredis#10","kind":"pattern-banned","regex":"\\bshowFriendlyErrorStack\\s*:\\s*true\\b","fix":"tire a opção (só para depurar, fora de produção)","bad":"import { Redis } from 'ioredis'\nconst redis = new Redis(url, { showFriendlyErrorStack: true })","good":"import { Redis } from 'ioredis'\nconst redis = new Redis(url, { enableOfflineQueue: false })","severity":"warn"}
+  ]
+}
+```
+
 ### Escolha do cliente
 
-- **Cliente Redis novo, fora do que BullMQ, `@adonisjs/redis` e o limiter já trazem, compara `node-redis` antes de escolher ioredis.** A página mantém o ioredis pelo uso amplo e recomenda `node-redis` para projeto novo. [`#develop/clients/ioredis`](https://redis.io/docs/latest/develop/clients/ioredis/)
-- **Na 6.x, Node 20 ou maior e revisão do handshake RESP3; `protocol: 2` só para manter o protocolo da 5.x ou atravessar proxy que recusa `HELLO`.** A 6.x manda `HELLO 3` ao abrir a conexão e só cai para RESP2 em `NOPROTO` ou comando desconhecido. [`#wiki/Upgrading-from-v5-to-v6`](https://github.com/redis/ioredis/wiki/Upgrading-from-v5-to-v6)
+- **Cliente Redis novo, fora do que BullMQ, `@adonisjs/redis` e o limiter já trazem, compara `node-redis` antes de escolher ioredis.** A página mantém o ioredis pelo uso amplo e recomenda `node-redis` para projeto novo. [`#develop/clients/ioredis`](https://redis.io/docs/latest/develop/clients/ioredis/) `ioredis#1`
+- **Na 6.x, Node 20 ou maior e revisão do handshake RESP3; `protocol: 2` só para manter o protocolo da 5.x ou atravessar proxy que recusa `HELLO`.** A 6.x manda `HELLO 3` ao abrir a conexão e só cai para RESP2 em `NOPROTO` ou comando desconhecido. [`#wiki/Upgrading-from-v5-to-v6`](https://github.com/redis/ioredis/wiki/Upgrading-from-v5-to-v6) `ioredis#2`
 
 ### Conexão
 
-- **Conexão por URL única (`redis://`, ou `rediss://` com TLS) no construtor.** A URL leva host, porta, credencial, banco e TLS de uma vez. [`#develop/clients/ioredis/connect`](https://redis.io/docs/latest/develop/clients/ioredis/connect/), [`#README/connect-to-redis`](https://github.com/redis/ioredis/blob/main/README.md#connect-to-redis)
-- **Em produção, TLS e as orientações de segurança do Redis.** É a seção de produção da página de conexão. [`#develop/clients/ioredis/connect`](https://redis.io/docs/latest/develop/clients/ioredis/connect/)
-- **Conexão que acabou o uso fecha com `quit()`.** O guia manda fechar com `client.quit()`, e é o único caso, com `disconnect()`, em que a reconexão automática não roda. [`#develop/clients/ioredis`](https://redis.io/docs/latest/develop/clients/ioredis/), [`#README/auto-reconnect`](https://github.com/redis/ioredis/blob/main/README.md#auto-reconnect)
+- **Conexão por URL única (`redis://`, ou `rediss://` com TLS) no construtor.** A URL leva host, porta, credencial, banco e TLS de uma vez. [`#develop/clients/ioredis/connect`](https://redis.io/docs/latest/develop/clients/ioredis/connect/), [`#README/connect-to-redis`](https://github.com/redis/ioredis/blob/main/README.md#connect-to-redis) `ioredis#3`
+- **Em produção, TLS e as orientações de segurança do Redis.** É a seção de produção da página de conexão. [`#develop/clients/ioredis/connect`](https://redis.io/docs/latest/develop/clients/ioredis/connect/) `ioredis#4`
+- **Conexão que acabou o uso fecha com `quit()`.** O guia manda fechar com `client.quit()`, e é o único caso, com `disconnect()`, em que a reconexão automática não roda. [`#develop/clients/ioredis`](https://redis.io/docs/latest/develop/clients/ioredis/), [`#README/auto-reconnect`](https://github.com/redis/ioredis/blob/main/README.md#auto-reconnect) `ioredis#5`
 
 ### Redis fora do ar
 
-- **Comando de requisição HTTP usa `maxRetriesPerRequest` baixo; `null` só no worker.** Por padrão o comando pendente só falha a cada 20 tentativas de reconexão, e `null` faz o comando esperar para sempre. [`#README/auto-reconnect`](https://github.com/redis/ioredis/blob/main/README.md#auto-reconnect)
-- **Para recusar comando enquanto não há conexão pronta, `enableOfflineQueue: false`; com ele, comando inicial sai do evento `ready`, nunca do `connect`.** Sem a fila offline, o comando enviado antes de `ready` é rejeitado ("Stream isn't writeable and enableOfflineQueue options is false"). [`#README/offline-queue`](https://github.com/redis/ioredis/blob/main/README.md#offline-queue), [`#wiki/Upgrading-from-v5-to-v6`](https://github.com/redis/ioredis/wiki/Upgrading-from-v5-to-v6)
-- **Toda conexão tem listener de `error` que loga.** O ioredis só emite `error` quando há ouvinte, então sem ele a falha de conexão some em silêncio. [`#README/auto-reconnect`](https://github.com/redis/ioredis/blob/main/README.md#auto-reconnect)
+- **Comando de requisição HTTP usa `maxRetriesPerRequest` baixo; `null` só no worker.** Por padrão o comando pendente só falha a cada 20 tentativas de reconexão, e `null` faz o comando esperar para sempre. [`#README/auto-reconnect`](https://github.com/redis/ioredis/blob/main/README.md#auto-reconnect) `ioredis#6`
+- **Para recusar comando enquanto não há conexão pronta, `enableOfflineQueue: false`; com ele, comando inicial sai do evento `ready`, nunca do `connect`.** Sem a fila offline, o comando enviado antes de `ready` é rejeitado ("Stream isn't writeable and enableOfflineQueue options is false"). [`#README/offline-queue`](https://github.com/redis/ioredis/blob/main/README.md#offline-queue), [`#wiki/Upgrading-from-v5-to-v6`](https://github.com/redis/ioredis/wiki/Upgrading-from-v5-to-v6) `ioredis#7`
+- **Toda conexão tem listener de `error` que loga.** O ioredis só emite `error` quando há ouvinte, então sem ele a falha de conexão some em silêncio. [`#README/auto-reconnect`](https://github.com/redis/ioredis/blob/main/README.md#auto-reconnect) `ioredis#8`
 
 ### Chaves e erros
 
-- **Prefixo de namespace por `keyPrefix`, sabendo que ele não vale para padrão de `KEYS`/`SCAN` nem para nome de chave na resposta.** Limpeza por `SCAN` (prefixo por worker em teste) põe o prefixo no padrão à mão. [`#README/transparent-key-prefixing`](https://github.com/redis/ioredis/blob/main/README.md#transparent-key-prefixing)
-- **`showFriendlyErrorStack` nunca em produção.** A página diz que ele derruba o desempenho e serve só para depurar. [`#README/error-handling`](https://github.com/redis/ioredis/blob/main/README.md#error-handling)
-- **Instrumentação de comando e conexão pelos canais `tracing:ioredis:*` de `diagnostics_channel`.** O canal já sai com os argumentos sensíveis (valor de `SET`, senha de `AUTH`) trocados por `?`. [`#README/diagnostics-channel`](https://github.com/redis/ioredis/blob/main/README.md#diagnostics-channel)
+- **Prefixo de namespace por `keyPrefix`, sabendo que ele não vale para padrão de `KEYS`/`SCAN` nem para nome de chave na resposta.** Limpeza por `SCAN` (prefixo por worker em teste) põe o prefixo no padrão à mão. [`#README/transparent-key-prefixing`](https://github.com/redis/ioredis/blob/main/README.md#transparent-key-prefixing) `ioredis#9`
+- **`showFriendlyErrorStack` nunca em produção.** A página diz que ele derruba o desempenho e serve só para depurar. [`#README/error-handling`](https://github.com/redis/ioredis/blob/main/README.md#error-handling) `ioredis#10`
+- **Instrumentação de comando e conexão pelos canais `tracing:ioredis:*` de `diagnostics_channel`.** O canal já sai com os argumentos sensíveis (valor de `SET`, senha de `AUTH`) trocados por `?`. [`#README/diagnostics-channel`](https://github.com/redis/ioredis/blob/main/README.md#diagnostics-channel) `ioredis#11`
 
 ---
 

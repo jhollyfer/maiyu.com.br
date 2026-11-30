@@ -29,15 +29,15 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 
 ### Instalação e licença
 
-- **shadcn/ui precisa estar iniciado antes; o Kibo UI só suporta o modo de variáveis CSS do shadcn.** [`#docs/setup`](https://www.kibo-ui.com/docs/setup)
-- **Instalação pelo CLI do Kibo (`npx kibo-ui add <nome>`) ou pelo do shadcn**, que escrevem o código e as dependências. A forma exata do comando do shadcn não foi conferida no texto da página. [`#docs/setup`](https://www.kibo-ui.com/docs/setup)
-- **Licença MIT**, conforme o site; o `license.md` do repositório traz o texto da MIT com "Copyright (c) 2023 — Present shadcnblocks". Anote o titular que consta no arquivo. [`#license`](https://raw.githubusercontent.com/haydenbleasel/kibo/main/license.md)
+- **shadcn/ui precisa estar iniciado antes; o Kibo UI só suporta o modo de variáveis CSS do shadcn.** [`#docs/setup`](https://www.kibo-ui.com/docs/setup) `kibo-ui#1`
+- **Instalação pelo CLI do Kibo (`npx kibo-ui add <nome>`) ou pelo do shadcn**, que escrevem o código e as dependências. A forma exata do comando do shadcn não foi conferida no texto da página. [`#docs/setup`](https://www.kibo-ui.com/docs/setup) `kibo-ui#2`
+- **Licença MIT**, conforme o site; o `license.md` do repositório traz o texto da MIT com "Copyright (c) 2023 — Present shadcnblocks". Anote o titular que consta no arquivo. [`#license`](https://raw.githubusercontent.com/haydenbleasel/kibo/main/license.md) `kibo-ui#3`
 
 ### Conflito com a régua
 
-- **O repositório usa `radix-ui`, `@radix-ui/react-icons` e `lucide-react`** (`package.json` e `components.json` com `iconLibrary: lucide`): o código copiado traz Radix e lucide. Radix vira Base UI ou o bloco não entra; ícone vira Phosphor (`DECISIONS.md` #195).
-- **Componentes puxam bibliotecas headless extras** (a doc cita lógica de "bibliotecas headless adicionais"): cada uma é dependência nova, só com `_doc-lib/<lib>.md` e `docs/DECISIONS.md`.
-- **Tabela, dropzone e editor** concorrem com o kit e com o `tanstack-table` da casa: não entram.
+- **O repositório usa `radix-ui`, `@radix-ui/react-icons` e `lucide-react`** (`package.json` e `components.json` com `iconLibrary: lucide`): o código copiado traz Radix e lucide. Radix vira Base UI ou o bloco não entra; ícone vira Phosphor (`DECISIONS.md` #195). `kibo-ui#4`
+- **Componentes puxam bibliotecas headless extras** (a doc cita lógica de "bibliotecas headless adicionais"): cada uma é dependência nova, só com `_doc-lib/<lib>.md` e `docs/DECISIONS.md`. `kibo-ui#5`
+- **Tabela, dropzone e editor** concorrem com o kit e com o `tanstack-table` da casa: não entram. `kibo-ui#6`
 
 ---
 

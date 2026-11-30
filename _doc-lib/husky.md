@@ -36,27 +36,38 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com Husky: projeto segue, e regra de `_standards/` que contradiga
 uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["husky"],
+  "rules": [
+    {"id":"husky#1","kind":"json","file":"package.json","path":"scripts.prepare","matches":"husky","required":true,"fix":"\"prepare\": \"husky\" (ou node .husky/install.mjs)","bad":{"scripts":{"lint":"eslint ."}},"good":{"scripts":{"prepare":"node .husky/install.mjs"}},"severity":"warn"},
+    {"id":"husky#3","kind":"pattern-banned","files":".husky/*","ignore":".husky/*.{js,mjs,cjs}","flags":"m","regex":"^#!\\s*/[^\\n]*\\bbash\\b|(?:^|\\s)\\[\\[\\s","fix":"shell POSIX: [ ... ] e case","bad":"if [[ -n \"$CI\" ]]; then exit 0; fi","good":"if [ -n \"$CI\" ]; then exit 0; fi","severity":"warn"},
+    {"id":"husky#6","kind":"json","file":"package.json","path":"scripts.prepare","notEquals":"husky","fix":"\"prepare\": \"husky || true\" ou node .husky/install.mjs","bad":{"scripts":{"prepare":"husky"}},"good":{"scripts":{"prepare":"husky || true"}},"severity":"warn"}
+  ]
+}
+```
+
 ### Instalação
 
-- **Instale com `pnpm exec husky init` ou com `"prepare": "husky"` no `package.json`.** O `prepare` roda o `husky` depois de cada install, e é o caminho que a doc recomenda. [`#get-started.html`](https://typicode.github.io/husky/get-started.html)
-- **Hook novo é um arquivo em `.husky/` com o nome exato do hook do Git (`pre-commit`, `commit-msg`).** `precommit` ou `pre-commit.sh` não rodam. [`#troubleshoot.html`](https://typicode.github.io/husky/troubleshoot.html)
-- **Escreva o hook em shell POSIX; Bash só dentro de `bash << EOF`, e só se ninguém da equipe usa Windows.** Nem toda máquina tem `bash`. [`#how-to.html`](https://typicode.github.io/husky/how-to.html)
-- **Hook em Node fica num `.js` chamado pelo arquivo do hook (`node .husky/pre-commit.js`).** O arquivo do hook continua sendo shell. [`#how-to.html`](https://typicode.github.io/husky/how-to.html)
+- **Instale com `pnpm exec husky init` ou com `"prepare": "husky"` no `package.json`.** O `prepare` roda o `husky` depois de cada install, e é o caminho que a doc recomenda. [`#get-started.html`](https://typicode.github.io/husky/get-started.html) `husky#1`
+- **Hook novo é um arquivo em `.husky/` com o nome exato do hook do Git (`pre-commit`, `commit-msg`).** `precommit` ou `pre-commit.sh` não rodam. [`#troubleshoot.html`](https://typicode.github.io/husky/troubleshoot.html) `husky#2`
+- **Escreva o hook em shell POSIX; Bash só dentro de `bash << EOF`, e só se ninguém da equipe usa Windows.** Nem toda máquina tem `bash`. [`#how-to.html`](https://typicode.github.io/husky/how-to.html) `husky#3`
+- **Hook em Node fica num `.js` chamado pelo arquivo do hook (`node .husky/pre-commit.js`).** O arquivo do hook continua sendo shell. [`#how-to.html`](https://typicode.github.io/husky/how-to.html) `husky#4`
 
 ### Fora da máquina do desenvolvedor
 
-- **Em CI e Docker, `HUSKY=0`.** Lá o hook não serve e não deve ser instalado. [`#how-to.html`](https://typicode.github.io/husky/how-to.html)
-- **Install só de `dependencies` precisa de `prepare` que não falha (`husky || true` ou `.husky/install.mjs`).** Sem o Husky instalado, `"prepare": "husky"` quebra o install. [`#how-to.html`](https://typicode.github.io/husky/how-to.html)
+- **Em CI e Docker, `HUSKY=0`.** Lá o hook não serve e não deve ser instalado. [`#how-to.html`](https://typicode.github.io/husky/how-to.html) `husky#5`
+- **Install só de `dependencies` precisa de `prepare` que não falha (`husky || true` ou `.husky/install.mjs`).** Sem o Husky instalado, `"prepare": "husky"` quebra o install. [`#how-to.html`](https://typicode.github.io/husky/how-to.html) `husky#6`
 
 ### Estrutura do repositório
 
-- **O Husky não instala em diretório pai; pacote fora da raiz do Git usa `"prepare": "cd .. && husky <pasta>/.husky"` e o hook volta para a pasta.** Restrição de segurança do próprio Husky. [`#how-to.html`](https://typicode.github.io/husky/how-to.html)
+- **O Husky não instala em diretório pai; pacote fora da raiz do Git usa `"prepare": "cd .. && husky <pasta>/.husky"` e o hook volta para a pasta.** Restrição de segurança do próprio Husky. [`#how-to.html`](https://typicode.github.io/husky/how-to.html) `husky#7`
 
 ### Manutenção
 
-- **Hook que não roda: confira `git config core.hooksPath` (deve ser `.husky/_`) e Git 2.9 ou acima.** É o que o Husky configura. [`#troubleshoot.html`](https://typicode.github.io/husky/troubleshoot.html)
-- **Depois de desinstalar, `git config --unset core.hooksPath`.** Senão `.git/hooks/` continua ignorado. [`#troubleshoot.html`](https://typicode.github.io/husky/troubleshoot.html)
-- **Na migração da v4, comandos de binário local passam a rodar pelo gerenciador (`pnpm exec`).** A página manda chamar o binário instalado no projeto pelo gerenciador de pacotes. [`#migrate-from-v4.html`](https://typicode.github.io/husky/migrate-from-v4.html)
+- **Hook que não roda: confira `git config core.hooksPath` (deve ser `.husky/_`) e Git 2.9 ou acima.** É o que o Husky configura. [`#troubleshoot.html`](https://typicode.github.io/husky/troubleshoot.html) `husky#8`
+- **Depois de desinstalar, `git config --unset core.hooksPath`.** Senão `.git/hooks/` continua ignorado. [`#troubleshoot.html`](https://typicode.github.io/husky/troubleshoot.html) `husky#9`
+- **Na migração da v4, comandos de binário local passam a rodar pelo gerenciador (`pnpm exec`).** A página manda chamar o binário instalado no projeto pelo gerenciador de pacotes. [`#migrate-from-v4.html`](https://typicode.github.io/husky/migrate-from-v4.html) `husky#10`
 
 ---
 

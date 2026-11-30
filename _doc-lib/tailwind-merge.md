@@ -48,26 +48,37 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com tailwind-merge: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["tailwind-merge"],
+  "rules": [
+    {"id":"tailwind-merge#1","kind":"dep-version","deps":["tailwind-merge"],"min":"3.0.0","bad":"{\"dependencies\":{\"tailwind-merge\":\"2.6.0\"}}","good":"{\"dependencies\":{\"tailwind-merge\":\"3.7.0\"}}","severity":"warn"},
+    {"id":"tailwind-merge#2","kind":"import-banned","files":"src/**/*.{ts,tsx}","ignore":"src/lib/**","module":"tailwind-merge","names":["twMerge"],"fix":"cn de '#/lib/cn'","bad":"import { twMerge } from 'tailwind-merge'","good":"import { cn } from '#/lib/cn'","severity":"warn"},
+    {"id":"tailwind-merge#5","kind":"import-banned","module":"tailwind-merge/unstable-do-not-import","fix":"só a entrada pública tailwind-merge","bad":"import { createClassMap } from 'tailwind-merge/unstable-do-not-import'","good":"import { extendTailwindMerge } from 'tailwind-merge'","severity":"warn"}
+  ]
+}
+```
+
 ### Montagem
 
-- **Com Tailwind v4, tailwind-merge v3; a v2.6 é só para Tailwind v3.** O pacote declara suporte do Tailwind v4.0 ao v4.3. [`#README`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/README.md)
-- **Importe `twMerge` de um arquivo do projeto (o `cn` do shadcn serve), nunca do pacote em cada componente.** Configurar depois vira mudança num arquivo só, e a página cita o helper `cn` do shadcn como esse arquivo. [`#configuration`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/configuration.md)
-- **Escala custom do tema (tamanho de fonte, espaçamento, grupo de classe novo) entra por `extendTailwindMerge` nesse arquivo; cor custom em `--color-*` não precisa de configuração.** O `twMerge` padrão só conhece o tema padrão, mas aceita qualquer nome de cor. [`#configuration`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/configuration.md)
-- **Chame `extendTailwindMerge` (ou `createTailwindMerge`) uma vez e guarde em variável de topo, nunca dentro de função chamada a toda hora.** Cada chamada monta uma estrutura de dados grande. [`#api-reference`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/api-reference.md)
-- **Não importe de `tailwind-merge/unstable-do-not-import`.** O que sai dali pode mudar ou sumir em qualquer versão, até em patch, e não é para aplicação. [`#versioning`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/versioning.md)
+- **Com Tailwind v4, tailwind-merge v3; a v2.6 é só para Tailwind v3.** O pacote declara suporte do Tailwind v4.0 ao v4.3. [`#README`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/README.md) `tailwind-merge#1`
+- **Importe `twMerge` de um arquivo do projeto (o `cn` do shadcn serve), nunca do pacote em cada componente.** Configurar depois vira mudança num arquivo só, e a página cita o helper `cn` do shadcn como esse arquivo. [`#configuration`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/configuration.md) `tailwind-merge#2`
+- **Escala custom do tema (tamanho de fonte, espaçamento, grupo de classe novo) entra por `extendTailwindMerge` nesse arquivo; cor custom em `--color-*` não precisa de configuração.** O `twMerge` padrão só conhece o tema padrão, mas aceita qualquer nome de cor. [`#configuration`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/configuration.md) `tailwind-merge#3`
+- **Chame `extendTailwindMerge` (ou `createTailwindMerge`) uma vez e guarde em variável de topo, nunca dentro de função chamada a toda hora.** Cada chamada monta uma estrutura de dados grande. [`#api-reference`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/api-reference.md) `tailwind-merge#4`
+- **Não importe de `tailwind-merge/unstable-do-not-import`.** O que sai dali pode mudar ou sumir em qualquer versão, até em patch, e não é para aplicação. [`#versioning`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/versioning.md) `tailwind-merge#5`
 
 ### Uso no componente
 
-- **O `className` recebido vai como último argumento do merge.** É o uso principal da lib: a classe de fora vence a padrão do componente. [`#when-and-how-to-use-it`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/when-and-how-to-use-it.md)
-- **Classe só interna, sem `className` de fora, prefere `twJoin` a `twMerge`, como regra prática.** O `twJoin` não calcula conflito, tem o custo de um `clsx` e obriga o código a não ter conflito. [`#when-and-how-to-use-it`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/when-and-how-to-use-it.md)
-- **Objeto de condição (`{ 'is-active': ativo }`) passa pelo `clsx` antes, dentro do `cn`; o `twMerge` aceita string, falsy e array, não objeto.** A página lista só esses tipos, e a receita de aceitar a entrada do `clsx` é envolver o `twMerge` no arquivo próprio. [`#features`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/features.md)
+- **O `className` recebido vai como último argumento do merge.** É o uso principal da lib: a classe de fora vence a padrão do componente. [`#when-and-how-to-use-it`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/when-and-how-to-use-it.md) `tailwind-merge#6`
+- **Classe só interna, sem `className` de fora, prefere `twJoin` a `twMerge`, como regra prática.** O `twJoin` não calcula conflito, tem o custo de um `clsx` e obriga o código a não ter conflito. [`#when-and-how-to-use-it`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/when-and-how-to-use-it.md) `tailwind-merge#7`
+- **Objeto de condição (`{ 'is-active': ativo }`) passa pelo `clsx` antes, dentro do `cn`; o `twMerge` aceita string, falsy e array, não objeto.** A página lista só esses tipos, e a receita de aceitar a entrada do `clsx` é envolver o `twMerge` no arquivo próprio. [`#features`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/features.md) `tailwind-merge#8`
 
 ### Limites
 
-- **Classe própria do projeto não imita nome do Tailwind (`text-2xs`); usa prefixo que não casa (`typography-2xs`, `app-`).** A lib trata como Tailwind tudo que tem a forma de Tailwind, mesmo que o tema não defina. [`#limitations`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/limitations.md)
-- **Valor arbitrário ambíguo leva rótulo: `font-(family-name:--x)` para família, `bg-[position:...]` e `bg-[size:...]` para fundo.** Sem rótulo a lib não sabe a propriedade e chuta (no `font-*`, peso). [`#limitations`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/limitations.md)
-- **Não conte com o merge para classe feita com `@apply` ou CSS próprio, nem entre propriedade arbitrária (`[padding:1rem]`) e classe padrão.** A lib só entende classe do Tailwind e não analisa CSS. [`#limitations`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/limitations.md)
-- **Atualização minor ou patch pode mudar a classe que vence; confira a tela ao subir de versão.** A página diz que correção e suporte novo alteram o estilo aplicado sem quebrar a API. [`#versioning`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/versioning.md)
+- **Classe própria do projeto não imita nome do Tailwind (`text-2xs`); usa prefixo que não casa (`typography-2xs`, `app-`).** A lib trata como Tailwind tudo que tem a forma de Tailwind, mesmo que o tema não defina. [`#limitations`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/limitations.md) `tailwind-merge#9`
+- **Valor arbitrário ambíguo leva rótulo: `font-(family-name:--x)` para família, `bg-[position:...]` e `bg-[size:...]` para fundo.** Sem rótulo a lib não sabe a propriedade e chuta (no `font-*`, peso). [`#limitations`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/limitations.md) `tailwind-merge#10`
+- **Não conte com o merge para classe feita com `@apply` ou CSS próprio, nem entre propriedade arbitrária (`[padding:1rem]`) e classe padrão.** A lib só entende classe do Tailwind e não analisa CSS. [`#limitations`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/limitations.md) `tailwind-merge#11`
+- **Atualização minor ou patch pode mudar a classe que vence; confira a tela ao subir de versão.** A página diz que correção e suporte novo alteram o estilo aplicado sem quebrar a API. [`#versioning`](https://github.com/dcastil/tailwind-merge/blob/main/packages/tailwind-merge/docs/versioning.md) `tailwind-merge#12`
 
 ---
 

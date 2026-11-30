@@ -158,6 +158,8 @@ export const POST_STATUSES = Object.values(POST_STATUS)
   rótulo que o usuário vê mora em `lib/labels.ts` do frontend, uma função por valor que chama
   `m.*()` (`i18n.md` §2, `frontend.md` §8). Enum que só existe dentro de uma entidade e não sai na
   resposta fica no arquivo da entidade, em `app/domain/<entidade>/`.
+- **Um enum por arquivo**, e o arquivo é o nome do objeto em kebab (`POST_STATUS` →
+  `enums/post-status.ts`). Arquivo com dois objetos de enum se parte (peça de kit prevista: lote U2).
 
 ## 5. Falha esperada é valor, não exceção *(opinião da casa)*
 
@@ -180,9 +182,9 @@ Toda função tem casa, e a casa decide quem pode chamá-la:
 | precisa de dependência (banco, drive, outro service) ou configuração | service injetável (`backend.md` §4.9) |
 | regra de UI de uma rota | `routes/<rota>/-components/`, `-<nome>.ts` ao lado da rota (`-search.ts`) ou hook da rota |
 | usada por 2+ rotas | `components/common/` ou `hooks/` |
-| utilitário de tema sem domínio | `lib/<tema>.ts` (`lib/slug.ts`, `lib/form-a11y.ts`), e só se o stdlib não resolver |
+| utilitário de tema sem domínio | `lib/<tema>.ts` (`lib/slug.ts`, `lib/form-a11y.ts`), e só se o stdlib não resolver. Módulo novo de `lib/` e `-<tema>.ts` do frontend exporta **uma classe com métodos `static`** (`ListSearch.validate`); exceções nomeadas: `cn()`, hooks, componentes, `validateSearch` e `to<Recurso>Params`. O que existe em função migra quando o arquivo for tocado (`DECISIONS.md` #1028; peça de kit prevista: lote U2) |
 | `cn()` de classe CSS | `lib/cn.ts`, **exceção nomeada**: convenção do shadcn, apontada pelo `components.json`; o arquivo só tem `cn()` (C19) |
-| helper de teste usado por 2+ specs | `tests/<tema>-fixtures.ts` (backend) ou `e2e/support/<tema>.ts` (Playwright); usado por 1 spec, fica na spec (C12) |
+| helper de teste usado por 2+ specs | `tests/<tema>-fixtures.ts` (backend) ou `e2e/support/<tema>.ts` (Playwright), como classe; usado por 1 spec, fica na spec (`subject()`/`setup()` local é permitido) e sobe no dia em que o segundo spec o usar (C12) |
 | passo de script de guard-rail (`pattern-check`, `authz-check`) | o próprio módulo do script em `scripts/`; função de módulo tolerada só ali e em `e2e/support/` |
 | configuração | `config/<nome>.ts` exporta **só valor**; função que lê config é service (`backend.md` §6) |
 | ponto de entrada lido por carregador por convenção, que chama o `default` do módulo importado (`boot.ts` de extensão, `architecture.md` §3.1; `*.seed.ts` no Fastify, `backend.md` §3) | `export default function`, **exceção nomeada**: o contrato é o `default` do namespace do `import()` (_doc-lib/nodejs.md#api/esm); a função só monta e delega ao service, sem regra própria. Classe ali seria embrulho do mesmo export e mudaria o contrato de toda extensão publicada |
@@ -252,6 +254,17 @@ Com `verbatimModuleSyntax` (backend e `shared/`), import de tipo sem `type` vira
 frontend a flag fica desligada (`tooling.md` §3) e quem cobra o `import type` é o `consistent-type-imports`. Regra de
 nomenclatura em `backend.md` §3.
 
+**Import relativo só dentro do mesmo recurso**: no backend, `./` da ação e `../` do recurso; no
+frontend, a rota e o `-components/` dela. O resto entra por alias (`#core/*`, `#/…`, `@<projeto>/shared`).
+`../../` não existe em `app/` nem em `src/`: o `no-restricted-imports` do backend e do frontend reprova
+`../../` por `regex`, menos o que mora na raiz do app fora do código e não tem alias (`messages/`,
+`project.inlang/`, `resources/`, de qualquer profundidade: `../../../../messages/x` passa;
+`DECISIONS.md` #1063). Depois da pasta não cabe outro `..`: `../../resources/../app/core/x.js` reprova. A
+exceção vai pelo nome da pasta, não pelo destino: `../../messages/send/x.js`, que cai numa pasta `messages/`
+de feature ou de rota, passa no lint e fica para a revisão. O `shared/` não tem alias e a árvore
+`validators/<módulo>/` chega ao `validator.ts` por `../../`: lá a regra não se aplica. A ordem dos
+imports é a de `tooling.md` §4.
+
 ## 10. tsconfig
 
 A lista de flags, o porquê de cada uma e o que muda por perfil estão só em
@@ -314,6 +327,9 @@ restrição de fora. Comentário que narra a linha, que conta o histórico ("mud
 código comentado se apagam. Comentário que descreve uma condição muda **no mesmo diff** que a
 condição (afrouxou o `if`, reescreve o "só quando"). **Renomear símbolo** inclui `grep` do nome
 antigo em comentário, mensagem, doc e `.specs/`, no mesmo commit; o compilador só acha o código.
+**JSDoc na classe exportada** de `features/`, `domain/`, `repositories/`, `services/`, `policies/` e
+`components/common/`: a regra que o código não diz (por que existe, o que recusa, quem chama). Cobrança:
+`eslint-plugin-jsdoc` (`require-jsdoc`) nesses globs (peça de kit prevista: lote W).
 `TODO` só com dono e referência de tarefa (`docs/TASKS.md`); entrega
 não leva `// ...` nem stub no lugar de código pedido.
 

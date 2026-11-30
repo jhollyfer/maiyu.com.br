@@ -55,7 +55,10 @@ o lugar onde uma informação passa a existir duas vezes. Fora do conjunto, e po
 dentro dele: `docs/adr/` (cada ADR vira uma linha de `DECISIONS.md`), `CONTEXT.md` e glossário
 solto (seção "Linguagem do domínio" de `ARCHITECTURE.md`, `DECISIONS.md` #118),
 `<projeto>-threat-model.md` na raiz (§2 de `SECURITY.md`), `LESSONS.md` e `.notebook/` (lição vira
-regra no upstream ou some; estado vai para `MEMORY.md`).
+regra no upstream ou some; estado vai para `MEMORY.md`), `docs/plans/` (plano é `TASKS.md` ou
+`.specs/features/<f>/`). Arquivo ou pasta de `docs/` fora do conjunto é acusado pelo `--check`
+(`docs-sobra:`, uma linha por arquivo ou pasta; `docsProblems` em `scripts/sync-to-project.mjs`, que lê o
+conjunto de `_templates/docs/`).
 
 `docs/` não descreve peça do kit (`components/common/` e o resto que vem de `_templates/code/`): cita a
 peça pelo nome e aponta para o `KIT` do upstream, porque a peça é o mesmo arquivo em todo projeto e a
@@ -64,7 +67,10 @@ descrição local envelheceria sozinha (`DECISIONS.md` #343).
 **"O que a plataforma faz e o repositório não"** mora em `ARCHITECTURE.md` §9.1: comando de
 migration do deploy (`migration:run --force`; no Coolify, o *Post-deployment command*, `tooling.md` §8.2), variável que só existe no painel (`COOKIE_DOMAIN`), segundo
 serviço (worker de fila), regra de proxy (gzip sem `text/event-stream`), cron do orquestrador (o
-comando, o horário e o recurso que o roda, `DECISIONS.md` #351), o campo de healthcheck do painel
+comando, o horário e o recurso que o roda, `DECISIONS.md` #351; todo comando de `SCHEDULED_COMMANDS` aparece
+ali com cron e timeout, e `node scripts/scheduled-tasks.mjs <projeto> --check`, do upstream, compara a lista
+com a seção e sai 1 com `scheduled-missing:` ou `scheduled-diverge:`, `DECISIONS.md` #1149), o campo de
+healthcheck do painel
 vazio porque vale o da imagem (`tooling.md` §8.3), CORS do bucket (com `ETag` exposto, `backend.md` §5.4). É o que se perde quando só o `CLAUDE.md` sabia.
 
 ## 2. Nome e idioma
@@ -114,14 +120,16 @@ No **mesmo commit** da mudança que motivou, nunca num "commit de docs" depois:
 
 - Terminou ou começou tarefa → status em `TASKS.md`.
 - Fim de sessão → `MEMORY.md` ("Parou em", "Próximos passos"). Uma sessão que não atualiza a
-  memória obriga a próxima a redescobrir tudo.
+  memória obriga a próxima a redescobrir tudo. "Parou em" tem só o estado da última sessão (até ~20
+  linhas); o histórico vai ao `CHANGELOG.md` (o `--check` avisa `memory-longo:` quando a seção passa de 20
+  linhas não vazias, sem reprovar; `memoryNotes` em `scripts/sync-to-project.mjs`).
 - Correção do dono → linha em `MEMORY.md` ("Lições"), na hora, não no fim da sessão
   (`AGENTS.md`, "Modo de trabalho").
 - Variável de ambiente nova → `ENV.md` **e** `.env.example` juntos (`backend.md` §6).
 - Decisão tomada → linha nova em `DECISIONS.md`, com o custo aceito.
 - Fluxo ou tela nova → `USER-FLOWS.md`.
-- Componente de domínio novo em `components/common/` ou variante nova → `DESIGN.md` §7 (Componentes);
-  peça do kit só é citada (§1).
+- Componente de domínio novo em `components/<domínio>/` ou variante nova → `DESIGN.md` §7 (Componentes);
+  peça do kit (a única que mora em `components/common/`, `frontend.md` §1.1) só é citada (§1).
 - Rota pública nova, integração, upload ou papel novo → modelo de ameaças (`SECURITY.md` §2).
 - Rota nova ou valor novo de enum → linha na matriz de `TEST-PLAN.md`.
 - Passo manual de deploy ou configuração que só existe no painel → `ARCHITECTURE.md` §9.1.

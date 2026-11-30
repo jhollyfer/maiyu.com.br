@@ -1,6 +1,6 @@
 # Índice de documentação
 
-Referência anotada de 2770 páginas de documentação, distribuídas em 74 bibliotecas. As regras da
+Referência anotada de 2788 páginas de documentação, distribuídas em 76 bibliotecas. As regras da
 casa — o que fazer com elas — ficam em [`_standards/`](_standards/), e vencem o código existente.
 
 O Fastify é a única biblioteca com **dois** arquivos, e o motivo é que são duas perguntas: como o
@@ -25,7 +25,17 @@ Cada biblioteca tem um arquivo próprio em `_doc-lib/`. Dentro dele, o cabeçalh
 - **Para que serve** o que ela ensina.
 - **Quando usar**, ou seja, o gatilho concreto que faz valer a pena abrir.
 
-O objetivo é escolher o link certo sem visitar os outros 2737.
+O objetivo é escolher o link certo sem visitar os outros 2755.
+
+**Decisões com id e regra.** A seção "Decisões que a doc impõe" de cada arquivo numera as balas
+(`` `zod#15` ``), e o id é o que se cita no commit e no PR junto da entrada e da URL. Logo abaixo do
+parágrafo de abertura, um bloco ` ```doclib ` (JSON) traz as decisões que um checador de texto confere:
+`packages` liga a lib ao app, e cada regra tem `id`, `kind` (`import-banned`, `pattern-banned`,
+`pattern-required`, `dep-banned`, `dep-version`, `json`, `config-pattern`), `severity` e o par `bad`/`good`
+que o validador do upstream exige; `covered` marca a que o `pattern:check` ou o ESLint já cobra. O kit as
+cobra pelo `doclib:check` e pelo `maiyu-guard` (`_standards/tooling.md` §11, `DECISIONS.md` #1080).
+Primeiro lote com id e bloco: adonisjs, base-ui, lucid, paraglide, playwright, react-hook-form, shadcn,
+tailwindcss, tanstack-query, tanstack-router, tanstack-start, vinejs e zod.
 
 ---
 
@@ -56,6 +66,8 @@ O objetivo é escolher o link certo sem visitar os outros 2737.
 | **@poppinss/ts-exec** | [`_doc-lib/ts-exec.md`](_doc-lib/ts-exec.md) | Loader de TypeScript do Adonis 7 (bin/, testes) | 6 |
 | **proxy-addr** | [`_doc-lib/proxy-addr.md`](_doc-lib/proxy-addr.md) | Formato do TRUSTED_PROXIES (endereço, CIDR, loopback/linklocal/uniquelocal) | 3 |
 | **gray-matter** | [`_doc-lib/gray-matter.md`](_doc-lib/gray-matter.md) | Frontmatter de Markdown na importação (engine JS desligada) | 6 |
+| **Asaas** | [`_doc-lib/asaas.md`](_doc-lib/asaas.md) | Gateway de pagamento: Pix com split, subconta, estorno e webhook (bloco `asaas`; páginas a conferir) | 12 |
+| **sharp** | [`_doc-lib/sharp.md`](_doc-lib/sharp.md) | Imagem enviada: teto de pixels, orientação, redução, WebP sem EXIF/GPS | 6 |
 
 AdonisJS e Fastify ocupam a **mesma camada** e não se somam: um projeto tem um ou o outro. Lucid e
 FlyDrive não dependem dessa escolha, e o frontend inteiro menos ainda; o schema depende (VineJS no
@@ -242,7 +254,7 @@ formato passou a ser garantido por quem não segura o dado.
 
 ## Ordem de leitura sugerida
 
-Para quem está começando na stack e não quer ler 2770 páginas:
+Para quem está começando na stack e não quer ler 2788 páginas:
 
 **Backend**: `adonisjs` (folder-structure, http-context, routing, dependency-injection),
 `vinejs` (schema_101, html_forms_and_surprises, types/object) e `lucid` (models, migrations,

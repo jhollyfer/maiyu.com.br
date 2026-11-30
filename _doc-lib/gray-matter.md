@@ -49,15 +49,24 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com `gray-matter`: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["gray-matter"],
+  "rules": [
+    {"id":"gray-matter#3","kind":"pattern-banned","files":"**/*.{ts,tsx,js,mjs}","when":"['\"]gray-matter['\"]","regex":"\\b(?:delims|parsers)\\s*:|,\\s*\\{\\s*lang\\s*:","fix":"language, delimiters e engines","bad":"import matter from 'gray-matter'\nmatter(source, { lang: 'toml', delims: '~~~' })","good":"import matter from 'gray-matter'\nmatter(source, { language: 'toml', delimiters: '~~~' })","severity":"warn"}
+  ]
+}
+```
+
 ### Engine e segurança
 
-- **Desligue a engine JavaScript (`engines.js` e `engines.javascript`) quando o arquivo não é escrito pelo time.** A doc diz que JavaScript vem ligado por padrão e que a linguagem é detectada pelo que vem depois do primeiro delimitador, e a engine padrão faz `eval` do bloco (`lib/engines.js`): um `---js` executa código no processo que importa (conferido contra 4.0.3, e só sobrescrever `js` deixa `---javascript` passar). [`#README/optionsengines`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#optionsengines), [`#README/optionslanguage`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#optionslanguage), [fonte](https://raw.githubusercontent.com/jonschlinkert/gray-matter/master/lib/engines.js)
-- **Linguagem fora de YAML, JSON e JavaScript entra por `engines`, como função de parse ou objeto `{ parse, stringify }`.** É o formato de engine que a doc define; sem ela, a linguagem detectada não está registrada e a leitura falha. [`#README/optionsengines`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#optionsengines)
+- **Desligue a engine JavaScript (`engines.js` e `engines.javascript`) quando o arquivo não é escrito pelo time.** A doc diz que JavaScript vem ligado por padrão e que a linguagem é detectada pelo que vem depois do primeiro delimitador, e a engine padrão faz `eval` do bloco (`lib/engines.js`): um `---js` executa código no processo que importa (conferido contra 4.0.3, e só sobrescrever `js` deixa `---javascript` passar). [`#README/optionsengines`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#optionsengines), [`#README/optionslanguage`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#optionslanguage), [fonte](https://raw.githubusercontent.com/jonschlinkert/gray-matter/master/lib/engines.js) `gray-matter#1`
+- **Linguagem fora de YAML, JSON e JavaScript entra por `engines`, como função de parse ou objeto `{ parse, stringify }`.** É o formato de engine que a doc define; sem ela, a linguagem detectada não está registrada e a leitura falha. [`#README/optionsengines`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#optionsengines) `gray-matter#2`
 
 ### Opções
 
-- **Use `language`, `delimiters` e `engines`; nunca `lang`, `delims` nem `parsers`.** As três antigas estão depreciadas na doc em favor das novas. [`#README/deprecated-options`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#deprecated-options)
-- **Front matter vazio se confere por `isEmpty`, não por `data` vazio.** A doc separa o caso "só espaço ou comentário" em `empty` e `isEmpty`. [`#README/returned-object`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#returned-object)
+- **Use `language`, `delimiters` e `engines`; nunca `lang`, `delims` nem `parsers`.** As três antigas estão depreciadas na doc em favor das novas. [`#README/deprecated-options`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#deprecated-options) `gray-matter#3`
+- **Front matter vazio se confere por `isEmpty`, não por `data` vazio.** A doc separa o caso "só espaço ou comentário" em `empty` e `isEmpty`. [`#README/returned-object`](https://github.com/jonschlinkert/gray-matter/blob/master/README.md#returned-object) `gray-matter#4`
 
 ---
 

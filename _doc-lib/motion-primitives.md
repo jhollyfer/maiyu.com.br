@@ -28,15 +28,15 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 
 ### Instalação e licença
 
-- **Instalação: Tailwind, `motion`, helper `cn`, `lucide-react`, e depois `npx motion-primitives@latest add <nome>`.** [`#docs/installation`](https://motion-primitives.com/docs/installation)
-- **Projeto em beta**: "novos componentes e mudanças significativas de código são esperados"; o arquivo copiado congela a versão, e a atualização é manual. [`#readme`](https://raw.githubusercontent.com/ibelick/motion-primitives/main/README.md)
-- **Licença: o README declara MIT e linka `LICENSE.md`, mas esse arquivo não abre (404).** Sem licença conferida por arquivo, o bloco **não entra** até o dono ou o autor esclarecer; não anote "MIT" no topo por inferência. [`#readme`](https://raw.githubusercontent.com/ibelick/motion-primitives/main/README.md)
+- **Instalação: Tailwind, `motion`, helper `cn`, `lucide-react`, e depois `npx motion-primitives@latest add <nome>`.** [`#docs/installation`](https://motion-primitives.com/docs/installation) `motion-primitives#1`
+- **Projeto em beta**: "novos componentes e mudanças significativas de código são esperados"; o arquivo copiado congela a versão, e a atualização é manual. [`#readme`](https://raw.githubusercontent.com/ibelick/motion-primitives/main/README.md) `motion-primitives#2`
+- **Licença: o README declara MIT e linka `LICENSE.md`, mas esse arquivo não abre (404).** Sem licença conferida por arquivo, o bloco **não entra** até o dono ou o autor esclarecer; não anote "MIT" no topo por inferência. [`#readme`](https://raw.githubusercontent.com/ibelick/motion-primitives/main/README.md) `motion-primitives#3`
 
 ### Conflito com a régua
 
-- **`lucide-react` é pedido na instalação e usado no código** (`X` no `dialog`): troca por Phosphor (`DECISIONS.md` #195); não se instala `lucide-react`.
-- **`motion/react` direto**: envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192).
-- **Componente interativo escrito à mão** (Dialog, Accordion, Toolbar) é desvio da regra #366; o equivalente vem do shadcn sobre Base UI.
+- **`lucide-react` é pedido na instalação e usado no código** (`X` no `dialog`): troca por Phosphor (`DECISIONS.md` #195); não se instala `lucide-react`. `motion-primitives#4`
+- **`motion/react` direto**: envolva em `LazyMotion` `strict` + `m` e `MotionConfig reducedMotion="user"` (`_doc-lib/motion.md`, `DECISIONS.md` #192). `motion-primitives#5`
+- **Componente interativo escrito à mão** (Dialog, Accordion, Toolbar) é desvio da regra #366; o equivalente vem do shadcn sobre Base UI. `motion-primitives#6`
 
 ---
 

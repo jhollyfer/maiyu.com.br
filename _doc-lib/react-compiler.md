@@ -53,33 +53,48 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com React Compiler: projeto segue, e regra de `_standards/` que
 contradiga uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["babel-plugin-react-compiler"],
+  "rules": [
+    {"id":"react-compiler#2","kind":"config-pattern","file":["vite.config.{ts,mts,js,mjs}","vite.*.{ts,mts}"],"regex":"(?:\\breact|viteReact)\\(\\s*\\{[^{}]*\\bbabel\\s*:","fix":"babel({ presets: [reactCompilerPreset()] }) de @rolldown/plugin-babel","bad":"plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } })]","good":"plugins: [react(), babel({ presets: [reactCompilerPreset()] })]","severity":"warn"},
+    {"id":"react-compiler#4","kind":"config-pattern","file":"{.babelrc,.babelrc.json,babel.config.{js,cjs,mjs,json,ts}}","regex":"react-compiler","fix":"as opções vão no babel({ ... }) do vite.config","bad":"{\"plugins\":[\"babel-plugin-react-compiler\"]}","good":"{\"presets\":[\"@babel/preset-env\"]}","severity":"warn"},
+    {"id":"react-compiler#5","kind":"config-pattern","file":["vite.config.{ts,mts,js,mjs}","vite.*.{ts,mts}"],"regex":"\\btarget\\s*:\\s*['\"]1[789]['\"]","fix":"tirar o target (o padrão é '19')","bad":"babel({ presets: [reactCompilerPreset({ target: '18' })] })","good":"babel({ presets: [reactCompilerPreset()] })\nbuild: { target: 'es2023' }","severity":"warn"},
+    {"id":"react-compiler#7","kind":"config-pattern","file":["vite.config.{ts,mts,js,mjs}","vite.*.{ts,mts}"],"regex":"\\bcompilationMode\\s*:\\s*['\"](?!infer['\"])","fix":"tirar a opção (o padrão é 'infer')","bad":"reactCompilerPreset({ compilationMode: 'all' })","good":"reactCompilerPreset({ compilationMode: 'infer' })","severity":"warn"},
+    {"id":"react-compiler#8","kind":"config-pattern","file":["vite.config.{ts,mts,js,mjs}","vite.*.{ts,mts}"],"regex":"\\bpanicThreshold\\s*:\\s*['\"](?!none['\"])","fix":"tirar a opção (o padrão é 'none')","bad":"reactCompilerPreset({ panicThreshold: 'all_errors' })","good":"reactCompilerPreset({ panicThreshold: 'none' })","severity":"warn"},
+    {"id":"react-compiler#12","kind":"pattern-banned","files":"**/*.{ts,tsx}","inStrings":true,"regex":"['\"]use no memo['\"]","fix":"corrigir a causa e tirar a diretiva","bad":"function Chart() {\n  'use no memo'\n  return <canvas />\n}","good":"function Chart() {\n  return <canvas />\n}","severity":"warn"},
+    {"id":"react-compiler#13","kind":"pattern-banned","files":"**/*.{ts,tsx}","inStrings":true,"regex":"['\"]use memo['\"]","fix":"nome em PascalCase (componente) ou com prefixo use (hook)","bad":"function chart() {\n  'use memo'\n  return <canvas />\n}","good":"function Chart() {\n  return <canvas />\n}","severity":"warn"}
+  ]
+}
+```
+
 ### Montagem
 
-- **Instale `babel-plugin-react-compiler` como dependência de desenvolvimento, na última versão.** A página de instalação manda `-D` e `@latest`. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation)
-- **No Vite com `@vitejs/plugin-react` 6 ou mais novo, ligue o compilador por `@rolldown/plugin-babel` com `reactCompilerPreset()`, não pela opção `babel` do plugin do React.** A opção de Babel embutida saiu na 6.0.0. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation)
-- **O compilador roda primeiro na cadeia de Babel.** Ele precisa do código original para analisar; outra transformação antes dele estraga a análise. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation)
-- **As opções da Babel vão no próprio `babel({ ... })`; `babel.config.js` e `.babelrc` não são lidos.** O plugin não carrega arquivo de configuração da Babel. [`#rolldown/plugins/packages/babel`](https://github.com/rolldown/plugins/blob/main/packages/babel/README.md)
-- **Com React 19, não defina `target`.** O padrão é `'19'`, sem runtime extra; `'17'` e `'18'` existem só para versões antigas e pedem `react-compiler-runtime`. [`#reference/react-compiler/target`](https://react.dev/reference/react-compiler/target)
-- **Mantenha a configuração padrão; opção avançada só com necessidade concreta.** A página de configuração diz que o padrão serve para a maioria das aplicações. [`#reference/react-compiler/configuration`](https://react.dev/reference/react-compiler/configuration)
-- **`compilationMode` fica em `'infer'`; `'all'` não.** `'all'` compila toda função de topo, inclusive o que não é React. [`#reference/react-compiler/compilationMode`](https://react.dev/reference/react-compiler/compilationMode)
-- **Build de produção usa `panicThreshold: 'none'` (o padrão).** Componente que não compila é pulado e o build segue; limiar mais estrito só temporário, para achar problema. [`#reference/react-compiler/panicThreshold`](https://react.dev/reference/react-compiler/panicThreshold)
+- **Instale `babel-plugin-react-compiler` como dependência de desenvolvimento, na última versão.** A página de instalação manda `-D` e `@latest`. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation) `react-compiler#1`
+- **No Vite com `@vitejs/plugin-react` 6 ou mais novo, ligue o compilador por `@rolldown/plugin-babel` com `reactCompilerPreset()`, não pela opção `babel` do plugin do React.** A opção de Babel embutida saiu na 6.0.0. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation) `react-compiler#2`
+- **O compilador roda primeiro na cadeia de Babel.** Ele precisa do código original para analisar; outra transformação antes dele estraga a análise. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation) `react-compiler#3`
+- **As opções da Babel vão no próprio `babel({ ... })`; `babel.config.js` e `.babelrc` não são lidos.** O plugin não carrega arquivo de configuração da Babel. [`#rolldown/plugins/packages/babel`](https://github.com/rolldown/plugins/blob/main/packages/babel/README.md) `react-compiler#4`
+- **Com React 19, não defina `target`.** O padrão é `'19'`, sem runtime extra; `'17'` e `'18'` existem só para versões antigas e pedem `react-compiler-runtime`. [`#reference/react-compiler/target`](https://react.dev/reference/react-compiler/target) `react-compiler#5`
+- **Mantenha a configuração padrão; opção avançada só com necessidade concreta.** A página de configuração diz que o padrão serve para a maioria das aplicações. [`#reference/react-compiler/configuration`](https://react.dev/reference/react-compiler/configuration) `react-compiler#6`
+- **`compilationMode` fica em `'infer'`; `'all'` não.** `'all'` compila toda função de topo, inclusive o que não é React. [`#reference/react-compiler/compilationMode`](https://react.dev/reference/react-compiler/compilationMode) `react-compiler#7`
+- **Build de produção usa `panicThreshold: 'none'` (o padrão).** Componente que não compila é pulado e o build segue; limiar mais estrito só temporário, para achar problema. [`#reference/react-compiler/panicThreshold`](https://react.dev/reference/react-compiler/panicThreshold) `react-compiler#8`
 
 ### Memo manual
 
-- **Código novo confia no compilador; `useMemo` e `useCallback` só como válvula de escape para controle preciso (ex.: valor usado como dependência de efeito).** É a recomendação da página de introdução para código novo. [`#learn/react-compiler/introduction`](https://react.dev/learn/react-compiler/introduction)
-- **Memo manual que já existe fica, ou sai só com teste.** Removê-lo pode mudar a saída da compilação. [`#learn/react-compiler/introduction`](https://react.dev/learn/react-compiler/introduction)
-- **Não escreva código que depende de memoização para estar correto (efeito que exige a mesma referência, `===` como cache).** É o caso mais comum de o compilador quebrar a aplicação, porque ele pode memoizar diferente. [`#learn/react-compiler/debugging`](https://react.dev/learn/react-compiler/debugging)
+- **Código novo confia no compilador; `useMemo` e `useCallback` só como válvula de escape para controle preciso (ex.: valor usado como dependência de efeito).** É a recomendação da página de introdução para código novo. [`#learn/react-compiler/introduction`](https://react.dev/learn/react-compiler/introduction) `react-compiler#9`
+- **Memo manual que já existe fica, ou sai só com teste.** Removê-lo pode mudar a saída da compilação. [`#learn/react-compiler/introduction`](https://react.dev/learn/react-compiler/introduction) `react-compiler#10`
+- **Não escreva código que depende de memoização para estar correto (efeito que exige a mesma referência, `===` como cache).** É o caso mais comum de o compilador quebrar a aplicação, porque ele pode memoizar diferente. [`#learn/react-compiler/debugging`](https://react.dev/learn/react-compiler/debugging) `react-compiler#11`
 
 ### Diretivas
 
-- **`"use no memo"` é temporário, para isolar um problema, nunca solução permanente.** A página da diretiva a descreve como ferramenta de depuração, de uso raro. [`#reference/react-compiler/directives/use-no-memo`](https://react.dev/reference/react-compiler/directives/use-no-memo)
-- **Componente ou hook que o modo `infer` não compila se corrige no nome (PascalCase, prefixo `use`), não com `"use memo"`.** A página manda corrigir a convenção de nome em vez de forçar a compilação. [`#reference/react-compiler/directives/use-memo`](https://react.dev/reference/react-compiler/directives/use-memo)
-- **A diretiva é a primeira instrução do corpo da função, com aspas simples ou duplas, grafada exatamente.** Fora disso ela é ignorada sem aviso. [`#reference/react-compiler/directives`](https://react.dev/reference/react-compiler/directives)
+- **`"use no memo"` é temporário, para isolar um problema, nunca solução permanente.** A página da diretiva a descreve como ferramenta de depuração, de uso raro. [`#reference/react-compiler/directives/use-no-memo`](https://react.dev/reference/react-compiler/directives/use-no-memo) `react-compiler#12`
+- **Componente ou hook que o modo `infer` não compila se corrige no nome (PascalCase, prefixo `use`), não com `"use memo"`.** A página manda corrigir a convenção de nome em vez de forçar a compilação. [`#reference/react-compiler/directives/use-memo`](https://react.dev/reference/react-compiler/directives/use-memo) `react-compiler#13`
+- **A diretiva é a primeira instrução do corpo da função, com aspas simples ou duplas, grafada exatamente.** Fora disso ela é ignorada sem aviso. [`#reference/react-compiler/directives`](https://react.dev/reference/react-compiler/directives) `react-compiler#14`
 
 ### Conferência
 
-- **Confirme que o compilador está ligado pelo selo "Memo ✨" no React DevTools ou pelo `react/compiler-runtime` no build.** É a verificação que a página de instalação manda fazer depois de configurar. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation)
-- **Diagnóstico do lint não exige correção imediata.** O compilador já pula o componente com violação e segue otimizando o resto. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation)
+- **Confirme que o compilador está ligado pelo selo "Memo ✨" no React DevTools ou pelo `react/compiler-runtime` no build.** É a verificação que a página de instalação manda fazer depois de configurar. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation) `react-compiler#15`
+- **Diagnóstico do lint não exige correção imediata.** O compilador já pula o componente com violação e segue otimizando o resto. [`#learn/react-compiler/installation`](https://react.dev/learn/react-compiler/installation) `react-compiler#16`
 
 ---
 

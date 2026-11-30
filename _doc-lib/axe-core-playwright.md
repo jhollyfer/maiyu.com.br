@@ -57,20 +57,31 @@ qualquer decisão ou implementação com `@axe-core/playwright`: projeto segue, 
 de onde saiu. As decisões da varredura dentro do teste (esperar o estado da página, fingerprint no
 snapshot, teste manual junto) estão em _doc-lib/playwright.md, "Decisões que a doc impõe".
 
+```doclib
+{
+  "packages": ["@axe-core/playwright"],
+  "rules": [
+    {"id":"axe-core-playwright#2","kind":"pattern-banned","files":"**/*.{ts,tsx}","when":"from ['\"]@axe-core/playwright['\"]","regex":"\\bnew AxeBuilder\\(\\s*\\)","fix":"new AxeBuilder({ page })","bad":"import AxeBuilder from '@axe-core/playwright'\nconst results = await new AxeBuilder().analyze()","good":"import AxeBuilder from '@axe-core/playwright'\nconst results = await new AxeBuilder({ page }).analyze()","severity":"warn"},
+    {"id":"axe-core-playwright#3","kind":"pattern-banned","files":"**/*.{ts,tsx}","when":"from ['\"]@axe-core/playwright['\"]","regex":"\\.(?:include|exclude)\\(\\s*\\[[^\\[\\]\\n]*,\\s*['\"`]","fix":"uma chamada encadeada por seletor","bad":"import AxeBuilder from '@axe-core/playwright'\nconst builder = new AxeBuilder({ page }).exclude(['#mapa', '#chat'])","good":"import AxeBuilder from '@axe-core/playwright'\nconst builder = new AxeBuilder({ page }).exclude('#mapa').exclude('#chat')","severity":"warn"},
+    {"id":"axe-core-playwright#6","kind":"pattern-banned","files":"**/*.{ts,tsx}","when":"from ['\"]@axe-core/playwright['\"]","regex":"\\.setLegacyMode\\(","fix":"tire: o modo legado sai na v5.0","bad":"import AxeBuilder from '@axe-core/playwright'\nconst builder = new AxeBuilder({ page }).setLegacyMode()","good":"import AxeBuilder from '@axe-core/playwright'\nconst builder = new AxeBuilder({ page })","severity":"warn"}
+  ]
+}
+```
+
 ### Versão
 
-- **A versão do `@axe-core/playwright` se lê como a do axe-core embutido, não como SemVer: minor novo é axe-core novo.** O pacote não segue SemVer, e major e minor são os do axe-core que ele usa. [`#packages/playwright/README/getting-started`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#getting-started)
+- **A versão do `@axe-core/playwright` se lê como a do axe-core embutido, não como SemVer: minor novo é axe-core novo.** O pacote não segue SemVer, e major e minor são os do axe-core que ele usa. [`#packages/playwright/README/getting-started`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#getting-started) `axe-core-playwright#1`
 
 ### Montagem
 
-- **`new AxeBuilder({ page })` recebe a `Page` do teste.** O construtor exige a instância do Playwright como primeiro argumento. [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage)
-- **Mais de um seletor em `include` ou `exclude` se passa em chamadas encadeadas, uma por seletor.** Array de seletores com mais de um item não é suportado. [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage)
-- **`options()` não se mistura com `withTags()`, `withRules()` ou `disableRules()` no mesmo builder.** `options()` sobrescreve tudo o que foi configurado antes, inclusive tags e regras, e as chamadas seguintes sobrescrevem as anteriores. [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage)
+- **`new AxeBuilder({ page })` recebe a `Page` do teste.** O construtor exige a instância do Playwright como primeiro argumento. [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage) `axe-core-playwright#2`
+- **Mais de um seletor em `include` ou `exclude` se passa em chamadas encadeadas, uma por seletor.** Array de seletores com mais de um item não é suportado. [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage) `axe-core-playwright#3`
+- **`options()` não se mistura com `withTags()`, `withRules()` ou `disableRules()` no mesmo builder.** `options()` sobrescreve tudo o que foi configurado antes, inclusive tags e regras, e as chamadas seguintes sobrescrevem as anteriores. [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage) `axe-core-playwright#4`
 
 ### Frames e erros
 
-- **O contexto do navegador do teste não liga bloqueio de popup.** Desde a 4.3 o `analyze()` abre uma janela nova no fim da rodada para juntar o resultado, e o bloqueio impede isso. [`#packages/playwright/error-handling`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/error-handling.md)
-- **`setLegacyMode()` não entra.** É último recurso, está depreciado para sair na v5.0 e desliga a checagem de frame de outra origem (o `frame-tested` passa a listar o que ficou sem teste). [`#packages/playwright/error-handling`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/error-handling.md), [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage)
+- **O contexto do navegador do teste não liga bloqueio de popup.** Desde a 4.3 o `analyze()` abre uma janela nova no fim da rodada para juntar o resultado, e o bloqueio impede isso. [`#packages/playwright/error-handling`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/error-handling.md) `axe-core-playwright#5`
+- **`setLegacyMode()` não entra.** É último recurso, está depreciado para sair na v5.0 e desliga a checagem de frame de outra origem (o `frame-tested` passa a listar o que ficou sem teste). [`#packages/playwright/error-handling`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/error-handling.md), [`#packages/playwright/README/axebuilder`](https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/README.md#axebuilder-page-playwrightpage) `axe-core-playwright#6`
 
 ---
 

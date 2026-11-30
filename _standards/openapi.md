@@ -261,6 +261,12 @@ falhar sempre. `apiKey`/`in: cookie` é tipo real da spec OpenAPI 3
 `type: apiKey` com `in: header | query | cookie`); não há `_doc-lib` de OpenAPI/Swagger nesta
 casa, então a citação é direta à spec, não a um doc-lib.
 
+**Quem pode chamar sai em campo próprio da operação**, além da frase do 403 (`DECISIONS.md` #1235):
+`x-permissions` é a lista das permissões que os `can()` da cadeia exigem, todas juntas; `x-owner: true`
+marca a rota só da dona da plataforma (`owner()`); `x-roles` é a lista de papéis, qualquer um deles,
+enquanto houver rota por papel. O `authz:check` lê os três contra o baseline (`backend.md` §10), e o
+`403 ACCESS_DENIED` é deduzido de qualquer um deles, sem o controller declarar.
+
 **Auth opcional sai como `security: [{ cookieAuth: [] }, {}]`.** Não é detalhe: são rotas que se
 comportam diferente com e sem cookie, e omitir o bloco faria o Scalar nunca mandá-lo.
 
@@ -291,6 +297,10 @@ export const RESPONSES: Record<string, FeatureResponse> = {
 }
 ```
 
+O registro aceita **só schema Zod do `shared/`**, nos dois kits: o `ModelResource` sai de `FeatureResponse`
+do kit Fastify, e o `model-resource.ts` deixa de ser ponto de extensão, porque o gerador não lê model
+(peça de kit prevista: lote M2b, junto com o gerador do perfil; `DECISIONS.md` #1182).
+
 O tipo vem anotado, não por `satisfies`: o gerador busca a chave por uma string montada em runtime, e
 o `satisfies` deixaria o tipo literal do objeto, sem assinatura de índice. O esqueleto do kit
 (`_templates/code/backend/app/core/openapi/response.ts`) traz as entradas de `storages/files`; o
@@ -311,21 +321,23 @@ código: `app/core/openapi/types.ts`
 **Quando usar:** só quando houver o que dizer. **Rota sem `docs` sai documentada do mesmo jeito.**
 
 ```ts
-// Fastify: export no módulo do controller
-export const docs = OpenApiDocs.defineDocs({
-  handle: {
-    description: 'Cria uma nova conta de usuário com nome, email e grupo.',
-  },
-});
+// os dois kits: propriedade estática do controller, sem a chave do método
+static docs = OpenApiDocs.defineDocs({ summary: 'Criar usuário', description: 'Cria uma nova conta de usuário com nome, email e grupo.' })
 
-// Adonis: propriedade estática do controller
-static docs = OpenApiDocs.defineDocs({ handle: { description: 'Cria uma nova conta de usuário com nome, email e grupo.' } })
+// só quando a classe tem mais de um handler: chave pelo nome do método
+static docs = OpenApiDocs.defineDocs({ handle: { description: '…' }, export: { description: '…' } })
 ```
 
-A prosa é em pt-BR (`DECISIONS.md` #357).
+A prosa é em pt-BR (`DECISIONS.md` #357). **Uma forma nos dois kits**: `static docs` no controller, com
+`{ summary, description }` direto; a chave do método só entra com mais de um handler na classe. O
+`export const docs` de módulo do kit Fastify migra: `OpenApiDocs.defineDocs` do kit aceita a operação direto
+(`isOperation` diz qual forma veio) e o `pattern:check` reprova o export de módulo no controller (regra
+`docs-module-export`, `DECISIONS.md` #1177). O gerador do perfil Fastify ainda é do projeto e passa a ler
+`static docs` antes de o controller migrar.
 
-É chaveado pelo nome do método porque o adaptador permite mais de uma rota por classe; com uma
-pasta por ação (`architecture.md` §3), a chave é quase sempre `handle`.
+**Lista de valores aceitos** (colunas de ordenação, enum de filtro) entra na `description` lida da tupla do
+`shared/` (`<RECURSO>_SORT_COLUMNS`, `POST_STATUSES`), nunca digitada: a lista digitada envelhece quando a
+tupla muda (`pattern:check`; peça de kit prevista: lote U).
 
 `summary` só quando a ação não está na tabela de resumos derivados (`create`, `show`, `paginate`,
 `update`, `delete`, `bulk-*`…); fora dela a rota cai no fallback `"MÉTODO /caminho"`, e é aí que vale

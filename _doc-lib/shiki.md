@@ -57,32 +57,43 @@ O que as páginas oficiais mandam fazer, lido página a página (`DECISIONS.md` 
 qualquer decisão ou implementação com Shiki: projeto segue, e regra de `_standards/` que contradiga
 uma destas linhas está errada. Cada linha aponta a entrada e a página de onde saiu.
 
+```doclib
+{
+  "packages": ["shiki"],
+  "rules": [
+    {"id":"shiki#2","kind":"import-banned","files":"src/**/*.{ts,tsx}","module":"shiki","fix":"shiki/core com @shikijs/langs/* e @shikijs/themes/* um a um","bad":"import { codeToHtml } from 'shiki'","good":"import { createHighlighterCore } from 'shiki/core'","severity":"warn"},
+    {"id":"shiki#5","kind":"import-banned","module":["@shikijs/langs-precompiled","@shikijs/langs-precompiled/*"],"fix":"@shikijs/langs/<linguagem>","bad":"import ts from '@shikijs/langs-precompiled/typescript'","good":"import ts from '@shikijs/langs/typescript'","severity":"warn"},
+    {"id":"shiki#15","kind":"dep-banned","deps":["@shikijs/compat"],"fix":"a API atual do shiki","bad":"{\"dependencies\":{\"@shikijs/compat\":\"1.29.2\"}}","good":"{\"dependencies\":{\"shiki\":\"4.6.0\"}}","severity":"warn"}
+  ]
+}
+```
+
 ### Montagem
 
-- **Crie o highlighter uma vez e reutilize a instância; chame `dispose()` quando ela não for mais usada.** Criar a instância é caro, e ela não é coletada pelo GC sozinha. [`#guide/best-performance`](https://shiki.style/guide/best-performance)
-- **App web usa o bundle fino (`shiki/core` com `@shikijs/langs/*` e `@shikijs/themes/*` importados um a um), não a entrada `shiki`.** As linguagens e temas da entrada cheia não carregam se não usados, mas somam no tamanho do build do navegador. [`#guide/bundles`](https://shiki.style/guide/bundles)
-- **Liste as linguagens e os temas explicitamente.** A doc diz que é o que dá o melhor desempenho, e no bundle fino só o importado entra no build. [`#guide/install`](https://shiki.style/guide/install)
-- **No navegador, motor JavaScript (`createJavaScriptRegexEngine`); Oniguruma só no Node ou no build, quando tamanho e WASM não importam.** O motor JavaScript dispensa o WASM e sobe mais rápido; o Oniguruma dá a compatibilidade máxima de gramática. [`#guide/regex-engines`](https://shiki.style/guide/regex-engines)
-- **Não use as linguagens pré-compiladas (`@shikijs/langs-precompiled`).** A página avisa que ainda não são suportadas, por um defeito conhecido que afeta muitas linguagens. [`#guide/regex-engines`](https://shiki.style/guide/regex-engines)
-- **Render próprio (fora do `codeToHtml`) parte de `codeToTokens` ou `codeToHast`.** São a estrutura intermediária que a doc oferece para quem monta o HTML. [`#guide/install`](https://shiki.style/guide/install)
-- **Highlighter síncrono (`createHighlighterCoreSync`) recebe temas e linguagens como objeto e um motor explícito; o Oniguruma é resolvido antes.** O motor Oniguruma só nasce de forma assíncrona. [`#guide/sync-usage`](https://shiki.style/guide/sync-usage)
+- **Crie o highlighter uma vez e reutilize a instância; chame `dispose()` quando ela não for mais usada.** Criar a instância é caro, e ela não é coletada pelo GC sozinha. [`#guide/best-performance`](https://shiki.style/guide/best-performance) `shiki#1`
+- **App web usa o bundle fino (`shiki/core` com `@shikijs/langs/*` e `@shikijs/themes/*` importados um a um), não a entrada `shiki`.** As linguagens e temas da entrada cheia não carregam se não usados, mas somam no tamanho do build do navegador. [`#guide/bundles`](https://shiki.style/guide/bundles) `shiki#2`
+- **Liste as linguagens e os temas explicitamente.** A doc diz que é o que dá o melhor desempenho, e no bundle fino só o importado entra no build. [`#guide/install`](https://shiki.style/guide/install) `shiki#3`
+- **No navegador, motor JavaScript (`createJavaScriptRegexEngine`); Oniguruma só no Node ou no build, quando tamanho e WASM não importam.** O motor JavaScript dispensa o WASM e sobe mais rápido; o Oniguruma dá a compatibilidade máxima de gramática. [`#guide/regex-engines`](https://shiki.style/guide/regex-engines) `shiki#4`
+- **Não use as linguagens pré-compiladas (`@shikijs/langs-precompiled`).** A página avisa que ainda não são suportadas, por um defeito conhecido que afeta muitas linguagens. [`#guide/regex-engines`](https://shiki.style/guide/regex-engines) `shiki#5`
+- **Render próprio (fora do `codeToHtml`) parte de `codeToTokens` ou `codeToHast`.** São a estrutura intermediária que a doc oferece para quem monta o HTML. [`#guide/install`](https://shiki.style/guide/install) `shiki#6`
+- **Highlighter síncrono (`createHighlighterCoreSync`) recebe temas e linguagens como objeto e um motor explícito; o Oniguruma é resolvido antes.** O motor Oniguruma só nasce de forma assíncrona. [`#guide/sync-usage`](https://shiki.style/guide/sync-usage) `shiki#7`
 
 ### Tema claro e escuro
 
-- **Dois temas vão em `themes: { light, dark }`, e o CSS do projeto troca para `--shiki-dark` pela classe (`html.dark .shiki`) ou pela media query.** O Shiki só grava as cores do segundo tema em variáveis CSS; sem o CSS a página não reage ao tema. [`#guide/dual-themes`](https://shiki.style/guide/dual-themes)
-- **Para controlar a cor sem `!important`, `defaultColor: false` e as variáveis no CSS do projeto.** Sem cor padrão o HTML sai sem estilo próprio. [`#guide/dual-themes`](https://shiki.style/guide/dual-themes)
-- **Saída de terminal com cor usa a linguagem `ansi`.** É a linguagem especial que a doc oferece para saída de terminal. [`#languages`](https://shiki.style/languages)
+- **Dois temas vão em `themes: { light, dark }`, e o CSS do projeto troca para `--shiki-dark` pela classe (`html.dark .shiki`) ou pela media query.** O Shiki só grava as cores do segundo tema em variáveis CSS; sem o CSS a página não reage ao tema. [`#guide/dual-themes`](https://shiki.style/guide/dual-themes) `shiki#8`
+- **Para controlar a cor sem `!important`, `defaultColor: false` e as variáveis no CSS do projeto.** Sem cor padrão o HTML sai sem estilo próprio. [`#guide/dual-themes`](https://shiki.style/guide/dual-themes) `shiki#9`
+- **Saída de terminal com cor usa a linguagem `ansi`.** É a linguagem especial que a doc oferece para saída de terminal. [`#languages`](https://shiki.style/languages) `shiki#10`
 
 ### Transformers e rehype
 
-- **Os transformers de `@shikijs/transformers` só aplicam classes; o CSS deles é do projeto.** O pacote não traz estilo. [`#packages/transformers`](https://shiki.style/packages/transformers)
-- **Com `@shikijs/rehype` e bundle fino, use `rehypeShikiFromHighlighter` de `@shikijs/rehype/core` com o highlighter do projeto.** O plugin padrão importa o bundle cheio. [`#packages/rehype`](https://shiki.style/packages/rehype)
-- **No `@shikijs/rehype`, não conte com o hook `postprocess`.** Ele só roda quando a saída é string HTML (`codeToHtml`), e o rehype opera sobre HAST. [`#packages/rehype`](https://shiki.style/packages/rehype)
+- **Os transformers de `@shikijs/transformers` só aplicam classes; o CSS deles é do projeto.** O pacote não traz estilo. [`#packages/transformers`](https://shiki.style/packages/transformers) `shiki#11`
+- **Com `@shikijs/rehype` e bundle fino, use `rehypeShikiFromHighlighter` de `@shikijs/rehype/core` com o highlighter do projeto.** O plugin padrão importa o bundle cheio. [`#packages/rehype`](https://shiki.style/packages/rehype) `shiki#12`
+- **No `@shikijs/rehype`, não conte com o hook `postprocess`.** Ele só roda quando a saída é string HTML (`codeToHtml`), e o rehype opera sobre HAST. [`#packages/rehype`](https://shiki.style/packages/rehype) `shiki#13`
 
 ### Versão
 
-- **Shiki 4 exige Node 20 ou mais; da v3 sobe direto para a v4.** A v4 só tirou o Node 18 e as APIs depreciadas. [`#guide/migrate`](https://shiki.style/guide/migrate)
-- **Não use `@shikijs/compat`.** O pacote de compatibilidade da v0 não é mantido desde a v3. [`#guide/compat`](https://shiki.style/guide/compat)
+- **Shiki 4 exige Node 20 ou mais; da v3 sobe direto para a v4.** A v4 só tirou o Node 18 e as APIs depreciadas. [`#guide/migrate`](https://shiki.style/guide/migrate) `shiki#14`
+- **Não use `@shikijs/compat`.** O pacote de compatibilidade da v0 não é mantido desde a v3. [`#guide/compat`](https://shiki.style/guide/compat) `shiki#15`
 
 ---
 
