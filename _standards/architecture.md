@@ -442,6 +442,7 @@ frontend/
     │   │   # [groups] kit, fora de hooks/: `routes/_private/administration/groups/` (a tela de grupos), `components/common/{permission-checklist,user-groups-form}/`,
     │   │   # `integrations/tanstack-query/{queries,mutations}/permission-groups.ts`, `lib/permission-labels.ts` e o ponto de extensão `lib/permission-labels.project.ts` (frontend.md §3.4, #1226 a #1228)
     │   ├── use-filter-draft.ts   # kit: rascunho do painel de filtro do ListShell (frontend.md §2.1)
+    │   ├── use-search-draft.ts   # kit: rascunho da busca, do TableSearchInput e do ListPageSearch (#1255)
     │   ├── use-geolocation.ts  use-locate-city.ts   # kit: posição só no clique, e a cidade mais próxima (frontend.md §3.5)
     │   ├── use-required-context.ts   # kit: o `use` + `throw` de todo contexto de compound (frontend.md §6.1, #905)
     │   ├── use-<recurso>-permission.ts  use-<nome>.ts (+ .test.ts)
