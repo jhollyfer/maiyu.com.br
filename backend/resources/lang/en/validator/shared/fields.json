@@ -1,4 +1,7 @@
 {
+  "projectType": "the project type",
+  "stage": "the project stage",
+  "budget": "the investment range",
   "message": "the message",
   "locale": "the language",
   "website": "the website"

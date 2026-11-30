@@ -9,7 +9,16 @@ import type { Locale } from '../enums/locale.js'
  * `resources/lang/<l>/validator.json` (`shared.messages.<rule>`) of the backend.
  */
 export const PROJECT_RULE_MESSAGES = {
-  'pt-BR': {},
-  es: {},
-  en: {},
+  'pt-BR': {
+    'phone.regex':
+      'Informe um telefone de 8 a 30 caracteres, só com números, espaço, parênteses, hífen e +',
+  },
+  es: {
+    'phone.regex':
+      'Escribe un teléfono de 8 a 30 caracteres, solo con números, espacios, paréntesis, guion y +',
+  },
+  en: {
+    'phone.regex':
+      'Enter a phone of 8 to 30 characters, with only digits, spaces, brackets, hyphens and +',
+  },
 } as const satisfies Record<Locale, Readonly<Record<string, string>>>

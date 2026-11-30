@@ -1,4 +1,12 @@
-import { left, right, type Either, type Locale } from '@maiyu/shared'
+import {
+  left,
+  right,
+  type ContactBudget,
+  type ContactProjectType,
+  type ContactStage,
+  type Either,
+  type Locale,
+} from '@maiyu/shared'
 
 import type { ContactError } from './contact.errors.ts'
 
@@ -10,6 +18,11 @@ export type ContactProps = {
   readonly customerId: string | null
   readonly name: string
   readonly email: string
+  readonly phone: string | null
+  /** Null only on the rows born before the form asked (migration `210`). */
+  readonly projectType: ContactProjectType | null
+  readonly stage: ContactStage | null
+  readonly budget: ContactBudget | null
   readonly message: string
   readonly locale: Locale
   answeredAt: Date | null
@@ -24,6 +37,10 @@ export type ContactCreateInput = {
   readonly customerId: string | null
   readonly name: string
   readonly email: string
+  readonly phone: string | null
+  readonly projectType: ContactProjectType
+  readonly stage: ContactStage
+  readonly budget: ContactBudget
   readonly message: string
   readonly locale: Locale
   readonly now: Date
@@ -48,6 +65,10 @@ export class Contact {
       customerId: input.customerId,
       name: input.name,
       email: input.email,
+      phone: input.phone,
+      projectType: input.projectType,
+      stage: input.stage,
+      budget: input.budget,
       message: input.message,
       locale: input.locale,
       answeredAt: null,

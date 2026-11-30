@@ -10,16 +10,25 @@ import type { Locale } from '../enums/locale.js'
  */
 export const PROJECT_FIELD_LABELS = {
   'pt-BR': {
+    projectType: 'o tipo de projeto',
+    stage: 'o momento do projeto',
+    budget: 'a faixa de investimento',
     message: 'a mensagem',
     locale: 'o idioma',
     website: 'o site',
   },
   es: {
+    projectType: 'el tipo de proyecto',
+    stage: 'la etapa del proyecto',
+    budget: 'el rango de inversión',
     message: 'el mensaje',
     locale: 'el idioma',
     website: 'el sitio',
   },
   en: {
+    projectType: 'the project type',
+    stage: 'the project stage',
+    budget: 'the investment range',
     message: 'the message',
     locale: 'the language',
     website: 'the website',
