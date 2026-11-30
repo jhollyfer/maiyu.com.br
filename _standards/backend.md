@@ -1614,9 +1614,10 @@ papéis, juntos com ` & ` quando há mais de um: tirar o `can()` do grupo muda a
 (`scripts/pattern-check.permission-rules.ts`): rota atrás de `auth()` sem `can()` nem `owner()` na
 cadeia reprova, a menos que esteja em `ANY_ACCOUNT_ROUTES` do `scripts/pattern-check.config.ts`, pelo
 nome do `.as()` e com o motivo (as do kit que qualquer conta chama já estão na regra, em
-`KIT_ANY_ACCOUNT_ROUTES`); e todo slug do catálogo tem rótulo em cada `frontend/messages/<locale>.json`
+`KIT_ANY_ACCOUNT_ROUTES`); e, com a tela de grupos (bloco `groups`, que traz o `lib/permission-labels.ts`),
+todo slug do catálogo tem rótulo em cada `frontend/messages/<locale>.json`
 (`kit_permission_<slug>` para os do kit, que vêm com as mensagens do kit, e `permission_<slug>` para os
-do projeto, em minúsculas). A regra lê `router.<verbo>()`, `router.route()` e `router.resource()`, e a
+do projeto, em minúsculas); sem a tela ninguém lê o rótulo, e o sync poda as chaves (`DECISIONS.md` #1295). A regra lê `router.<verbo>()`, `router.route()` e `router.resource()`, e a
 guarda tem de estar escrita na cadeia: `.use()` com variável ou spread é acusado, porque o texto não
 mostra o que ela traz. `role()`, `staff()`, `platform()` e `customer()` ainda contam como guarda
 na `permission-required` enquanto o projeto migra as rotas dele; deixam de contar quando saírem do kit,
@@ -3243,7 +3244,7 @@ novas:
 | `common-prefix` | `i18n.md` §4 |
 | `public-signup-minimum`, `unknown-signup-validator` | §4.16 (cadastro público só com o mínimo, `DECISIONS.md` #799) |
 | `required-directory`, `action-in-folder` | §1.1 e §1.2 (`DECISIONS.md` #890) |
-| `class-from-path`, `code-500`, `log-tag`, `validator-per-resource` | §3 (nome derivado do caminho) |
+| `class-from-path`, `code-500`, `log-tag`, `validator-per-resource` | §3 (nome derivado do caminho; o job valida o próprio payload em `app/jobs/`, §4.12, `DECISIONS.md` #1295) |
 | `raw-input-in-controller`, `raw-body-spread` | §4.1 (uma forma de ler a entrada) |
 | `use-case-without-response`, `use-case-without-payload`, `throw-in-use-case`, `throw-in-repository` | §4.2 (esqueleto do use-case; o repository "devolve `null` ou lança") |
 | `actor-renamed`, `vine-banned`, `policy-outside-use-case`, `trash-filter` | §4.3, §4.4, §4.6, §4.8 |
@@ -3253,7 +3254,7 @@ novas:
 | `bouncer-required`, `bouncer-required-without-controller` | §4.6 (`BOUNCER_REQUIRED` do projeto e os controllers do kit com policy, `DECISIONS.md` #987) |
 | `actor-as-id`, `local-pagination-constant` | §4.3 (`actor` é o `Actor`, nunca o id) e §4.5 (o padrão de página é o `PAGINATION` do `shared/`), `DECISIONS.md` #988 |
 | `permission-required`, `any-account-without-route` | §4.14 (rota atrás de `auth()` com `can()` ou `owner()`, ou listada em `ANY_ACCOUNT_ROUTES` com o motivo; `scripts/pattern-check.permission-rules.ts`, `DECISIONS.md` #1236) |
-| `permission-catalog-labels` | §4.14 (todo slug do catálogo com rótulo em cada `frontend/messages/<locale>.json`, `DECISIONS.md` #1236) |
+| `permission-catalog-labels` | §4.14 (todo slug do catálogo com rótulo em cada `frontend/messages/<locale>.json`, só com a tela de grupos no projeto, `DECISIONS.md` #1236, #1295) |
 
 **Formato de saída de todo `scripts/<nome>-check.ts`** *(opinião da casa)*: cada achado é
 `{ file, line, rule, section, message }` (`section` = seção do `_standards` violada); a saída
