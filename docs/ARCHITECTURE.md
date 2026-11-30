@@ -211,6 +211,13 @@ _Branch_ `main`, _Build Pack_ `Dockerfile`, _Base Directory_ `/` e _Auto Deploy_
 - Tarefa agendada da API: `node ace contacts:prune`, todo dia, no container da API (_Scheduled Tasks_
   do recurso da API no Coolify). A aplicação não tem agendador interno; sem a tarefa a guarda de 12
   meses do contato (`SECURITY.md` §8) não se cumpre. Rodar duas vezes é inofensivo, e `--dry-run` só conta.
+- Tarefa agendada da API: `node ace storages:prune`, `10 3 * * *`, timeout 300 (a linha de
+  `node scripts/scheduled-tasks.mjs maiyu.com.br`, do upstream): upload abandonado (PENDING) e arquivo
+  confirmado que nenhum registro anexou; a parte multipart enviada segue cobrada no bucket até o abort.
+- Prova do deploy (`_standards/tooling.md` §10.1): `GIT_COMMIT=$SOURCE_COMMIT` nas variáveis de runtime
+  dos **dois** recursos; a API o responde em `GET /version` e o site em `/revision.txt`, e depois do
+  merge `sh scripts/prod-check.sh https://api.maiyu.com.br https://maiyu.com.br "$(git rev-parse origin/main)"`
+  confere os dois. Sem a variável do site a rota responde 404 e a conferência reprova.
 
 ## 10. Escala e limites conhecidos
 
