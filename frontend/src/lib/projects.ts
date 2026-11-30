@@ -37,9 +37,9 @@ export const projects: readonly [Project, ...Project[]] = [
     slug: 'adacaibs',
     title: 'ADACAIBS',
     client: {
-      en: 'Ticuna association, Belém do Solimões',
-      'pt-BR': 'Associação Ticuna, Belém do Solimões',
-      es: 'Asociación Ticuna, Belém do Solimões',
+      en: 'Tikuna association, Belém do Solimões',
+      'pt-BR': 'Associação Tikuna, Belém do Solimões',
+      es: 'Asociación Tikuna, Belém do Solimões',
     },
     summary: {
       en: 'Association management platform for an indigenous community.',
@@ -47,10 +47,10 @@ export const projects: readonly [Project, ...Project[]] = [
       es: 'Plataforma de gestión para una asociación indígena.',
     },
     description: {
-      en: 'An association management platform for the Ticuna association of the Belém do Solimões village. Member registry, document handling, internal reporting and governance tooling, built to be maintained by the community itself.',
+      en: 'An association management platform for the Tikuna association of the Belém do Solimões village. Member registry, document handling, internal reporting and governance tooling, built to be maintained by the community itself.',
       'pt-BR':
-        'Plataforma de gestão para a associação do povo Ticuna da aldeia Belém do Solimões. Cadastro de membros, gestão de documentos, relatórios internos e ferramentas de governança, pensada para ser mantida pela própria comunidade.',
-      es: 'Plataforma de gestión para la asociación del pueblo Ticuna de la aldea Belém do Solimões. Registro de miembros, gestión documental, reportes internos y herramientas de gobernanza, pensada para ser mantenida por la propia comunidad.',
+        'Plataforma de gestão para a associação do povo Tikuna da aldeia Belém do Solimões. Cadastro de membros, gestão de documentos, relatórios internos e ferramentas de governança, pensada para ser mantida pela própria comunidade.',
+      es: 'Plataforma de gestión para la asociación del pueblo Tikuna de la aldea Belém do Solimões. Registro de miembros, gestión documental, reportes internos y herramientas de gobernanza, pensada para ser mantenida por la propia comunidad.',
     },
     image: adacaibsShot,
     focus: 'left center',

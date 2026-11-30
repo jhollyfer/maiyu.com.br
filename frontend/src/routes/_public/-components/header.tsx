@@ -1,4 +1,4 @@
-import { ListIcon, WhatsappLogoIcon } from '@phosphor-icons/react'
+import { ListIcon } from '@phosphor-icons/react'
 import { Link } from '@tanstack/react-router'
 import type * as React from 'react'
 
@@ -8,9 +8,11 @@ import { ThemeToggle } from '#/components/common/theme/theme-toggle'
 import { Button, buttonVariants } from '#/components/ui/button'
 import {
   NavigationMenu,
+  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
+  NavigationMenuTrigger,
 } from '#/components/ui/navigation-menu'
 import {
   Sheet,
@@ -23,10 +25,12 @@ import {
   SheetTrigger,
 } from '#/components/ui/sheet'
 import { cn } from '#/lib/cn'
-import { CALL_URL, SITE_TITLE } from '#/lib/site'
+import { SERVICES } from '#/lib/services'
+import { SITE_TITLE } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
-import { MOBILE_NAVIGATION, NAVIGATION } from './menu'
+import { ServiceLink } from './landing/service-link'
+import { CONTACT_LINK, MOBILE_NAVIGATION, NAVIGATION } from './menu'
 import { navLinkVariants } from './nav-link'
 import { useScrolled } from './use-scrolled'
 
@@ -65,6 +69,33 @@ export function Header(): React.JSX.Element {
           className="hidden flex-none lg:flex lg:pl-10"
         >
           <NavigationMenuList className="gap-1">
+            <NavigationMenuItem>
+              <NavigationMenuTrigger
+                className={cn(
+                  navLinkVariants({ tone: 'bar' }),
+                  'bg-transparent',
+                )}
+              >
+                {m.nav_services()}
+              </NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <ul className="grid w-80 gap-1 p-2">
+                  {SERVICES.map((service) => (
+                    <li key={service.id}>
+                      <NavigationMenuLink
+                        render={<ServiceLink service={service} />}
+                        className="flex-col items-start gap-0.5"
+                      >
+                        <span className="font-medium">{service.name()}</span>
+                        <span className="text-small text-muted-foreground">
+                          {service.summary()}
+                        </span>
+                      </NavigationMenuLink>
+                    </li>
+                  ))}
+                </ul>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
             {NAVIGATION.map((item) => (
               <NavigationMenuItem key={item.to}>
                 <NavigationMenuLink
@@ -83,15 +114,15 @@ export function Header(): React.JSX.Element {
             <LocaleSwitcher className="w-36" />
           </div>
           <ThemeToggle className="hidden size-9 md:inline-flex" />
-          <a
-            href={CALL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(buttonVariants(), 'hidden md:inline-flex')}
+          <Link
+            to={CONTACT_LINK.to}
+            className={cn(
+              buttonVariants({ variant: 'outline' }),
+              'hidden md:inline-flex',
+            )}
           >
-            <WhatsappLogoIcon />
-            {m.nav_get_in_touch()}
-          </a>
+            {CONTACT_LINK.label()}
+          </Link>
           <MobileMenu />
         </div>
       </div>
@@ -140,6 +171,24 @@ function MobileMenu(): React.JSX.Element {
           aria-label={m.a11y_main_nav()}
           className="grid flex-1 auto-rows-min overflow-y-auto"
         >
+          <p className="pt-6 pb-2 text-small font-semibold text-muted-foreground">
+            {m.nav_services()}
+          </p>
+          {SERVICES.map((service) => (
+            <SheetClose
+              key={service.id}
+              nativeButton={false}
+              render={
+                <ServiceLink
+                  service={service}
+                  className="flex min-h-11 items-center border-b border-foreground/[0.08] text-body-lg"
+                >
+                  {service.name()}
+                </ServiceLink>
+              }
+            />
+          ))}
+          <div className="h-4" />
           {MOBILE_NAVIGATION.map((item) => (
             <SheetClose
               key={item.to}
@@ -161,15 +210,6 @@ function MobileMenu(): React.JSX.Element {
             <LocaleSwitcher className="w-36" />
             <ThemeToggle className="size-11" />
           </div>
-          <a
-            href={CALL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ size: 'lg' })}
-          >
-            <WhatsappLogoIcon />
-            {m.nav_get_in_touch()}
-          </a>
         </SheetFooter>
       </SheetContent>
     </Sheet>

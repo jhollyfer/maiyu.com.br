@@ -1,5 +1,12 @@
 import { m } from '#/paraglide/messages'
-import type { ArticleCategory, JobPosition, ProjectStatus } from '@maiyu/shared'
+import type {
+  ArticleCategory,
+  ContactBudget,
+  ContactProjectType,
+  ContactStage,
+  JobPosition,
+  ProjectStatus,
+} from '@maiyu/shared'
 
 /**
  * The labels of each vocabulary value, in the request's language.
@@ -29,3 +36,27 @@ export const ARTICLE_CATEGORY_LABELS = {
   design: () => m.blog_category_design(),
   marketing: () => m.blog_category_marketing(),
 } satisfies Record<ArticleCategory, () => string>
+
+export const CONTACT_PROJECT_TYPE_LABELS = {
+  custom_system: () => m.contact_type_custom_system(),
+  mvp: () => m.contact_type_mvp(),
+  app: () => m.contact_type_app(),
+  integration: () => m.contact_type_integration(),
+  hosting: () => m.contact_type_hosting(),
+  ai: () => m.contact_type_ai(),
+  unsure: () => m.contact_type_unsure(),
+} satisfies Record<ContactProjectType, () => string>
+
+export const CONTACT_STAGE_LABELS = {
+  idea: () => m.contact_stage_idea(),
+  for_organization: () => m.contact_stage_for_organization(),
+  existing_system: () => m.contact_stage_existing_system(),
+} satisfies Record<ContactStage, () => string>
+
+export const CONTACT_BUDGET_LABELS = {
+  up_to_15k: () => m.contact_budget_up_to_15k(),
+  from_15k_to_40k: () => m.contact_budget_from_15k_to_40k(),
+  from_40k_to_100k: () => m.contact_budget_from_40k_to_100k(),
+  over_100k: () => m.contact_budget_over_100k(),
+  unsure: () => m.contact_budget_unsure(),
+} satisfies Record<ContactBudget, () => string>

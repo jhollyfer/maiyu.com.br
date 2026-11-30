@@ -150,3 +150,21 @@ export function projectListJsonLd(
     })),
   }
 }
+
+/**
+ * The FAQ page as `FAQPage`: each question with its accepted answer, the same text the page shows
+ * (the search engine refuses an answer that is not on the page).
+ */
+export function faqPageJsonLd(
+  entries: ReadonlyArray<Readonly<{ question: string; answer: string }>>,
+): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entries.map((entry) => ({
+      '@type': 'Question',
+      name: entry.question,
+      acceptedAnswer: { '@type': 'Answer', text: entry.answer },
+    })),
+  }
+}
