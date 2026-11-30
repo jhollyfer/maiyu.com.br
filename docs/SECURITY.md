@@ -60,9 +60,9 @@ flowchart LR
 
 | Superfície                      | Como chega                                                                     | Fronteira           | Evidência                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------- |
-| páginas SSR                     | `GET` em `/`, `/portfolio`, `/blog`, `/career`, `/contact`                     | internet para o SSR | `frontend/src/routes/_public/`                                |
+| páginas SSR                     | `GET` em `/`, `/portfolio`, `/faq`, `/services/mvp`, `/blog`, `/career`, `/contact` | internet para o SSR | `frontend/src/routes/_public/`                                |
 | filtro do diário                | `?category=`                                                                   | internet para o SSR | `frontend/src/routes/_public/blog/-search.ts`                 |
-| aviso de contato                | sem formulário e sem envio (`DECISIONS.md` #17); só links `mailto:` e WhatsApp | cliente             | `frontend/src/routes/_public/-components/channels-notice.tsx` |
+| formulário de contato           | envia para `POST /storefront/contacts` (`DECISIONS.md` #21); `/career` segue com o aviso sem envio (#17) | cliente para a API  | `frontend/src/routes/_public/-components/contact/contact-form.tsx` |
 | `/health-check`, `/sitemap.xml` | `GET`                                                                          | internet para o SSR | `frontend/src/routes/health-check.ts`                         |
 | sessão do dono                  | `POST /authentication/{sign-in,sign-out,refresh}`                              | internet para a API | `backend/app/features/authentication/sessions`                |
 | anexos                          | `/storages`, só com sessão                                                     | internet para a API | `backend/app/features/storages/files`                         |
@@ -84,7 +84,7 @@ trocado. Médio: indisponibilidade prolongada. Baixo: enumeração de conteúdo 
 
 ### 2.8 Para revisão manual
 
-- Qualquer endpoint novo, incluindo o futuro formulário de contato (`DECISIONS.md` #17), reabre este modelo.
+- Qualquer endpoint novo reabre este modelo. O formulário de contato voltou ao ar em 2026-11-30 (`DECISIONS.md` #21) e pede o telefone, dado pessoal a mais, guardado como digitado e apagado com o resto da linha em 12 meses.
 - Cabeçalhos de segurança: a montagem da CSP tem teste (`frontend/src/lib/security-headers.test.ts`), a aplicação no `server.ts` não; conferir com `curl -sI` depois do deploy (§5).
 
 ## 3. Autenticação e sessão
@@ -107,7 +107,7 @@ Perfis: `ADMINISTRATOR` (o dono) e `MEMBER`, que nenhuma rota cria hoje (`shared
 ## 5. Entrada e saída
 
 - O site não tem formulário nem campo de entrada: a única entrada é o `?category=` do diário, validada pelo schema Zod de `routes/_public/blog/-search.ts`. A API valida a requisição com VineJS (`shared/` e validators do backend).
-- `POST /storefront/contacts` valida na API (nome 1 a 120, e-mail até 254, mensagem 10 a 5000, idioma `pt-BR`, `en` ou `es`), tem o honeypot `website` (preenchido, responde 201 igual ao sucesso e não grava) e limite de 5 envios por hora por IP (429 no sexto). Escrita de outra origem fora de `CORS_ORIGINS` é 403. A rota declara a escrita anônima (`middleware.publicTenant({ access: 'insert' })`): a mensagem nasce no tenant do `singleSlug` de `config/tenant.project.ts`, sem dono (`customer_id` nulo), e sem tenant resolvido a resposta é 404 (slug sem tenant) ou 403 `TENANT_REQUIRED`. O log nunca leva nome, e-mail nem mensagem.
+- `POST /storefront/contacts` valida na API (nome 1 a 120, e-mail até 254, telefone opcional de 8 a 30 caracteres só com dígito, espaço, parêntese, ponto, hífen e `+` (padrão de classe única, sem retrocesso catastrófico), tipo de projeto, momento e faixa de investimento das listas do `shared/`, mensagem 10 a 5000, idioma `pt-BR`, `en` ou `es`), tem o honeypot `website` (preenchido, responde 201 igual ao sucesso e não grava) e limite de 5 envios por hora por IP (429 no sexto). Escrita de outra origem fora de `CORS_ORIGINS` é 403. A rota declara a escrita anônima (`middleware.publicTenant({ access: 'insert' })`): a mensagem nasce no tenant do `singleSlug` de `config/tenant.project.ts`, sem dono (`customer_id` nulo), e sem tenant resolvido a resposta é 404 (slug sem tenant) ou 403 `TENANT_REQUIRED`. O log nunca leva nome, e-mail, telefone nem mensagem.
 - Upload só na API, multipart assinado e com sessão; o site não envia arquivo.
 - Texto de registro é renderizado pelo React, que escapa por padrão; JSON-LD sai de objeto, nunca de string concatenada, e o `jsonLd` do kit escapa `<` como `\u003c` (`_standards/frontend.md` §9.7): sem isso, um `</script>` num campo de registro fecharia a tag antes da hora.
 
@@ -143,7 +143,7 @@ Pendências conhecidas:
 
 | Dado                                                                  | Finalidade                | Base legal                                                                          | Retenção                                             | Exclusão                                                                                                                                   |
 | --------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| nome, e-mail, mensagem e idioma do formulário de contato (`contacts`) | responder a quem escreveu | consentimento do titular, que envia a mensagem pedindo a resposta (LGPD art. 7º, I) | 12 meses a partir de `created_at`, respondido ou não | `DELETE /administrator/contacts/:id` a pedido do titular, e o comando `node ace contacts:prune`, que apaga de vez o que passou de 12 meses |
+| nome, e-mail, telefone (opcional), mensagem, idioma, tipo de projeto, momento e faixa de investimento do formulário de contato (`contacts`) | responder a quem escreveu | consentimento do titular, que envia a mensagem pedindo a resposta (LGPD art. 7º, I) | 12 meses a partir de `created_at`, respondido ou não | `DELETE /administrator/contacts/:id` a pedido do titular, e o comando `node ace contacts:prune`, que apaga de vez o que passou de 12 meses |
 | e-mail, nome e hash da senha do dono, no `users` da API               | acesso do dono            | Não se aplica: dado do operador, não de titular externo                             | enquanto a conta existir                             | arquivar a conta apaga as sessões                                                                                                          |
 
 O expurgo roda como tarefa agendada do Coolify (`ARCHITECTURE.md` §9.1). Não há lixeira: apagar é de vez. A API não envia e-mail ao dono: ele lê a caixa de entrada no painel e responde do próprio e-mail. O contato por e-mail e WhatsApp também acontece fora do site, nos serviços do próprio visitante.

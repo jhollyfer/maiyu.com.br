@@ -6,7 +6,18 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ## [Não lançado]
 
+### Adicionado
+
+- Nova home: a promessa com o botão "Contar o meu projeto", os seis serviços em abas com a tela real de cada um, "Os sistemas que fizemos" com capa e estado, "Como trabalhamos", "Quem somos" com a equipe (Lenny Ramos, CEO; Jhollyfer Rodrigues, CTO; Dimerson e Matheus, trainees), três perguntas e o formulário.
+- O formulário de contato volta ao ar na home, no contato, na FAQ e na página de serviço, e pede telefone (opcional, de qualquer país), tipo de projeto, momento e faixa de investimento.
+- Página de perguntas frequentes, agrupada em Sobre, Processo e prazo, Preço, Código e manutenção e Tecnologia.
+- Página do serviço de MVP, com o problema, o que fazemos, o prazo (em geral até 90 dias), o que entra, o exemplo real e o formulário com o tipo já marcado.
+- Menu "Serviços" no cabeçalho; os serviços sem página ainda levam à aba deles na home.
+
 ### Alterado
+
+- O texto diz "empresa liderada por indígenas, com equipe mista" no lugar de "feita por indígenas", e cita o atendimento também na língua Tikuna. Tikuna passa a ser grafado com k.
+- O contato do cabeçalho vira um botão de contorno que leva à página de contato.
 
 - A cor da barra do navegador no celular passa a ser a do fundo de cada tema (papel claro e verde-escuro), gerada do tema, no lugar de dois valores escritos à mão que não eram os do fundo.
 - Para quem pediu menos movimento, o sistema desliga só o zoom e o deslize de janelas e menus (ficam o fade e as demais transições), em vez de zerar toda animação.

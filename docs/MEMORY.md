@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                               | Progresso     | Status       |
 | ---------- | ---------------------------------------- | ------------- | ------------ |
-| 2026-11-30 | Sync da régua `maiyu-pattern` em 206d62d | 7 de 47 itens | Em andamento |
+| 2026-11-30 | LP de serviços, PR 1 (home, formulário, FAQ, MVP) | PR 1 de 2 | Em andamento |
 
 ## Já feito
 
@@ -18,14 +18,13 @@
 
 ## Parou em
 
-**Sync da régua (2026-11-30), branch `chore/sync-regua-206d62d`, kit em `maiyu-pattern` 1da5a4e, com push e sem PR.** Flags `--com=painel --sem=table --sem=pix --com-backend`.
-Backend: permissões do kit (quatro migrations `170` a `200`, `can()`/`owner()`, administração de contas e de grupos, `/lookup/*`), `GET /version`, `public()` nas rotas abertas, `TenantScope.system` no `contacts:prune` e `asSystemProcess` nos specs do contato, as três migrations do kit que faltavam (`is_default`, `queue_jobs`, `queue_schedules` como `140`, `150`, `160`), `schema.ts` regerado, `ENV` com 38 chaves, otimização de imagem (`sharp` 0.35.5, `image-processing`, `optimize-image.job`).
-Frontend: tema pelo `@custom-variant dark` do kit (o sistema escuro vale sem classe), tokens de papel, `theme-color` gerado, `sitemapResponse`, `PanelShellNotFound`, `GIT_COMMIT` (`/revision.txt`).
-Os defeitos do kit dos dois syncs anteriores foram corrigidos no upstream (PRs #274, #275 e #276); o import de `STAFF_USER_ROLES` em `start/routes.ts` voltou a ser um só.
-`sync --check` zerado; `pnpm check` verde (o hook passou). Unitários: shared 314, backend 1166, frontend 1902.
-Funcional do backend (Postgres 16 na 5440 e MinIO compilado do fonte na 9016, com o `minio-setup.sh` do kit): 729 de 729. E2E do frontend não rodou.
+**LP de serviços, PR 1 (2026-11-30), branch `feat/home-servicos-lp` a partir de `chore/sync-regua-206d62d`, com push e sem PR.**
+Formulário de contato no ar (migration 210: `phone`, `project_type`, `stage`, `budget`; enums no `shared/`), home na proposta C (abas de serviço com tela real, sistemas 3+2, como trabalhamos, quem somos com a equipe, perguntas, formulário), `/faq` agrupada com `FAQPage` e `/services/mvp`. Os outros cinco serviços não têm página ainda: o link leva a `/#servico-<slug>`, que abre a aba. Texto: "liderada por indígenas; equipe mista", atendimento também na língua Tikuna, Tikuna com k.
+Antes, o sync da régua (`chore/sync-regua-206d62d`) segue aguardando PR com o E2E.
 
 ## Próximos passos
+
+00. LP de serviços: abrir o PR 1 com o resultado do funcional, do E2E, dos prints e do axe no corpo; depois o PR 2 com as outras cinco páginas (`hasPage: true` em `lib/services.ts`, o sitemap lê `SERVICE_PAGES`). Levar ao dono: faixas de investimento e modelo de preço (recomendação pendente), caso de integração, sobrenome de Dimerson e Matheus. O formulário grava, mas o painel de contatos (#31) está pausado: até ele voltar, quem lê é o dono pelo banco; agendar o `contacts:prune` antes do deploy.
 
 0. Sync da régua: rodar o E2E e abrir a PR com o resultado no corpo. O dono confere o deploy em duas etapas (`_standards/MIGRATIONS.md`, lote 2 das permissões): o `migration:run` do _Post-deployment_ cria as quatro tabelas; `OWNER` não lê `user_groups`, então a API segue de pé, mas confira o `select` das quatro tabelas antes do primeiro login de quem não é dono. No Coolify: `GIT_COMMIT=$SOURCE_COMMIT` nos dois recursos e, na API, a tarefa `node ace storages:prune` (`10 3 * * *`, 300 s).
    Na retomada: recriar as sub-sessões de backend, frontend e shared em Sonnet 5.5 (create_session com model claude-sonnet-5-5; subagente com model sonnet). A regente planeja e revisa em Opus 5.5 e não escreve código (AGENTS.md, Modo de trabalho, item 0; DECISIONS #228). O contexto está neste MEMORY.md e nos PRs.
