@@ -511,7 +511,7 @@
   "service_ai_offer": "We put AI inside the system the team already uses, to read and edit the data in a conversation, with controlled permissions.",
   "service_ai_example": "In LowCodeJS, an AI chat reads and edits the tables through an MCP server, with its own credential for each table.",
   "service_custom_meta_title": "Custom systems for organisations",
-  "service_mvp_meta_title": "MVP in up to 90 days",
+  "service_mvp_meta_title": "MVP usually within 90 days",
   "service_app_meta_title": "Apps installed from the browser",
   "service_integration_meta_title": "System integration",
   "service_hosting_meta_title": "System hosting and support",
