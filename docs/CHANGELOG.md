@@ -12,7 +12,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 - O formulário de contato volta ao ar na home, no contato, na FAQ e na página de serviço, e pede telefone (opcional, de qualquer país), tipo de projeto, momento e faixa de investimento.
 - Página de perguntas frequentes, agrupada em Sobre, Processo e prazo, Preço, Código e manutenção e Tecnologia.
 - Página do serviço de MVP, com o problema, o que fazemos, o prazo (em geral até 90 dias), o que entra, o exemplo real e o formulário com o tipo já marcado.
-- Menu "Serviços" no cabeçalho; os serviços sem página ainda levam à aba deles na home.
+- Menu "Serviços" no cabeçalho, com uma página para cada serviço: sistemas sob encomenda, MVP, aplicativos, integrações (gateway de pagamento com Pix, cartão de crédito e boleto, IA por MCP e sistemas que conversam com o que a organização já usa), sustentação e hospedagem, e inteligência artificial, cada uma com o problema, o que fazemos, o exemplo real, como trabalhamos, as perguntas e o formulário com o tipo já marcado.
 
 ### Alterado
 

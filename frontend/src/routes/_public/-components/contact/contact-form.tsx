@@ -51,11 +51,6 @@ const FIELDS = [
   'message',
 ] as const
 
-const PROJECT_TYPE_ITEMS = CONTACT_PROJECT_TYPES.map((value) => ({
-  value,
-  label: CONTACT_PROJECT_TYPE_LABELS[value](),
-}))
-
 type ContactFormProps = Readonly<{
   /** The service page marks its own type before the visitor types (`lib/services.ts`). */
   projectType?: ContactProjectType
@@ -68,6 +63,9 @@ type ContactFormProps = Readonly<{
  * `website` is the honeypot: drawn but `inert` and off screen, so no person and no screen reader
  * reaches it, and only a robot that fills every input does. It travels like any field and the
  * backend answers the robot with the same receipt.
+ *
+ * The option labels are read at render, never at module load: a list built once would freeze the
+ * language of the server's first request and the preselected type would hydrate in another one.
  *
  * After the receipt the form gives way to the notice: the message was stored, and saying so is
  * the only honest answer (the old notice said the form was offline, `DECISIONS.md` #17, revised).
@@ -140,7 +138,10 @@ export function ContactForm({
             slot="contact-project-type"
             label={m.contact_form_project_type()}
             placeholder={m.contact_form_choose()}
-            items={PROJECT_TYPE_ITEMS}
+            items={CONTACT_PROJECT_TYPES.map((value) => ({
+              value,
+              label: CONTACT_PROJECT_TYPE_LABELS[value](),
+            }))}
             required
           />
         </AppField>

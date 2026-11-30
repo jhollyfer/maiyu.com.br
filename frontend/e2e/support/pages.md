@@ -13,7 +13,12 @@ escuro, 320 px sem rolagem lateral e alvo de toque de 24 px.
 - /
 - /portfolio
 - /faq
+- /services/custom-systems
 - /services/mvp
+- /services/apps
+- /services/integrations
+- /services/hosting
+- /services/ai
 - /blog
 - /blog/software-que-funciona-com-internet-lenta
 - /career
