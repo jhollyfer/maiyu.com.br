@@ -38,9 +38,9 @@ export type Service = Readonly<{
   /** 3 to 5 questions of the FAQ, the ones this page answers. */
   faq: ReadonlyArray<FaqId>
   /**
-   * Whether `/services/<slug>` exists yet. The MVP page went first (owner, 2026-11-30); the other
-   * five come in the next delivery, and until then every link to them goes to their tab on the
-   * home (`serviceAnchor`), never to an empty `#`.
+   * Whether `/services/<slug>` exists. The MVP page went first and the other five followed (owner,
+   * 2026-11-30); a service still without a page sends every link to its tab on the home
+   * (`serviceAnchor`), never to an empty `#`.
    */
   hasPage: boolean
 }>
@@ -49,8 +49,8 @@ const DESKTOP = { width: 1600, height: 1000, device: 'desktop' } as const
 
 /**
  * The six services, in the order of the home tabs. Each one says only what the owner confirmed
- * (`docs/DECISIONS.md`, LP de serviços): integration has no case to name, so it has no example and
- * no screen; AI has the LowCodeJS fact in text, without a screen.
+ * (`docs/DECISIONS.md`, LP de serviços): integration and AI have the LowCodeJS MCP fact in text,
+ * without a screen; no payment gateway case is named, because there is none to name yet.
  */
 export const SERVICES: readonly [Service, ...Service[]] = [
   {
@@ -64,7 +64,7 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     metaTitle: m.service_custom_meta_title,
     screen: { src: adacaibsScreen, caption: m.screen_adacaibs, ...DESKTOP },
     faq: ['start', 'price', 'code', 'maintenance'],
-    hasPage: false,
+    hasPage: true,
   },
   {
     id: 'mvp',
@@ -96,7 +96,7 @@ export const SERVICES: readonly [Service, ...Service[]] = [
       device: 'mobile',
     },
     faq: ['tech', 'price', 'maintenance'],
-    hasPage: false,
+    hasPage: true,
   },
   {
     id: 'integration',
@@ -105,9 +105,10 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     summary: m.service_integration_summary,
     problem: m.service_integration_problem,
     offer: m.service_integration_offer,
+    example: m.service_integration_example,
     metaTitle: m.service_integration_meta_title,
-    faq: ['tech', 'price', 'maintenance'],
-    hasPage: false,
+    faq: ['ai', 'tech', 'price', 'maintenance'],
+    hasPage: true,
   },
   {
     id: 'hosting',
@@ -120,7 +121,7 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     metaTitle: m.service_hosting_meta_title,
     screen: { src: academyScreen, caption: m.screen_academy, ...DESKTOP },
     faq: ['hosting', 'maintenance', 'code'],
-    hasPage: false,
+    hasPage: true,
   },
   {
     id: 'ai',
@@ -132,7 +133,7 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     example: m.service_ai_example,
     metaTitle: m.service_ai_meta_title,
     faq: ['ai', 'tech', 'price'],
-    hasPage: false,
+    hasPage: true,
   },
 ]
 

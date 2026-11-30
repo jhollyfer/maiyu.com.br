@@ -32,8 +32,8 @@ Dizer, no site, quem é a Maiyu: tríplice fronteira, equipe indígena e origin�
 | 2.2 | Decidir os workflows de `.github/workflows` com o dono ou ajustar o upstream                                                          | Média      | Feita   | cópia do modelo, como nos irmãos (`DECISIONS.md` #6) |
 | 2.3 | Definir o destino do formulário de contato (a candidatura ficou fora)                                                                 | Média      | Feita   | grava em `contacts` com tipo, momento e faixa; `DECISIONS.md` #21 |
 | 2.4 | Redesign editorial: fotografia do lugar, Fraunces nos títulos, cinco produtos no portfólio, diário e carreiras reescritos no contexto | Alta       | Feita   | `DECISIONS.md` #12 e #13                             |
-| 2.5 | LP de serviços, PR 1: home na proposta C, formulário ligado, FAQ e página de MVP (branch `feat/home-servicos-lp`)                    | Alta       | Em andamento | `DECISIONS.md` #20 e #21; aguarda PR e merge do dono |
-| 2.6 | LP de serviços, PR 2: as outras cinco páginas de serviço (sistemas, aplicativos, integrações, hospedagem e IA)                    | Alta       | A fazer | o conteúdo já está em `lib/services.ts`; ligar `hasPage` e o sitemap |
+| 2.5 | LP de serviços, PR 1: home na proposta C, formulário ligado, FAQ e página de MVP (branch `feat/home-servicos-lp`)                    | Alta       | Feita | PR #65; `DECISIONS.md` #20 e #21 |
+| 2.6 | LP de serviços, PR 2: as outras cinco páginas de serviço (sistemas, aplicativos, integrações, hospedagem e IA)                    | Alta       | Em andamento | branch `feat/vitrine-paginas-servico`; aguarda PR e merge do dono |
 
 Checklist da 2.1:
 
