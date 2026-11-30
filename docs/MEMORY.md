@@ -19,7 +19,8 @@
 ## Parou em
 
 **LP de serviços, PR 1 (2026-11-30), branch `feat/home-servicos-lp` a partir de `chore/sync-regua-206d62d`, com push e sem PR.**
-Formulário de contato no ar (migration 210: `phone`, `project_type`, `stage`, `budget`; enums no `shared/`), home na proposta C (abas de serviço com tela real, sistemas 3+2, como trabalhamos, quem somos com a equipe, perguntas, formulário), `/faq` agrupada com `FAQPage` e `/services/mvp`. Os outros cinco serviços não têm página ainda: o link leva a `/#servico-<slug>`, que abre a aba. Texto: "liderada por indígenas; equipe mista", atendimento também na língua Tikuna, Tikuna com k.
+Formulário de contato no ar (migration 210: `phone`, `project_type`, `stage`, `budget`; enums no `shared/`), home na proposta C (abas de serviço com tela real, sistemas 3+2, como trabalhamos, quem somos com a equipe, perguntas, formulário), `/faq` agrupada com `FAQPage` e `/services/mvp`. Os outros cinco serviços não têm página ainda: o link leva a `/#servico-<slug>`, que abre a aba. Texto: "liderada por indígenas; equipe mista", atendimento também na língua Tikuna, Tikuna com k; Jogos Estudantis virou Arena Interclasse.
+Rodada final: check verde, unitários (shared 319, backend 1171, frontend 1907), funcional 730/730, E2E 348/381 na primeira volta (33 do tablet com o rodapé em quatro colunas transbordando a 768 px; corrigido) e 225/225 nos specs afetados, axe sem violação em home, MVP e FAQ nas três línguas.
 Antes, o sync da régua (`chore/sync-regua-206d62d`) segue aguardando PR com o E2E.
 
 ## Próximos passos

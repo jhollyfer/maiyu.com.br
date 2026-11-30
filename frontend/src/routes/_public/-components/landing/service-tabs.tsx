@@ -129,40 +129,47 @@ export function ServiceTabs({
   const value = useOpenService()
 
   return (
-    <Tabs
-      data-slot="service-tabs"
-      value={value.current}
-      onValueChange={value.change}
-      className={cn('gap-8', className)}
-    >
-      {/* The places `/#servico-<slug>` scrolls to; the hash also opens that tab. */}
-      {SERVICES.map((service) => (
-        <span
-          key={service.id}
-          id={serviceAnchor(service)}
-          className="block scroll-mt-24"
-        />
-      ))}
-      <TabsList
-        variant="line"
-        aria-label={m.home_services_title()}
-        className="w-full flex-wrap justify-start gap-x-2 gap-y-3 border-b border-border pb-2 group-data-horizontal/tabs:h-auto"
-      >
+    <>
+      {/*
+        The places `/#servico-<slug>` scrolls to; the hash also opens that tab. Outside the
+        `Tabs`, in a block with no height: inside, each one would take a `gap` of the column.
+      */}
+      <div className="h-0">
         {SERVICES.map((service) => (
-          <TabsTrigger
+          <span
             key={service.id}
-            value={service.id}
-            className="flex-none px-3 py-2.5 text-small"
-          >
-            {service.name()}
-          </TabsTrigger>
+            id={serviceAnchor(service)}
+            className="block scroll-mt-32"
+          />
         ))}
-      </TabsList>
-      {SERVICES.map((service) => (
-        <TabsContent key={service.id} value={service.id}>
-          <ServicePanel service={service} />
-        </TabsContent>
-      ))}
-    </Tabs>
+      </div>
+      <Tabs
+        data-slot="service-tabs"
+        value={value.current}
+        onValueChange={value.change}
+        className={cn('gap-8', className)}
+      >
+        <TabsList
+          variant="line"
+          aria-label={m.home_services_title()}
+          className="w-full flex-wrap justify-start gap-x-2 gap-y-3 border-b border-border pb-2 group-data-horizontal/tabs:h-auto"
+        >
+          {SERVICES.map((service) => (
+            <TabsTrigger
+              key={service.id}
+              value={service.id}
+              className="flex-none px-3 py-2.5 text-small"
+            >
+              {service.name()}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {SERVICES.map((service) => (
+          <TabsContent key={service.id} value={service.id}>
+            <ServicePanel service={service} />
+          </TabsContent>
+        ))}
+      </Tabs>
+    </>
   )
 }

@@ -137,7 +137,7 @@ export const projects: readonly [Project, ...Project[]] = [
   },
   {
     slug: 'interclasse',
-    title: 'Jogos Estudantis',
+    title: 'Arena Interclasse',
     client: {
       en: 'School games, CMEI Cosme Jean',
       'pt-BR': 'Jogos escolares, CMEI Cosme Jean',
