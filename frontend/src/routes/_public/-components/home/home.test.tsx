@@ -76,12 +76,12 @@ describe('Home', () => {
     ).not.toBeNull()
   })
 
-  it('shows the whole team, and says "liderada por indígenas", never "empresa indígena"', () => {
+  it('shows the whole team, and says "liderada por pessoas da região", never "empresa indígena"', () => {
     const container = renderHome()
 
     for (const member of TEAM)
       expect(container.textContent).toContain(member.name)
-    expect(container.textContent).toContain('liderada por indígenas')
+    expect(container.textContent).toContain('liderada por pessoas da região')
     expect(container.textContent).not.toMatch(
       /empresa indígena|equipe indígena/,
     )

@@ -14,23 +14,23 @@ export function ServiceGrid(): React.JSX.Element {
     <section
       data-slot="home-services"
       aria-labelledby="home-services-title"
-      className="border-t border-border py-20 md:py-28"
+      className="py-16 md:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <h2
           id="home-services-title"
-          className="max-w-[24ch] text-h2 text-balance"
+          className="max-w-[24ch] text-h2 font-bold text-balance"
         >
           {m.home_services_title()}
         </h2>
-        <ol className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((service, index) => (
             <li
               key={service.id}
               data-slot="service-item"
-              className="flex flex-col border-t border-foreground pt-5"
+              className="flex flex-col rounded-2xl bg-tint-mint p-7"
             >
-              <span className="text-small font-semibold text-highlight tabular-nums">
+              <span className="text-small font-bold text-highlight tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <h3 className="mt-3 text-h4">{service.name()}</h3>
@@ -39,9 +39,9 @@ export function ServiceGrid(): React.JSX.Element {
               </p>
               <ServiceLink
                 service={service}
-                className="mt-6 inline-flex min-h-11 items-center self-start font-semibold underline underline-offset-4 hover:text-highlight"
+                className="mt-auto inline-flex min-h-11 items-center self-start pt-6 font-semibold text-highlight hover:underline underline-offset-4"
               >
-                {m.home_service_link()}
+                {m.home_service_link()}&nbsp;→
                 <span className="sr-only">: {service.name()}</span>
               </ServiceLink>
             </li>

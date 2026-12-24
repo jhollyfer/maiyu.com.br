@@ -8,7 +8,7 @@ import { m } from '#/paraglide/messages'
 const LEADS = TEAM.filter((member) => member.leads)
 
 /**
- * "Quem somos": who the company is, in the owner's words ("liderada por indígenas; equipe mista",
+ * "Quem somos": who the company is, in the owner's words ("liderada por pessoas da região; equipe mista",
  * never "empresa indígena"), who leads it and the team with photo, name and the role the owner gave.
  */
 export function AboutTeam(): React.JSX.Element {
@@ -16,10 +16,10 @@ export function AboutTeam(): React.JSX.Element {
     <section
       data-slot="home-about"
       aria-labelledby="home-about-title"
-      className="border-t border-border py-20 md:py-28"
+      className="py-16 md:py-24"
     >
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:px-8 lg:grid-cols-12">
-        <h2 id="home-about-title" className="text-h2 lg:col-span-4">
+        <h2 id="home-about-title" className="text-h2 font-bold lg:col-span-4">
           {m.home_about_title()}
         </h2>
         <div className="lg:col-span-8">
@@ -48,7 +48,7 @@ export function AboutTeam(): React.JSX.Element {
                   width={TEAM_PHOTO_SIZE}
                   height={TEAM_PHOTO_SIZE}
                   placement="fold"
-                  className="aspect-square h-auto w-full border border-border object-cover"
+                  className="aspect-square h-auto w-full rounded-2xl border border-border object-cover"
                 />
                 <p className="mt-3 font-semibold">{member.name}</p>
                 <p className="text-small text-muted-foreground">

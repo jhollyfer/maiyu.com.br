@@ -117,7 +117,7 @@ export function Header(): React.JSX.Element {
           <Link
             to={CONTACT_LINK.to}
             className={cn(
-              buttonVariants({ variant: 'outline' }),
+              buttonVariants({ variant: 'default' }),
               'hidden md:inline-flex',
             )}
           >

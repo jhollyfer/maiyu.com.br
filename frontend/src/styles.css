@@ -110,11 +110,13 @@
   --highlight: var(--primary);
   --highlight-bar: var(--primary);
 
-  --tint-mint: var(--secondary);
-  --tint-peach: var(--secondary);
-  --tint-mist: var(--secondary);
-  --tint-lime: var(--secondary);
-  --tint-green: var(--secondary);
+  /* The panels of the page, as ClickSoft's paper and lavender but in the Maiyu's green: `mint` is the
+     soft panel (cards, hero), `green` the stronger one (the contact band). */
+  --tint-mint: oklch(0.972 0.014 150);
+  --tint-peach: var(--tint-mint);
+  --tint-mist: var(--tint-mint);
+  --tint-lime: var(--tint-mint);
+  --tint-green: oklch(0.945 0.035 150);
   --tint-peach-soft: oklch(0.978 0.0027 286.35);
 
   --navy: #01111b;
@@ -212,11 +214,11 @@
     --highlight: var(--primary);
     --highlight-bar: var(--primary);
 
-    --tint-mint: var(--secondary);
-    --tint-peach: var(--secondary);
-    --tint-mist: var(--secondary);
-    --tint-lime: var(--secondary);
-    --tint-green: var(--secondary);
+    --tint-mint: oklch(0.205 0.016 150);
+    --tint-peach: var(--tint-mint);
+    --tint-mist: var(--tint-mint);
+    --tint-lime: var(--tint-mint);
+    --tint-green: oklch(0.235 0.03 150);
     --tint-peach-soft: oklch(0.185 0.0189 259.52);
 
     --urucum: #e0704f;
@@ -590,7 +592,7 @@
   h4,
   h5,
   h6 {
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
 

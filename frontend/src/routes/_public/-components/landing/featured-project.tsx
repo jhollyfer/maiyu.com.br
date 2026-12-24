@@ -1,6 +1,8 @@
 import type * as React from 'react'
 
 import { Picture } from '#/components/common/picture/picture'
+import { buttonVariants } from '#/components/ui/button'
+import { cn } from '#/lib/cn'
 import { localized } from '#/lib/i18n'
 import { featuredProject } from '#/lib/projects'
 import { m } from '#/paraglide/messages'
@@ -40,7 +42,7 @@ export function FeaturedProject(): React.JSX.Element {
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-primary"
+            className={cn(buttonVariants({ size: 'lg' }), 'mt-8')}
           >
             {m.home_project_link()}
             <span className="sr-only">
@@ -56,7 +58,7 @@ export function FeaturedProject(): React.JSX.Element {
             height={927}
             placement="fold"
             style={{ objectPosition: project.focus }}
-            className="aspect-[1863/927] w-full border border-on-navy/20 object-cover"
+            className="aspect-[1863/927] w-full rounded-2xl border border-on-navy/20 object-cover"
           />
         </div>
       </div>

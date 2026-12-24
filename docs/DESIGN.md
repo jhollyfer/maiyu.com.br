@@ -23,8 +23,7 @@ Voz de primeira pessoa do plural, frases curtas e concretas, nome e número reai
   "valores", sem fio decorativo, sem ícone em quadrado ou círculo, sem gradiente, sem `hover:scale` e sem
   animação de entrada. Ficam fora número sem fonte, depoimento, logo de cliente e "saiu na imprensa".
   O que o tema não faz está em §11.
-- **Valores do Maiyu:** fonte do sistema, urucum como acento, raio de 4 px; a lista de apps em linhas com fio de
-  1 px (estrutura, não ornamento).
+- **Valores do Maiyu (`DECISIONS.md` #24, que substitui o raio de 4 px e a superfície plana):** fonte do sistema, o verde do tema como acento, campos no raio de 4 px do tema e 16 a 24 px nos cartões e painéis, botão em pílula de 48 px, painéis em verde bem claro (`--tint-mint`, `--tint-green`), faixa escura para o destaque, títulos em negrito; layout e ritmo de clicksoft.com.br, com a identidade da Maiyu.
 - Modo dominante: Convencer (home), Experiência (portfólio), sem modo de leitura: o diário saiu por ora. Não há tela de operação.
 - Tema: claro e escuro. O `next-themes` escreve a classe `dark` no `<html>` antes da hidratação, com
   `defaultTheme="system"`.
@@ -96,8 +95,7 @@ brilho, sem grão, sem vidro. Sombra só onde o `ui/` a traz para sobrepor (menu
 
 ## 6. Formas
 
-**Regra:** forma reta. **Valor do Maiyu:** `--radius: 0.25rem`, com `--radius-sm` a `--radius-2xl` derivados; sem pílula, sem
-círculo colorido, sem canto de 16 a 20 px. Foto, captura e cartão ficam retos.
+**Regra:** forma arredondada, no padrão da ClickSoft (#24). **Valor do Maiyu:** `--radius: 0.25rem` (campos, fixado pelo teste do kit), cartão em `rounded-2xl` (16 px), painel e seção em `rounded-3xl` (24 px), botão em pílula (`rounded-full`, `lg` com 48 px). Foto e captura dentro de painel ficam com canto arredondado; sem círculo colorido de enfeite.
 
 ## 7. Componentes
 
@@ -250,7 +248,7 @@ Componentes trazidos de fora: Não se aplica: nenhum.
 
 - **Produto:** site institucional de uma consultoria que faz software sob encomenda.
 - **Público:** organizações de qualquer setor, povos e organizações indígenas, e quem quer trabalhar na Maiyu.
-- **Voz:** primeira pessoa do plural, em pt-BR, en e es. A Maiyu é "liderada por indígenas", com "equipe
+- **Voz:** primeira pessoa do plural, em pt-BR, en e es. A Maiyu é "liderada por pessoas da região", com "equipe
   mista"; nunca "empresa indígena" nem "equipe indígena". O atendimento é em quatro línguas (português,
   espanhol, inglês e a língua Tikuna, sempre com k); o site é em três.
 

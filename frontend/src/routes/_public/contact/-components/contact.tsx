@@ -77,11 +77,11 @@ export function Contact(): React.JSX.Element {
         </ul>
       </PageHero>
 
-      <section data-slot="contact-body" className="pb-24 md:pb-32">
+      <section data-slot="contact-body" className="py-12 md:py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-4 md:px-8 lg:grid-cols-12">
-          <ul className="divide-y divide-border border-y border-border lg:col-span-5 lg:self-start">
+          <ul className="grid gap-4 lg:col-span-5 lg:self-start">
             {CHANNELS.map((channel, index) => (
-              <li key={index} className="py-6">
+              <li key={index} className="rounded-2xl bg-tint-mint p-6">
                 <div className="flex items-center gap-2 text-small text-muted-foreground">
                   <channel.icon size={18} aria-hidden="true" />
                   {channel.title()}
@@ -108,8 +108,8 @@ export function Contact(): React.JSX.Element {
             ))}
           </ul>
 
-          <div className="lg:col-span-7">
-            <h2 className="text-h2">{m.contact_form_title()}</h2>
+          <div className="rounded-3xl bg-tint-green p-6 md:p-10 lg:col-span-7">
+            <h2 className="text-h2 font-bold">{m.contact_form_title()}</h2>
             <p className="mt-3 mb-8 max-w-[60ch] text-muted-foreground">
               {m.contact_form_lead()}
             </p>
@@ -118,7 +118,7 @@ export function Contact(): React.JSX.Element {
         </div>
       </section>
 
-      <section className="border-t border-border py-24 md:py-32">
+      <section className="pb-24 md:pb-32">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <Photo
             name="town"

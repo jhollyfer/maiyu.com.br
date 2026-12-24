@@ -13,7 +13,7 @@
 
 A Maiyu fica em Benjamin Constant/AM (Alto Solimões), na tríplice fronteira Brasil, Peru e Colômbia,
 e é a primeira empresa de consultoria e desenvolvimento de software sob demanda dessa região. É
-construída por indígenas e pessoas originárias do território. Quem precisa de software feito com
+construída por pessoas da região. Quem precisa de software feito com
 integridade e inclusão (povos, associações e organizações indígenas, e organizações de qualquer setor)
 não encontra, por perto, uma empresa que fale a língua dessas organizações nem os três idiomas da
 fronteira. O site é a porta de entrada: precisa dizer quem é a Maiyu, o que ela entrega e como falar com ela.
@@ -28,7 +28,7 @@ fronteira. O site é a porta de entrada: precisa dizer quem é a Maiyu, o que el
 
 ## 3. Objetivos
 
-- Posicionar a Maiyu como a primeira empresa de consultoria e desenvolvimento de software sob demanda da tríplice fronteira, feita por indígenas e pessoas originárias da região.
+- Posicionar a Maiyu como a primeira empresa de consultoria e desenvolvimento de software sob demanda da tríplice fronteira, feita por pessoas da região.
 - Atender o visitante em português, inglês e espanhol, com o idioma na URL.
 - Converter a visita em conversa: contato por e-mail, telefone e WhatsApp.
 - Metas numéricas: ver §8.

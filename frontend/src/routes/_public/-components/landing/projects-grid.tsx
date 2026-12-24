@@ -27,10 +27,16 @@ function ProjectCard({
   className?: string
 }): React.JSX.Element {
   return (
-    <li data-slot="project-card" className={cn('flex flex-col', className)}>
+    <li
+      data-slot="project-card"
+      className={cn(
+        'flex flex-col rounded-3xl bg-tint-mint p-4 pb-6',
+        className,
+      )}
+    >
       <AspectRatio
         ratio={1863 / 927}
-        className="overflow-hidden border border-border bg-secondary"
+        className="overflow-hidden rounded-xl bg-secondary"
       >
         <Picture
           src={project.image}
@@ -42,17 +48,17 @@ function ProjectCard({
           className="size-full object-cover"
         />
       </AspectRatio>
-      <h3 className="mt-4 text-h4">{project.title}</h3>
-      <p className="mt-1 max-w-[60ch]">{localized(project.summary)}</p>
-      <p className="mt-2 text-small text-muted-foreground">
+      <h3 className="mt-5 px-2 text-h4 font-bold">{project.title}</h3>
+      <p className="mt-1 max-w-[60ch] px-2">{localized(project.summary)}</p>
+      <p className="mt-2 px-2 text-small text-muted-foreground">
         {localized(project.client)} · {project.year}
       </p>
-      <ProjectStatusBadge status={project.status} className="mt-1" />
+      <ProjectStatusBadge status={project.status} className="mt-1 px-2" />
       <a
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-flex min-h-11 items-center self-start underline underline-offset-4 hover:text-highlight"
+        className="mt-3 inline-flex min-h-11 items-center self-start px-2 font-semibold text-highlight hover:underline underline-offset-4"
       >
         {m.home_project_link()}
         <span className="sr-only">
@@ -71,10 +77,10 @@ export function ProjectsGrid(): React.JSX.Element {
       id={PROJECTS_SECTION_ID}
       data-slot="home-projects"
       aria-labelledby="home-projects-title"
-      className="scroll-mt-24 border-t border-border py-20 md:py-28"
+      className="scroll-mt-24 py-16 md:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <h2 id="home-projects-title" className="text-h2">
+        <h2 id="home-projects-title" className="text-h2 font-bold">
           {m.home_projects_title()}
         </h2>
         <ul className="mt-12 grid gap-x-10 gap-y-14 md:grid-cols-2">

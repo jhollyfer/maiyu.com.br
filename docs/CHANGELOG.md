@@ -18,6 +18,11 @@ Mudanças de Maiyu que quem usa percebe. Formato
 - Home repaginada: topo com duas telas reais de sistemas, os seis serviços numa grade numerada (no lugar das abas), um projeto em destaque numa faixa escura e os outros sistemas em duas colunas. O acento dos títulos e dos links passa a ser o verde do tema.
 - Portfólio, páginas de serviço e contato no mesmo ritmo da home: título na mesma escala, sem animação de entrada nem losango de enfeite, e a página de serviço mostra a tela real no topo, ao lado do texto.
 
+### Alterado
+
+- O texto do site diz "empresa liderada por pessoas da região" no lugar de "liderada por indígenas", nos três idiomas.
+- A vitrine inteira (home, portfólio, serviços e contato) segue a linguagem visual da ClickSoft, com a cara da Maiyu: botões em pílula, cartões e painéis arredondados em verde bem claro, topo em painel, faixa escura para o destaque e formulário num cartão sobre faixa verde.
+
 ### Removido
 
 - As páginas de carreiras, do diário (blog) e de perguntas frequentes, com as perguntas da home e das páginas de serviço, saem do site por ora. O endereço antigo responde 404 e o sitemap não lista mais. Ficam a home, o portfólio, os serviços e o contato.

@@ -28,11 +28,14 @@ export function ContactSection({
       id={CONTACT_SECTION_ID}
       data-slot="contact-section"
       aria-labelledby="contact-section-title"
-      className="scroll-mt-24 border-t border-border py-20 md:py-28"
+      className="scroll-mt-24 bg-tint-green py-16 md:py-24"
     >
       <div className="mx-auto grid max-w-7xl gap-12 px-4 md:px-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <h2 id="contact-section-title" className="text-h2 text-balance">
+          <h2
+            id="contact-section-title"
+            className="text-h2 font-bold text-balance"
+          >
             {m.contact_form_title()}
           </h2>
           <p className="mt-4 max-w-[60ch] text-muted-foreground">
@@ -54,7 +57,7 @@ export function ContactSection({
             </ContactLink>
           </div>
         </div>
-        <div className="lg:col-span-8">
+        <div className="rounded-3xl bg-card p-6 md:p-10 lg:col-span-8">
           <ContactForm projectType={projectType} />
         </div>
       </div>

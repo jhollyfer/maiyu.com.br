@@ -61,9 +61,9 @@ function Block({
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <section data-slot={slot} className="border-t border-border py-16 md:py-20">
+    <section data-slot={slot} className="py-12 md:py-16">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 md:px-8 lg:grid-cols-12">
-        <h2 className="text-h3 lg:col-span-4">{title}</h2>
+        <h2 className="text-h3 font-bold lg:col-span-4">{title}</h2>
         <div className="lg:col-span-8">{children}</div>
       </div>
     </section>
@@ -93,14 +93,14 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
     <>
       <section
         data-slot="service-hero"
-        className="pt-28 pb-16 md:pt-36 md:pb-20"
+        className="px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-16"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="text-small font-semibold text-highlight">
               {m.service_eyebrow()}
             </p>
-            <h1 className="mt-2 max-w-[20ch] text-h2 tracking-tight text-balance md:text-h1">
+            <h1 className="mt-2 max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1">
               {service.name()}
             </h1>
             <p className="mt-6 max-w-[55ch] text-body-lg text-foreground/80">

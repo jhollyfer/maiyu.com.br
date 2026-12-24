@@ -18,8 +18,8 @@ import { ServiceGrid } from '../landing/service-grid'
  */
 /** The first screen takes the width, the second is narrower and sits to the right. */
 const HERO_FRAME = [
-  'h-auto w-full border border-border',
-  'h-auto w-4/5 self-end border border-border',
+  'h-auto w-full rounded-2xl border border-border',
+  'h-auto w-4/5 self-end rounded-2xl border border-border',
 ]
 
 const HERO_SCREENS = SERVICES.flatMap((service) => {
@@ -40,13 +40,13 @@ export function Home(): React.JSX.Element {
       <section
         data-slot="home-hero"
         aria-labelledby="home-hero-title"
-        className="pt-28 pb-20 md:pt-36 md:pb-28"
+        className="px-4 pt-24 pb-16 md:px-8 md:pt-28 md:pb-24"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h1
               id="home-hero-title"
-              className="max-w-[20ch] text-h2 tracking-tight text-balance md:text-h1"
+              className="max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1"
             >
               {m.home_hero_title()}
             </h1>

@@ -19,9 +19,9 @@ export function PageHero({
   children,
 }: PageHeroProps): React.JSX.Element {
   return (
-    <section data-slot="page-hero" className="pt-28 md:pt-36">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <h1 className="max-w-[22ch] text-h2 tracking-tight text-balance md:text-h1">
+    <section data-slot="page-hero" className="px-4 pt-24 md:px-8 md:pt-28">
+      <div className="mx-auto max-w-7xl rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14">
+        <h1 className="max-w-[22ch] text-h2 font-bold tracking-tight text-balance md:text-h1">
           {title}
         </h1>
         {lead && (
@@ -30,10 +30,6 @@ export function PageHero({
           </p>
         )}
         {children && <div className="mt-8">{children}</div>}
-        <span
-          aria-hidden="true"
-          className="trancado mt-12 block w-full md:mt-16"
-        />
       </div>
     </section>
   )

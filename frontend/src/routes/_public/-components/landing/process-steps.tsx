@@ -20,15 +20,15 @@ export function ProcessSteps(): React.JSX.Element {
     <section
       data-slot="process-steps"
       aria-labelledby="process-title"
-      className="border-t border-border py-20 md:py-28"
+      className="py-16 md:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <h2 id="process-title" className="text-h2">
+        <h2 id="process-title" className="text-h2 font-bold">
           {m.process_title()}
         </h2>
-        <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((step, index) => (
-            <li key={index} className="border-t border-foreground pt-4">
+            <li key={index} className="rounded-2xl bg-tint-mint p-5">
               <span className="font-semibold text-highlight tabular-nums">
                 {index + 1}.
               </span>{' '}
