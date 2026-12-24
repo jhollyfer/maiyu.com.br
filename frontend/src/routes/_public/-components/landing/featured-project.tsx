@@ -1,0 +1,65 @@
+import type * as React from 'react'
+
+import { Picture } from '#/components/common/picture/picture'
+import { localized } from '#/lib/i18n'
+import { featuredProject } from '#/lib/projects'
+import { m } from '#/paraglide/messages'
+
+import { ProjectStatusBadge } from '../project-status'
+
+/**
+ * The project that best shows the work, in a full-width band on the night navy: the cover on one
+ * side, the facts (client, year, state, what it solves) on the other. Facts only, taken from
+ * `lib/projects.ts`; nothing here is written for the band.
+ */
+export function FeaturedProject(): React.JSX.Element {
+  const project = featuredProject
+
+  return (
+    <section
+      data-slot="home-featured"
+      aria-labelledby="home-featured-title"
+      className="bg-navy py-20 text-on-navy md:py-28"
+    >
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <p className="text-small text-on-navy/70">
+            {localized(project.client)} · {project.year}
+          </p>
+          <h2 id="home-featured-title" className="mt-3 text-h2 text-balance">
+            {project.title}
+          </h2>
+          <p className="mt-5 max-w-[48ch] text-body-lg text-on-navy/85">
+            {localized(project.summary)}
+          </p>
+          <ProjectStatusBadge
+            status={project.status}
+            className="mt-5 block text-on-navy/70"
+          />
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-primary"
+          >
+            {m.home_project_link()}
+            <span className="sr-only">
+              : {project.title} {m.home_new_tab()}
+            </span>
+          </a>
+        </div>
+        <div className="lg:col-span-7">
+          <Picture
+            src={project.image}
+            alt={m.home_project_shot_alt({ name: project.title })}
+            width={1863}
+            height={927}
+            placement="fold"
+            style={{ objectPosition: project.focus }}
+            className="aspect-[1863/927] w-full border border-on-navy/20 object-cover"
+          />
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,17 +1,37 @@
 import type * as React from 'react'
 
+import { Picture } from '#/components/common/picture/picture'
 import { buttonVariants } from '#/components/ui/button'
+import { SERVICES } from '#/lib/services'
 import { m } from '#/paraglide/messages'
 
 import { CONTACT_SECTION_ID, ContactSection } from '../contact/contact-section'
 import { AboutTeam } from '../landing/about-team'
+import { FeaturedProject } from '../landing/featured-project'
 import { ProcessSteps } from '../landing/process-steps'
 import { PROJECTS_SECTION_ID, ProjectsGrid } from '../landing/projects-grid'
-import { ServiceTabs } from '../landing/service-tabs'
+import { ServiceGrid } from '../landing/service-grid'
+
+/**
+ * Two real screens beside the promise, taken from the services that have one: the 1 px line of the
+ * house as the frame, no drawn laptop or phone (`docs/DESIGN.md` §11).
+ */
+/** The first screen takes the width, the second is narrower and sits to the right. */
+const HERO_FRAME = [
+  'h-auto w-full border border-border',
+  'h-auto w-4/5 self-end border border-border',
+]
+
+const HERO_SCREENS = SERVICES.flatMap((service) => {
+  if (service.screen?.device === 'desktop') return [service.screen]
+
+  return []
+}).slice(0, 2)
 
 /**
  * The home (`docs/DESIGN.md` §1, "vitrine de produto com voz factual"): the promise with one
- * primary button, the six services as tabs with a real screen, the systems we built, how we work,
+ * primary button and two real systems, the six services as a numbered grid, the featured system on
+ * a navy band, the other systems, how we work,
  * who we are and the form. No entrance animation (`frontend.md` §10.5).
  */
 export function Home(): React.JSX.Element {
@@ -22,36 +42,53 @@ export function Home(): React.JSX.Element {
         aria-labelledby="home-hero-title"
         className="pt-28 pb-20 md:pt-36 md:pb-28"
       >
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <h1
-            id="home-hero-title"
-            className="max-w-[22ch] text-h2 tracking-tight text-balance md:text-h1"
-          >
-            {m.home_hero_title()}
-          </h1>
-          <p className="mt-6 max-w-[65ch] text-body-lg text-foreground/80">
-            {m.home_hero_lead()}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a
-              href={'#'.concat(CONTACT_SECTION_ID)}
-              className={buttonVariants({ size: 'lg' })}
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <h1
+              id="home-hero-title"
+              className="max-w-[20ch] text-h2 tracking-tight text-balance md:text-h1"
             >
-              {m.home_hero_cta()}
-            </a>
-            <a
-              href={'#'.concat(PROJECTS_SECTION_ID)}
-              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-highlight"
-            >
-              {m.home_hero_secondary()}
-            </a>
+              {m.home_hero_title()}
+            </h1>
+            <p className="mt-6 max-w-[55ch] text-body-lg text-foreground/80">
+              {m.home_hero_lead()}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a
+                href={'#'.concat(CONTACT_SECTION_ID)}
+                className={buttonVariants({ size: 'lg' })}
+              >
+                {m.home_hero_cta()}
+              </a>
+              <a
+                href={'#'.concat(PROJECTS_SECTION_ID)}
+                className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-highlight"
+              >
+                {m.home_hero_secondary()}
+              </a>
+            </div>
           </div>
-
-          <h2 className="mt-16 text-h4">{m.home_services_title()}</h2>
-          <ServiceTabs className="mt-4" />
+          <div
+            data-slot="home-hero-screens"
+            className="flex flex-col gap-4 lg:col-span-6"
+          >
+            {HERO_SCREENS.map((screen, index) => (
+              <Picture
+                key={screen.src}
+                src={screen.src}
+                alt={screen.caption()}
+                width={screen.width}
+                height={screen.height}
+                placement="lcp"
+                className={HERO_FRAME[index]}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
+      <ServiceGrid />
+      <FeaturedProject />
       <ProjectsGrid />
       <ProcessSteps />
       <AboutTeam />

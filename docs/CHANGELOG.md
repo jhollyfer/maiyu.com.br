@@ -13,6 +13,10 @@ Mudanças de Maiyu que quem usa percebe. Formato
 - Página do serviço de MVP, com o problema, o que fazemos, o prazo (em geral até 90 dias), o que entra, o exemplo real e o formulário com o tipo já marcado.
 - Menu "Serviços" no cabeçalho, com uma página para cada serviço: sistemas sob encomenda, MVP, aplicativos, integrações (gateway de pagamento com Pix, cartão de crédito e boleto, IA por MCP e sistemas que conversam com o que a organização já usa), sustentação e hospedagem, e inteligência artificial, cada uma com o problema, o que fazemos, o exemplo real, como trabalhamos, e o formulário com o tipo já marcado.
 
+### Alterado
+
+- Home repaginada: topo com duas telas reais de sistemas, os seis serviços numa grade numerada (no lugar das abas), um projeto em destaque numa faixa escura e os outros sistemas em duas colunas. O acento dos títulos e dos links passa a ser o verde do tema.
+
 ### Removido
 
 - As páginas de carreiras, do diário (blog) e de perguntas frequentes, com as perguntas da home e das páginas de serviço, saem do site por ora. O endereço antigo responde 404 e o sitemap não lista mais. Ficam a home, o portfólio, os serviços e o contato.

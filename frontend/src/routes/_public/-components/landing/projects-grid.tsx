@@ -4,7 +4,7 @@ import { Picture } from '#/components/common/picture/picture'
 import { AspectRatio } from '#/components/ui/aspect-ratio'
 import { cn } from '#/lib/cn'
 import { localized } from '#/lib/i18n'
-import { projects } from '#/lib/projects'
+import { featuredProject, projects } from '#/lib/projects'
 import type { Project } from '#/lib/projects'
 import { m } from '#/paraglide/messages'
 
@@ -13,14 +13,11 @@ import { ProjectStatusBadge } from '../project-status'
 /** The section the hero's second link scrolls to. */
 export const PROJECTS_SECTION_ID = 'sistemas'
 
-/** 3 + 2: the first row in thirds, the second in halves, so the grid has no empty slot. */
-const CELL = [
-  'lg:col-span-2',
-  'lg:col-span-2',
-  'lg:col-span-2',
-  'lg:col-span-3',
-  'lg:col-span-3',
-]
+/** The second column sits lower, so the rows do not line up like a table. */
+const COLUMN_OFFSET = ['', 'md:mt-16']
+
+/** The featured project has its own band above; the rest go in two columns. */
+const REST = projects.filter((project) => project !== featuredProject)
 
 function ProjectCard({
   project,
@@ -66,7 +63,8 @@ function ProjectCard({
   )
 }
 
-/** "Os sistemas que fizemos": the five live projects with cover and state (`lib/projects.ts`). */
+/** "Os sistemas que fizemos": the other projects with cover and state (`lib/projects.ts`), in two
+ * columns, the second one lower so the rows do not line up like a table. */
 export function ProjectsGrid(): React.JSX.Element {
   return (
     <section
@@ -79,12 +77,12 @@ export function ProjectsGrid(): React.JSX.Element {
         <h2 id="home-projects-title" className="text-h2">
           {m.home_projects_title()}
         </h2>
-        <ul className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-6">
-          {projects.map((project, index) => (
+        <ul className="mt-12 grid gap-x-10 gap-y-14 md:grid-cols-2">
+          {REST.map((project, index) => (
             <ProjectCard
               key={project.slug}
               project={project}
-              className={CELL[index]}
+              className={COLUMN_OFFSET[index % 2]}
             />
           ))}
         </ul>

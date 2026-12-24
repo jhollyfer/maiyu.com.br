@@ -11,8 +11,9 @@
 
 **Direção: vitrine de produto com voz factual** (pedido do dono, 2026-11-30; substitui a #19 "conteúdo
 primeiro", `DECISIONS.md` #20). A home abre pela promessa e por uma tela real de produto, com um botão
-principal ("Contar o meu projeto"); os seis serviços ficam em abas com a tela real de cada um, cada serviço
-tem página própria, e o projeto real é o exemplo. A ordem: topo com abas, "Os sistemas que fizemos" (3+2),
+principal ("Contar o meu projeto"); os seis serviços ficam numa grade numerada 3x2 (sem abas), cada serviço
+tem página própria, e o projeto real é o exemplo. A ordem: topo com duas telas reais, serviços, um projeto em
+destaque numa faixa escura, "Os sistemas que fizemos" em duas colunas (a segunda mais baixa),
 "Como trabalhamos" (5 passos), "Quem somos" com a equipe e o formulário. Carreiras, diário e perguntas saíram por ora (`DECISIONS.md` #22).
 Voz de primeira pessoa do plural, frases curtas e concretas, nome e número reais, e nada é inventado.
 

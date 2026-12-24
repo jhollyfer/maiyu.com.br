@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type * as Router from '@tanstack/react-router'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { projects } from '#/lib/projects'
 import { SERVICES } from '#/lib/services'
 import { TEAM } from '#/lib/team'
-import { m } from '#/paraglide/messages'
 
 import { Home } from './home'
 
@@ -39,7 +38,7 @@ function renderHome(): HTMLElement {
 
 /**
  * The home's order is the page's argument (`docs/DESIGN.md` §1): the promise and the services,
- * then the systems, how we work, who we are, the questions and the form.
+ * then the featured system, the others, how we work, who we are and the form.
  */
 describe('Home', () => {
   it('draws the sections in the order the owner chose', () => {
@@ -51,6 +50,8 @@ describe('Home', () => {
 
     expect(sections).toEqual([
       'home-hero',
+      'home-services',
+      'home-featured',
       'home-projects',
       'process-steps',
       'home-about',
@@ -58,18 +59,21 @@ describe('Home', () => {
     ])
   })
 
-  it('has one tab per service, the MVP open, and one card per system', () => {
+  it('has one numbered item per service, each with a link, and one card per other system', () => {
     const container = renderHome()
 
-    expect(screen.getAllByRole('tab')).toHaveLength(SERVICES.length)
     expect(
-      screen
-        .getByRole('tab', { name: m.service_mvp_name() })
-        .getAttribute('aria-selected'),
-    ).toBe('true')
+      container.querySelectorAll('[data-slot="service-item"]'),
+    ).toHaveLength(SERVICES.length)
+    expect(
+      container.querySelectorAll('[data-slot="service-item"] a'),
+    ).toHaveLength(SERVICES.length)
     expect(
       container.querySelectorAll('[data-slot="project-card"]'),
-    ).toHaveLength(projects.length)
+    ).toHaveLength(projects.length - 1)
+    expect(
+      container.querySelector('[data-slot="home-featured"]'),
+    ).not.toBeNull()
   })
 
   it('shows the whole team, and says "liderada por indígenas", never "empresa indígena"', () => {

@@ -35,6 +35,7 @@ Dizer, no site, quem é a Maiyu: tríplice fronteira, equipe indígena e origin�
 | 2.5 | LP de serviços, PR 1: home na proposta C, formulário ligado, FAQ e página de MVP (branch `feat/home-servicos-lp`)                     | Alta       | Feita        | PR #65; `DECISIONS.md` #20 e #21                                  |
 | 2.6 | LP de serviços, PR 2: as outras cinco páginas de serviço (sistemas, aplicativos, integrações, hospedagem e IA)                        | Alta       | Em andamento | branch `feat/vitrine-paginas-servico`; aguarda PR e merge do dono |
 | 2.7 | Tirar carreiras, diário e perguntas; site só com LP e portfólio por ora (branch `refactor/remove-carreiras-blog-faq`)                 | Alta       | Feita        | `DECISIONS.md` #22                                                |
+| 2.8 | Repaginar a home (referências ClickSoft, Cubos e Netguru); portfólio, serviços e contato no mesmo ritmo                               | Alta       | Em andamento | home feita (`DECISIONS.md` #23); falta o resto                    |
 
 Checklist da 2.1:
 

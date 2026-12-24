@@ -105,11 +105,10 @@
   --sidebar-ring: oklch(0.5093 0.1304 151.46);
 
   /*
-   * The heading highlight. It is the brand cyan darkened: pure #31E1F7 over light
-   * paper has no contrast for text.
+   * The heading highlight: the theme's primary, so it follows light and dark.
    */
-  --highlight: #b5402a;
-  --highlight-bar: #b5402a;
+  --highlight: var(--primary);
+  --highlight-bar: var(--primary);
 
   --tint-mint: var(--secondary);
   --tint-peach: var(--secondary);
@@ -210,8 +209,8 @@
     --sidebar-border: oklch(0.284 0.0091 294.98);
     --sidebar-ring: oklch(0.9061 0.1747 147.3);
 
-    --highlight: #e0704f;
-    --highlight-bar: #e0704f;
+    --highlight: var(--primary);
+    --highlight-bar: var(--primary);
 
     --tint-mint: var(--secondary);
     --tint-peach: var(--secondary);
@@ -600,8 +599,8 @@
   }
 
   ::selection {
-    background: #b5402a;
-    color: #f6f2ea;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 
