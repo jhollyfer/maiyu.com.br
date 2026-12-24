@@ -7,4 +7,4 @@
  * the theme). It is the project's file: the sync creates it when it is missing and never overwrites
  * it (`frontend.md` §6, "Contraste provado", DECISIONS.md #1196).
  */
-export const THEME_COLOR = { light: '#f6f2ea', dark: '#07120e' } as const
+export const THEME_COLOR = { light: '#fafafa', dark: '#08070b' } as const

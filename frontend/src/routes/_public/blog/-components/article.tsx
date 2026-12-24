@@ -2,7 +2,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from '@phosphor-icons/react'
 import { Link, getRouteApi } from '@tanstack/react-router'
 import type * as React from 'react'
 
-import logo from '#/assets/brand/logo.svg'
+import logo from '#/assets/brand/logo-light.svg'
 import { RichText } from '#/components/common/rich-text/rich-text'
 import {
   NotFoundPage,

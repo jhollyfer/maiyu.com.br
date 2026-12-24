@@ -1,7 +1,8 @@
 import { SealCheckIcon } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
 
-import logo from '#/assets/brand/logo.svg'
+import logoDark from '#/assets/brand/logo-dark.svg'
+import logoLight from '#/assets/brand/logo-light.svg'
 import type { BrandLogoSource } from '#/lib/brand-logo'
 
 /**
@@ -23,5 +24,5 @@ export type Brand = Readonly<{ icon: Icon; logo?: BrandLogoSource }>
 
 export const BRAND: Brand = {
   icon: SealCheckIcon,
-  logo,
+  logo: { light: logoLight, dark: logoDark },
 }

@@ -22,6 +22,8 @@
 As seis páginas de serviço no ar (`hasPage: true` em `lib/services.ts`; sitemap por `SERVICE_PAGES`; `pageHead` com breadcrumb), no molde da do MVP, só com fatos do dono. Integrações: gateway de pagamento (Pix, cartão de crédito e boleto), IA por MCP e sistemas que conversam com o que a organização já usa, com o MCP do LowCodeJS como exemplo e sem caso de gateway nomeado. IA e integrações ficam sem tela: não há captura do LowCodeJS.
 O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formulário em produção falha por falta do seed do tenant (com o dono).
 
+**Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Falta: repaginada da LP (referência ClickSoft), em commit à parte.
+
 ## Próximos passos
 
 00. LP de serviços: abrir o PR 2 com E2E, axe e prints no corpo. Levar ao dono: faixas de investimento e modelo de preço (recomendação pendente), captura de tela do LowCodeJS para IA e integrações, sobrenome de Dimerson e Matheus, e o seed do tenant em produção (o formulário falha sem ele). O painel de contatos (#31) está pausado: quem lê é o dono pelo banco; agendar o `contacts:prune`.

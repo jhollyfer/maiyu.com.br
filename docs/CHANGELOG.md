@@ -16,6 +16,8 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Alterado
 
+- Tema novo (verde Maiyu): as cores do claro e do escuro seguem o tema do dono; raio, fonte e sombras ficam como estavam. A ação principal é verde (#0f7a3d no claro com texto branco, 5,4:1; #88ff9a no escuro com texto escuro, 16,1:1).
+- Logo da Maiyu no lugar da anterior: disco na cor primária e marca na cor do texto sobre ela, um arquivo por tema (`logo-light.svg`, `logo-dark.svg`), no cabeçalho, no rodapé, no artigo, no favicon, nos ícones, na imagem de compartilhamento e nos dados estruturados. Quem instalou o site no celular pode precisar remover e instalar de novo para ver o ícone novo, e o navegador pode guardar o favicon antigo por algumas horas.
 - O texto diz "empresa liderada por indígenas, com equipe mista" no lugar de "feita por indígenas", e cita o atendimento também na língua Tikuna. Tikuna passa a ser grafado com k.
 - O contato do cabeçalho vira um botão de contorno que leva à página de contato.
 - O projeto Jogos Estudantis passa a se chamar Arena Interclasse, nas três línguas.

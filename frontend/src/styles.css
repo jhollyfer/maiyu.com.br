@@ -49,38 +49,38 @@
   --radius: 0.25rem;
   color-scheme: light;
 
-  --background: oklch(0.962 0.0115 84.58);
-  --surface: #fffdf8;
-  --foreground: #01111b;
+  --background: oklch(0.9851 0 0);
+  --surface: var(--card);
+  --foreground: oklch(0.1323 0.0096 297.64);
 
-  --card: #fffdf8;
-  --card-foreground: #01111b;
-  --popover: #fffdf8;
-  --popover-foreground: #01111b;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.1323 0.0096 297.64);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.1323 0.0096 297.64);
 
-  --primary: #01111b;
-  --primary-foreground: #f6f2ea;
+  --primary: oklch(0.5093 0.1304 151.46);
+  --primary-foreground: oklch(1 0 0);
 
-  --secondary: #ede6d8;
-  --secondary-foreground: #01111b;
+  --secondary: oklch(0.9557 0.0027 286.35);
+  --secondary-foreground: oklch(0.1323 0.0096 297.64);
   --secondary-hover: color-mix(
     in oklab,
     var(--secondary) 80%,
     var(--foreground)
   );
 
-  --muted: #ede6d8;
-  --muted-foreground: #4a3f36;
+  --muted: oklch(0.9557 0.0027 286.35);
+  --muted-foreground: oklch(0.4746 0.0112 292.53);
 
-  --accent: #ece6d8;
-  --accent-foreground: #01111b;
+  --accent: oklch(0.9557 0.0027 286.35);
+  --accent-foreground: oklch(0.1323 0.0096 297.64);
 
-  --destructive: #d6336c;
-  --destructive-foreground: #ffffff;
+  --destructive: oklch(0.5457 0.1949 26.61);
+  --destructive-foreground: oklch(1 0 0);
 
-  --border: rgba(58, 40, 24, 0.12);
-  --input: rgba(58, 40, 24, 0.2);
-  --ring: #01111b;
+  --border: oklch(0.917 0.0054 286.29);
+  --input: oklch(0.917 0.0054 286.29);
+  --ring: oklch(0.5093 0.1304 151.46);
 
   /* Read by the kit (`success`, `warning`). */
   --success: oklch(0.6 0.15 150);
@@ -90,19 +90,19 @@
   --overlay: rgba(1, 17, 27, 0.4);
 
   /* The registry's `chart` and `sidebar` read these. */
-  --chart-1: #01111b;
-  --chart-2: #b5402a;
-  --chart-3: #4a3f36;
-  --chart-4: #8a7a68;
-  --chart-5: #d6336c;
-  --sidebar: #fffdf8;
-  --sidebar-foreground: #01111b;
-  --sidebar-primary: #01111b;
-  --sidebar-primary-foreground: #f6f2ea;
-  --sidebar-accent: #ede6d8;
-  --sidebar-accent-foreground: #01111b;
-  --sidebar-border: rgba(58, 40, 24, 0.12);
-  --sidebar-ring: #01111b;
+  --chart-1: oklch(0.5093 0.1304 151.46);
+  --chart-2: oklch(0.569 0.2219 264.35);
+  --chart-3: oklch(0.5565 0.209 292.56);
+  --chart-4: oklch(0.5636 0.1879 352.97);
+  --chart-5: oklch(0.5292 0.0942 178.48);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.1323 0.0096 297.64);
+  --sidebar-primary: oklch(0.5093 0.1304 151.46);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.9557 0.0027 286.35);
+  --sidebar-accent-foreground: oklch(0.1323 0.0096 297.64);
+  --sidebar-border: oklch(0.917 0.0054 286.29);
+  --sidebar-ring: oklch(0.5093 0.1304 151.46);
 
   /*
    * The heading highlight. It is the brand cyan darkened: pure #31E1F7 over light
@@ -111,12 +111,12 @@
   --highlight: #b5402a;
   --highlight-bar: #b5402a;
 
-  --tint-mint: #ede6d8;
-  --tint-peach: #ede6d8;
-  --tint-mist: #ede6d8;
-  --tint-lime: #ede6d8;
-  --tint-green: #ede6d8;
-  --tint-peach-soft: #f1ebde;
+  --tint-mint: var(--secondary);
+  --tint-peach: var(--secondary);
+  --tint-mist: var(--secondary);
+  --tint-lime: var(--secondary);
+  --tint-green: var(--secondary);
+  --tint-peach-soft: oklch(0.978 0.0027 286.35);
 
   --navy: #01111b;
   --navy-2: #0b1e2b;
@@ -133,14 +133,14 @@
 
   --shadow-tint: rgba(1, 17, 27, 0.18);
 
-  --badge-neutral: #ede6d8;
-  --badge-neutral-foreground: #01111b;
-  --badge-info: #ede6d8;
-  --badge-info-foreground: #01111b;
-  --badge-success: #ede6d8;
-  --badge-success-foreground: #01111b;
-  --badge-warning: #ede6d8;
-  --badge-warning-foreground: #01111b;
+  --badge-neutral: var(--secondary);
+  --badge-neutral-foreground: var(--foreground);
+  --badge-info: var(--secondary);
+  --badge-info-foreground: var(--foreground);
+  --badge-success: var(--secondary);
+  --badge-success-foreground: var(--foreground);
+  --badge-warning: var(--secondary);
+  --badge-warning-foreground: var(--foreground);
 
   /*
    * The tokens the kit pieces read beyond shadcn, set on the site's editorial palette: the single
@@ -162,33 +162,33 @@
   @variant dark {
     color-scheme: dark;
 
-    --background: oklch(0.1697 0.0186 169.57);
-    --surface: #0e1a15;
-    --foreground: #e8f6ff;
+    --background: oklch(0.1323 0.0096 297.64);
+    --surface: var(--card);
+    --foreground: oklch(1 0 0);
 
-    --card: #0e1a15;
-    --card-foreground: #e8f6ff;
-    --popover: #0e1a15;
-    --popover-foreground: #e8f6ff;
+    --card: oklch(0.2046 0 0);
+    --card-foreground: oklch(1 0 0);
+    --popover: oklch(0.2046 0 0);
+    --popover-foreground: oklch(1 0 0);
 
-    --primary: #f1ece2;
-    --primary-foreground: #07120e;
+    --primary: oklch(0.9061 0.1747 147.3);
+    --primary-foreground: oklch(0.1323 0.0096 297.64);
 
-    --secondary: #14241e;
-    --secondary-foreground: #e8f6ff;
+    --secondary: oklch(0.1627 0.0189 259.52);
+    --secondary-foreground: oklch(1 0 0);
 
-    --muted: #14241e;
-    --muted-foreground: #a6b5aa;
+    --muted: oklch(0.1627 0.0189 259.52);
+    --muted-foreground: oklch(0.7084 0.0087 293.84);
 
-    --accent: #1b2a24;
-    --accent-foreground: #e8f6ff;
+    --accent: oklch(0.1627 0.0189 259.52);
+    --accent-foreground: oklch(1 0 0);
 
-    --destructive: #fb80c1;
-    --destructive-foreground: #01111b;
+    --destructive: oklch(0.7116 0.1812 22.84);
+    --destructive-foreground: oklch(0.1323 0.0096 297.64);
 
-    --border: rgba(232, 246, 255, 0.1);
-    --input: rgba(232, 246, 255, 0.16);
-    --ring: #e8f6ff;
+    --border: oklch(0.284 0.0091 294.98);
+    --input: oklch(0.284 0.0091 294.98);
+    --ring: oklch(0.9061 0.1747 147.3);
 
     --success: oklch(0.7 0.15 150);
     --success-foreground: oklch(0.8 0.15 150);
@@ -196,42 +196,42 @@
     --warning-foreground: oklch(0.85 0.12 85);
     --overlay: rgba(0, 0, 0, 0.6);
 
-    --chart-1: #f1ece2;
-    --chart-2: #e0704f;
-    --chart-3: #a6b5aa;
-    --chart-4: #6f8277;
-    --chart-5: #fb80c1;
-    --sidebar: #0e1a15;
-    --sidebar-foreground: #e8f6ff;
-    --sidebar-primary: #f1ece2;
-    --sidebar-primary-foreground: #07120e;
-    --sidebar-accent: #1b2a24;
-    --sidebar-accent-foreground: #e8f6ff;
-    --sidebar-border: rgba(232, 246, 255, 0.1);
-    --sidebar-ring: #e8f6ff;
+    --chart-1: oklch(0.9061 0.1747 147.3);
+    --chart-2: oklch(0.8355 0.1355 208.09);
+    --chart-3: oklch(0.6846 0.169 295.81);
+    --chart-4: oklch(0.7572 0.1658 348.86);
+    --chart-5: oklch(0.8735 0.1134 179.2);
+    --sidebar: oklch(0.2046 0 0);
+    --sidebar-foreground: oklch(1 0 0);
+    --sidebar-primary: oklch(0.9061 0.1747 147.3);
+    --sidebar-primary-foreground: oklch(0.1323 0.0096 297.64);
+    --sidebar-accent: oklch(0.1627 0.0189 259.52);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(0.284 0.0091 294.98);
+    --sidebar-ring: oklch(0.9061 0.1747 147.3);
 
     --highlight: #e0704f;
     --highlight-bar: #e0704f;
 
-    --tint-mint: #0e1a15;
-    --tint-peach: #0e1a15;
-    --tint-mist: #0e1a15;
-    --tint-lime: #0e1a15;
-    --tint-green: #0e1a15;
-    --tint-peach-soft: #101d17;
+    --tint-mint: var(--secondary);
+    --tint-peach: var(--secondary);
+    --tint-mist: var(--secondary);
+    --tint-lime: var(--secondary);
+    --tint-green: var(--secondary);
+    --tint-peach-soft: oklch(0.185 0.0189 259.52);
 
     --urucum: #e0704f;
 
     --shadow-tint: rgba(0, 0, 0, 0.5);
 
-    --badge-neutral: #14241e;
-    --badge-neutral-foreground: #e8f6ff;
-    --badge-info: #14241e;
-    --badge-info-foreground: #e8f6ff;
-    --badge-success: #14241e;
-    --badge-success-foreground: #e8f6ff;
-    --badge-warning: #14241e;
-    --badge-warning-foreground: #e8f6ff;
+    --badge-neutral: var(--secondary);
+    --badge-neutral-foreground: var(--foreground);
+    --badge-info: var(--secondary);
+    --badge-info-foreground: var(--foreground);
+    --badge-success: var(--secondary);
+    --badge-success-foreground: var(--foreground);
+    --badge-warning: var(--secondary);
+    --badge-warning-foreground: var(--foreground);
 
     --info: var(--foreground);
     --info-foreground: var(--foreground);
