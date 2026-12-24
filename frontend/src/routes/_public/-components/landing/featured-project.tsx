@@ -25,15 +25,31 @@ export function FeaturedProject(): React.JSX.Element {
     >
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <p className="text-small text-on-navy/70">
-            {localized(project.client)} · {project.year}
+          <p className="text-small font-bold tracking-wide text-on-navy uppercase">
+            {m.home_featured_eyebrow()}
           </p>
-          <h2 id="home-featured-title" className="mt-3 text-h2 text-balance">
+          <h2
+            id="home-featured-title"
+            className="mt-3 text-h2 font-bold text-balance"
+          >
             {project.title}
           </h2>
           <p className="mt-5 max-w-[48ch] text-body-lg text-on-navy/85">
             {localized(project.summary)}
           </p>
+          <p className="mt-4 text-small text-on-navy/70">
+            {localized(project.client)} · {project.year}
+          </p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {project.tech.map((tech) => (
+              <li
+                key={tech}
+                className="rounded-full border border-on-navy/25 px-3 py-1 text-small"
+              >
+                {tech}
+              </li>
+            ))}
+          </ul>
           <ProjectStatusBadge
             status={project.status}
             className="mt-5 block text-on-navy/70"
@@ -58,7 +74,7 @@ export function FeaturedProject(): React.JSX.Element {
             height={927}
             placement="fold"
             style={{ objectPosition: project.focus }}
-            className="aspect-[1863/927] w-full rounded-2xl border border-on-navy/20 object-cover"
+            className="aspect-[1863/927] w-full rounded-2xl object-cover shadow-2xl"
           />
         </div>
       </div>

@@ -14,7 +14,7 @@ import { ProjectStatusBadge } from '../project-status'
 export const PROJECTS_SECTION_ID = 'sistemas'
 
 /** The second column sits lower, so the rows do not line up like a table. */
-const COLUMN_OFFSET = ['', 'md:mt-16']
+const COLUMN_OFFSET = ['', '']
 
 /** The featured project has its own band above; the rest go in two columns. */
 const REST = projects.filter((project) => project !== featuredProject)
@@ -30,14 +30,11 @@ function ProjectCard({
     <li
       data-slot="project-card"
       className={cn(
-        'flex flex-col rounded-3xl bg-tint-mint p-4 pb-6',
+        'flex flex-col overflow-hidden rounded-3xl border border-border bg-card pb-6',
         className,
       )}
     >
-      <AspectRatio
-        ratio={1863 / 927}
-        className="overflow-hidden rounded-xl bg-secondary"
-      >
+      <AspectRatio ratio={1863 / 927} className="bg-secondary">
         <Picture
           src={project.image}
           alt={m.home_project_shot_alt({ name: project.title })}
@@ -48,17 +45,17 @@ function ProjectCard({
           className="size-full object-cover"
         />
       </AspectRatio>
-      <h3 className="mt-5 px-2 text-h4 font-bold">{project.title}</h3>
-      <p className="mt-1 max-w-[60ch] px-2">{localized(project.summary)}</p>
-      <p className="mt-2 px-2 text-small text-muted-foreground">
+      <h3 className="mt-5 px-6 text-h4 font-bold">{project.title}</h3>
+      <p className="mt-1 max-w-[60ch] px-6">{localized(project.summary)}</p>
+      <p className="mt-2 px-6 text-small text-muted-foreground">
         {localized(project.client)} · {project.year}
       </p>
-      <ProjectStatusBadge status={project.status} className="mt-1 px-2" />
+      <ProjectStatusBadge status={project.status} className="mt-1 px-6" />
       <a
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-flex min-h-11 items-center self-start px-2 font-semibold text-highlight hover:underline underline-offset-4"
+        className="mt-3 inline-flex min-h-11 items-center self-start px-6 font-semibold text-highlight hover:underline underline-offset-4"
       >
         {m.home_project_link()}
         <span className="sr-only">

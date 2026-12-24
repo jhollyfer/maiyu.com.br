@@ -9,6 +9,7 @@ import { CONTACT_SECTION_ID, ContactSection } from '../contact/contact-section'
 import { AboutTeam } from '../landing/about-team'
 import { FeaturedProject } from '../landing/featured-project'
 import { ProcessSteps } from '../landing/process-steps'
+import { ProjectCarousel } from '../landing/project-carousel'
 import { PROJECTS_SECTION_ID, ProjectsGrid } from '../landing/projects-grid'
 import { ServiceGrid } from '../landing/service-grid'
 import { MarkedTitle } from '../marked-title'
@@ -19,8 +20,8 @@ import { MarkedTitle } from '../marked-title'
  */
 /** The first screen takes the width, the second is narrower and sits to the right. */
 const HERO_FRAME = [
-  'h-auto w-full rounded-2xl border border-border',
-  'h-auto w-4/5 self-end rounded-2xl border border-border',
+  'h-auto w-full rounded-2xl border border-border shadow-2xl lg:absolute lg:top-0 lg:left-0 lg:w-[118%] lg:max-w-none',
+  'h-auto w-full rounded-2xl border border-border shadow-2xl lg:absolute lg:top-52 lg:left-20 lg:w-[110%] lg:max-w-none',
 ]
 
 const HERO_SCREENS = SERVICES.flatMap((service) => {
@@ -43,11 +44,18 @@ export function Home(): React.JSX.Element {
         aria-labelledby="home-hero-title"
         className="px-4 pt-24 pb-16 md:px-8 md:pt-28 md:pb-24"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
+            <p className="flex items-center gap-2 text-small font-semibold text-highlight">
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full bg-primary"
+              />
+              {m.home_hero_eyebrow()}
+            </p>
             <h1
               id="home-hero-title"
-              className="max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1"
+              className="mt-4 max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1"
             >
               <MarkedTitle text={m.home_hero_title()} />
             </h1>
@@ -71,7 +79,7 @@ export function Home(): React.JSX.Element {
           </div>
           <div
             data-slot="home-hero-screens"
-            className="flex flex-col gap-4 lg:col-span-6"
+            className="relative flex flex-col gap-4 lg:col-span-6 lg:-mr-14 lg:-mb-14 lg:h-[34rem]"
           >
             {HERO_SCREENS.map((screen, index) => (
               <Picture
@@ -88,6 +96,7 @@ export function Home(): React.JSX.Element {
         </div>
       </section>
 
+      <ProjectCarousel />
       <ServiceGrid />
       <FeaturedProject />
       <ProjectsGrid />

@@ -23,17 +23,20 @@ export function ServiceGrid(): React.JSX.Element {
         >
           {m.home_services_title()}
         </h2>
-        <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <p className="mt-4 max-w-[60ch] text-body-lg text-muted-foreground">
+          {m.home_services_lead()}
+        </p>
+        <ol className="mt-14 grid gap-x-12 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((service, index) => (
             <li
               key={service.id}
               data-slot="service-item"
-              className="flex flex-col rounded-2xl bg-tint-mint p-7"
+              className="flex flex-col"
             >
               <span className="text-small font-bold text-highlight tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </span>
-              <h3 className="mt-3 text-h4">{service.name()}</h3>
+              <h3 className="mt-3 text-h4 font-bold">{service.name()}</h3>
               <p className="mt-3 max-w-[48ch] text-muted-foreground">
                 {service.summary()}
               </p>

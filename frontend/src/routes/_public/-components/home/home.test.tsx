@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type * as Router from '@tanstack/react-router'
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { projects } from '#/lib/projects'
 import { SERVICES } from '#/lib/services'
@@ -25,6 +25,31 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
     </a>
   ),
 }))
+
+/** The carousel (embla) asks the window for `matchMedia` and the observers, which jsdom lacks. */
+beforeAll(() => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn()
+      unobserve = vi.fn()
+      disconnect = vi.fn()
+    },
+  )
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe = vi.fn()
+      unobserve = vi.fn()
+      disconnect = vi.fn()
+    },
+  )
+})
 
 afterEach(cleanup)
 
@@ -50,6 +75,7 @@ describe('Home', () => {
 
     expect(sections).toEqual([
       'home-hero',
+      'home-carousel',
       'home-services',
       'home-featured',
       'home-projects',
