@@ -1,12 +1,10 @@
 import type * as React from 'react'
 
 import { buttonVariants } from '#/components/ui/button'
-import { HOME_FAQ } from '#/lib/faq'
 import { m } from '#/paraglide/messages'
 
 import { CONTACT_SECTION_ID, ContactSection } from '../contact/contact-section'
 import { AboutTeam } from '../landing/about-team'
-import { FaqSection } from '../landing/faq-section'
 import { ProcessSteps } from '../landing/process-steps'
 import { PROJECTS_SECTION_ID, ProjectsGrid } from '../landing/projects-grid'
 import { ServiceTabs } from '../landing/service-tabs'
@@ -14,7 +12,7 @@ import { ServiceTabs } from '../landing/service-tabs'
 /**
  * The home (`docs/DESIGN.md` §1, "vitrine de produto com voz factual"): the promise with one
  * primary button, the six services as tabs with a real screen, the systems we built, how we work,
- * who we are, three questions and the form. No entrance animation (`frontend.md` §10.5).
+ * who we are and the form. No entrance animation (`frontend.md` §10.5).
  */
 export function Home(): React.JSX.Element {
   return (
@@ -57,7 +55,6 @@ export function Home(): React.JSX.Element {
       <ProjectsGrid />
       <ProcessSteps />
       <AboutTeam />
-      <FaqSection title={m.home_faq_title()} questions={HOME_FAQ} />
       <ContactSection />
     </>
   )

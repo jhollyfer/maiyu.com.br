@@ -54,7 +54,6 @@ describe('Home', () => {
       'home-projects',
       'process-steps',
       'home-about',
-      'faq-section',
       'contact-section',
     ])
   })

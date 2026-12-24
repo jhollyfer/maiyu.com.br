@@ -22,50 +22,24 @@ const PORTFOLIO = linkOptions({
   label: () => m.nav_portfolio(),
 })
 
-const BLOG = linkOptions({ to: '/blog', label: () => m.nav_blog() })
-
-const CAREER = linkOptions({ to: '/career', label: () => m.nav_career() })
-
 const CONTACT = linkOptions({ to: '/contact', label: () => m.nav_contact() })
 
-const FAQ = linkOptions({ to: '/faq', label: () => m.nav_faq() })
-
-export type MenuItem =
-  | typeof HOME
-  | typeof PORTFOLIO
-  | typeof BLOG
-  | typeof CAREER
-  | typeof CONTACT
-  | typeof FAQ
+export type MenuItem = typeof HOME | typeof PORTFOLIO | typeof CONTACT
 
 /**
  * The desktop bar, after the "Serviços" menu (`header.tsx`, from `lib/services.ts`). Without
  * "Home", because the brand on the left already leads to the home, and without "Contact", because
  * it is an action and lives as a button beside it.
  */
-export const NAVIGATION: ReadonlyArray<MenuItem> = [
-  PORTFOLIO,
-  FAQ,
-  BLOG,
-  CAREER,
-]
+export const NAVIGATION: ReadonlyArray<MenuItem> = [PORTFOLIO]
 
 /** The phone panel: the bar plus contact, which has no button of its own there. */
-export const MOBILE_NAVIGATION: ReadonlyArray<MenuItem> = [
-  PORTFOLIO,
-  FAQ,
-  BLOG,
-  CAREER,
-  CONTACT,
-]
+export const MOBILE_NAVIGATION: ReadonlyArray<MenuItem> = [PORTFOLIO, CONTACT]
 
 /** The footer: all destinations, the home first. */
 export const FOOTER_NAVIGATION: ReadonlyArray<MenuItem> = [
   HOME,
   PORTFOLIO,
-  FAQ,
-  BLOG,
-  CAREER,
   CONTACT,
 ]
 

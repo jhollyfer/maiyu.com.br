@@ -22,11 +22,7 @@ import { Route as PublicSplatRouteImport } from './routes/_public/$'
 import { Route as AuthenticationSignInIndexRouteImport } from './routes/_authentication/sign-in/index'
 import { Route as PrivateProfileIndexRouteImport } from './routes/_private/profile/index'
 import { Route as PrivateProfileSplatRouteImport } from './routes/_private/profile/$'
-import { Route as PublicBlogIndexRouteImport } from './routes/_public/blog/index'
-import { Route as PublicBlogSlugRouteImport } from './routes/_public/blog/$slug'
-import { Route as PublicCareerIndexRouteImport } from './routes/_public/career/index'
 import { Route as PublicContactIndexRouteImport } from './routes/_public/contact/index'
-import { Route as PublicFaqIndexRouteImport } from './routes/_public/faq/index'
 import { Route as PublicPortfolioIndexRouteImport } from './routes/_public/portfolio/index'
 import { Route as PublicServicesSlugRouteImport } from './routes/_public/services/$slug'
 
@@ -98,40 +94,12 @@ const PrivateProfileSplatRoute = PrivateProfileSplatRouteImport.update({
   path: '/profile/$',
   getParentRoute: () => PrivateLayoutRoute,
 } as any)
-const PublicBlogIndexRoute = PublicBlogIndexRouteImport.update({
-  id: '/blog/',
-  path: '/blog/',
-  getParentRoute: () => PublicLayoutRoute,
-} as any).lazy(() =>
-  import('./routes/_public/blog/index.lazy').then((d) => d.Route),
-)
-const PublicBlogSlugRoute = PublicBlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
-  getParentRoute: () => PublicLayoutRoute,
-} as any).lazy(() =>
-  import('./routes/_public/blog/$slug.lazy').then((d) => d.Route),
-)
-const PublicCareerIndexRoute = PublicCareerIndexRouteImport.update({
-  id: '/career/',
-  path: '/career/',
-  getParentRoute: () => PublicLayoutRoute,
-} as any).lazy(() =>
-  import('./routes/_public/career/index.lazy').then((d) => d.Route),
-)
 const PublicContactIndexRoute = PublicContactIndexRouteImport.update({
   id: '/contact/',
   path: '/contact/',
   getParentRoute: () => PublicLayoutRoute,
 } as any).lazy(() =>
   import('./routes/_public/contact/index.lazy').then((d) => d.Route),
-)
-const PublicFaqIndexRoute = PublicFaqIndexRouteImport.update({
-  id: '/faq/',
-  path: '/faq/',
-  getParentRoute: () => PublicLayoutRoute,
-} as any).lazy(() =>
-  import('./routes/_public/faq/index.lazy').then((d) => d.Route),
 )
 const PublicPortfolioIndexRoute = PublicPortfolioIndexRouteImport.update({
   id: '/portfolio/',
@@ -157,14 +125,10 @@ export interface FileRoutesByFullPath {
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/$': typeof PublicSplatRoute
   '/profile/$': typeof PrivateProfileSplatRoute
-  '/blog/$slug': typeof PublicBlogSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
   '/sign-in/': typeof AuthenticationSignInIndexRoute
   '/profile/': typeof PrivateProfileIndexRoute
-  '/blog/': typeof PublicBlogIndexRoute
-  '/career/': typeof PublicCareerIndexRoute
   '/contact/': typeof PublicContactIndexRoute
-  '/faq/': typeof PublicFaqIndexRoute
   '/portfolio/': typeof PublicPortfolioIndexRoute
 }
 export interface FileRoutesByTo {
@@ -176,14 +140,10 @@ export interface FileRoutesByTo {
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/$': typeof PublicSplatRoute
   '/profile/$': typeof PrivateProfileSplatRoute
-  '/blog/$slug': typeof PublicBlogSlugRoute
   '/services/$slug': typeof PublicServicesSlugRoute
   '/sign-in': typeof AuthenticationSignInIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
-  '/blog': typeof PublicBlogIndexRoute
-  '/career': typeof PublicCareerIndexRoute
   '/contact': typeof PublicContactIndexRoute
-  '/faq': typeof PublicFaqIndexRoute
   '/portfolio': typeof PublicPortfolioIndexRoute
 }
 export interface FileRoutesById {
@@ -199,14 +159,10 @@ export interface FileRoutesById {
   '/_public/$': typeof PublicSplatRoute
   '/_public/': typeof PublicIndexRoute
   '/_private/profile/$': typeof PrivateProfileSplatRoute
-  '/_public/blog/$slug': typeof PublicBlogSlugRoute
   '/_public/services/$slug': typeof PublicServicesSlugRoute
   '/_authentication/sign-in/': typeof AuthenticationSignInIndexRoute
   '/_private/profile/': typeof PrivateProfileIndexRoute
-  '/_public/blog/': typeof PublicBlogIndexRoute
-  '/_public/career/': typeof PublicCareerIndexRoute
   '/_public/contact/': typeof PublicContactIndexRoute
-  '/_public/faq/': typeof PublicFaqIndexRoute
   '/_public/portfolio/': typeof PublicPortfolioIndexRoute
 }
 export interface FileRouteTypes {
@@ -220,14 +176,10 @@ export interface FileRouteTypes {
     | '/.well-known/security.txt'
     | '/$'
     | '/profile/$'
-    | '/blog/$slug'
     | '/services/$slug'
     | '/sign-in/'
     | '/profile/'
-    | '/blog/'
-    | '/career/'
     | '/contact/'
-    | '/faq/'
     | '/portfolio/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -239,14 +191,10 @@ export interface FileRouteTypes {
     | '/.well-known/security.txt'
     | '/$'
     | '/profile/$'
-    | '/blog/$slug'
     | '/services/$slug'
     | '/sign-in'
     | '/profile'
-    | '/blog'
-    | '/career'
     | '/contact'
-    | '/faq'
     | '/portfolio'
   id:
     | '__root__'
@@ -261,14 +209,10 @@ export interface FileRouteTypes {
     | '/_public/$'
     | '/_public/'
     | '/_private/profile/$'
-    | '/_public/blog/$slug'
     | '/_public/services/$slug'
     | '/_authentication/sign-in/'
     | '/_private/profile/'
-    | '/_public/blog/'
-    | '/_public/career/'
     | '/_public/contact/'
-    | '/_public/faq/'
     | '/_public/portfolio/'
   fileRoutesById: FileRoutesById
 }
@@ -376,39 +320,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateProfileSplatRouteImport
       parentRoute: typeof PrivateLayoutRoute
     }
-    '/_public/blog/': {
-      id: '/_public/blog/'
-      path: '/blog'
-      fullPath: '/blog/'
-      preLoaderRoute: typeof PublicBlogIndexRouteImport
-      parentRoute: typeof PublicLayoutRoute
-    }
-    '/_public/blog/$slug': {
-      id: '/_public/blog/$slug'
-      path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof PublicBlogSlugRouteImport
-      parentRoute: typeof PublicLayoutRoute
-    }
-    '/_public/career/': {
-      id: '/_public/career/'
-      path: '/career'
-      fullPath: '/career/'
-      preLoaderRoute: typeof PublicCareerIndexRouteImport
-      parentRoute: typeof PublicLayoutRoute
-    }
     '/_public/contact/': {
       id: '/_public/contact/'
       path: '/contact'
       fullPath: '/contact/'
       preLoaderRoute: typeof PublicContactIndexRouteImport
-      parentRoute: typeof PublicLayoutRoute
-    }
-    '/_public/faq/': {
-      id: '/_public/faq/'
-      path: '/faq'
-      fullPath: '/faq/'
-      preLoaderRoute: typeof PublicFaqIndexRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
     '/_public/portfolio/': {
@@ -456,24 +372,16 @@ const PrivateLayoutRouteWithChildren = PrivateLayoutRoute._addFileChildren(
 interface PublicLayoutRouteChildren {
   PublicSplatRoute: typeof PublicSplatRoute
   PublicIndexRoute: typeof PublicIndexRoute
-  PublicBlogSlugRoute: typeof PublicBlogSlugRoute
   PublicServicesSlugRoute: typeof PublicServicesSlugRoute
-  PublicBlogIndexRoute: typeof PublicBlogIndexRoute
-  PublicCareerIndexRoute: typeof PublicCareerIndexRoute
   PublicContactIndexRoute: typeof PublicContactIndexRoute
-  PublicFaqIndexRoute: typeof PublicFaqIndexRoute
   PublicPortfolioIndexRoute: typeof PublicPortfolioIndexRoute
 }
 
 const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
   PublicSplatRoute: PublicSplatRoute,
   PublicIndexRoute: PublicIndexRoute,
-  PublicBlogSlugRoute: PublicBlogSlugRoute,
   PublicServicesSlugRoute: PublicServicesSlugRoute,
-  PublicBlogIndexRoute: PublicBlogIndexRoute,
-  PublicCareerIndexRoute: PublicCareerIndexRoute,
   PublicContactIndexRoute: PublicContactIndexRoute,
-  PublicFaqIndexRoute: PublicFaqIndexRoute,
   PublicPortfolioIndexRoute: PublicPortfolioIndexRoute,
 }
 

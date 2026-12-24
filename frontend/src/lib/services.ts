@@ -2,7 +2,6 @@ import academyScreen from '#/assets/screens/academy-home-desktop.webp'
 import adacaibsScreen from '#/assets/screens/adacaibs-home-desktop.webp'
 import aportaScreen from '#/assets/screens/aporta-guide-desktop.webp'
 import curupiraMobileScreen from '#/assets/screens/curupira-home-mobile.webp'
-import type { FaqId } from '#/lib/faq'
 import { m } from '#/paraglide/messages'
 import type { ContactProjectType } from '@maiyu/shared'
 
@@ -35,8 +34,6 @@ export type Service = Readonly<{
   metaTitle: () => string
   /** Absent when there is no real screen to show: nothing is drawn in its place. */
   screen?: ServiceScreen
-  /** 3 to 5 questions of the FAQ, the ones this page answers. */
-  faq: ReadonlyArray<FaqId>
   /**
    * Whether `/services/<slug>` exists. The MVP page went first and the other five followed (owner,
    * 2026-11-30); a service still without a page sends every link to its tab on the home
@@ -63,7 +60,6 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     example: m.service_custom_example,
     metaTitle: m.service_custom_meta_title,
     screen: { src: adacaibsScreen, caption: m.screen_adacaibs, ...DESKTOP },
-    faq: ['start', 'price', 'code', 'maintenance'],
     hasPage: true,
   },
   {
@@ -76,7 +72,6 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     example: m.service_mvp_example,
     metaTitle: m.service_mvp_meta_title,
     screen: { src: aportaScreen, caption: m.screen_aporta, ...DESKTOP },
-    faq: ['mvpTime', 'start', 'price', 'code'],
     hasPage: true,
   },
   {
@@ -95,7 +90,6 @@ export const SERVICES: readonly [Service, ...Service[]] = [
       height: 1266,
       device: 'mobile',
     },
-    faq: ['tech', 'price', 'maintenance'],
     hasPage: true,
   },
   {
@@ -107,7 +101,6 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     offer: m.service_integration_offer,
     example: m.service_integration_example,
     metaTitle: m.service_integration_meta_title,
-    faq: ['ai', 'tech', 'price', 'maintenance'],
     hasPage: true,
   },
   {
@@ -120,7 +113,6 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     example: m.service_hosting_example,
     metaTitle: m.service_hosting_meta_title,
     screen: { src: academyScreen, caption: m.screen_academy, ...DESKTOP },
-    faq: ['hosting', 'maintenance', 'code'],
     hasPage: true,
   },
   {
@@ -132,7 +124,6 @@ export const SERVICES: readonly [Service, ...Service[]] = [
     offer: m.service_ai_offer,
     example: m.service_ai_example,
     metaTitle: m.service_ai_meta_title,
-    faq: ['ai', 'tech', 'price'],
     hasPage: true,
   },
 ]

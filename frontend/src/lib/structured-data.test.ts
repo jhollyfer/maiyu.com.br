@@ -51,19 +51,3 @@ describe('organization url', () => {
     )
   })
 })
-
-describe('blogPostingJsonLd', () => {
-  it('carries the publication date', async () => {
-    const { blogPostingJsonLd } = await loadStructuredData()
-    const data = blogPostingJsonLd({
-      title: 'Title',
-      description: 'Summary',
-      url: 'https://maiyu.com.br/pt-br/blog/x',
-      image: 'https://maiyu.com.br/x.png',
-      author: 'Maiyu',
-      publishedAt: '2024-05-15',
-    })
-
-    expect(data.datePublished).toBe('2024-05-15')
-  })
-})

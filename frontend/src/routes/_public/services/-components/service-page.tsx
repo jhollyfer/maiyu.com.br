@@ -15,7 +15,6 @@ import {
   CONTACT_SECTION_ID,
   ContactSection,
 } from '../../-components/contact/contact-section'
-import { FaqSection } from '../../-components/landing/faq-section'
 import { ProcessSteps } from '../../-components/landing/process-steps'
 import { ScreenFigure } from '../../-components/landing/screen-figure'
 
@@ -133,7 +132,6 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
 
       <Example service={service} />
       <ProcessSteps />
-      <FaqSection title={m.service_faq_title()} questions={service.faq} />
       <ContactSection projectType={service.id} />
     </>
   )

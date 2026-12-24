@@ -97,13 +97,13 @@ test.describe('prefixo de idioma', () => {
     expect(response.headers()['location']).toBe('/pt-br')
   })
 
-  test('quando pede /blog/v1.2 sem prefixo, a página com ponto vai por 307 para o idioma', async ({
+  test('quando pede /portfolio/v1.2 sem prefixo, a página com ponto vai por 307 para o idioma', async ({
     request,
   }) => {
-    const response = await request.get('/blog/v1.2', { maxRedirects: 0 })
+    const response = await request.get('/portfolio/v1.2', { maxRedirects: 0 })
 
     expect(response.status()).toBe(307)
-    expect(response.headers()['location']).toBe('/pt-br/blog/v1.2')
+    expect(response.headers()['location']).toBe('/pt-br/portfolio/v1.2')
   })
 
   for (const path of ['/inexistente.pdf']) {
