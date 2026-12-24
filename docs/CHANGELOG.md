@@ -21,6 +21,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 ### Alterado
 
 - O texto do site diz "empresa liderada por pessoas da região" no lugar de "liderada por indígenas", nos três idiomas.
+- Portfólio, páginas de serviço e contato na estrutura da ClickSoft: topo em painel com etiqueta, título com marca-texto e telas reais que vazam do painel; portfólio em grade que alterna cartão largo e estreito, com contagem; serviço com os fatos do MVP em blocos, três colunas abertas (problema, o que fazemos, exemplo) e "Como trabalhamos" em faixa escura.
 - Home com a estrutura da ClickSoft: etiqueta com ponto no topo, telas reais que vazam do painel do hero, carrossel de sistemas logo abaixo, serviços em colunas abertas (sem cartão), destaque em faixa escura com etiquetas de tecnologia e cartões brancos com borda nos demais sistemas.
 - Títulos com as últimas palavras sob o marca-texto verde, "Como trabalhamos" em linha do tempo com número grande e faixa de chamada no fim do portfólio, como na ClickSoft.
 - A vitrine inteira (home, portfólio, serviços e contato) segue a linguagem visual da ClickSoft, com a cara da Maiyu: botões em pílula, cartões e painéis arredondados em verde bem claro, topo em painel, faixa escura para o destaque e formulário num cartão sobre faixa verde.

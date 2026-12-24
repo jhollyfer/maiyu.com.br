@@ -65,6 +65,7 @@ export function Contact(): React.JSX.Element {
   return (
     <>
       <PageHero
+        eyebrow={m.contact_eyebrow()}
         title={m.contact_page_title()}
         lead={m.contact_page_description()}
       >
