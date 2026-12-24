@@ -651,6 +651,15 @@
   background: var(--highlight-bar);
 }
 
+/* The marker under the last words of a headline, in the theme's green (ClickSoft's lime marker). */
+@utility marca {
+  background: linear-gradient(
+    transparent 62%,
+    color-mix(in oklch, var(--primary) 30%, transparent) 62%
+  );
+  color: inherit;
+}
+
 /* The hairline that separates one section from the next: one pixel, no ornament. */
 @utility trancado {
   height: 1px;

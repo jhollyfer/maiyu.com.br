@@ -11,6 +11,7 @@ import { FeaturedProject } from '../landing/featured-project'
 import { ProcessSteps } from '../landing/process-steps'
 import { PROJECTS_SECTION_ID, ProjectsGrid } from '../landing/projects-grid'
 import { ServiceGrid } from '../landing/service-grid'
+import { MarkedTitle } from '../marked-title'
 
 /**
  * Two real screens beside the promise, taken from the services that have one: the 1 px line of the
@@ -48,7 +49,7 @@ export function Home(): React.JSX.Element {
               id="home-hero-title"
               className="max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1"
             >
-              {m.home_hero_title()}
+              <MarkedTitle text={m.home_hero_title()} />
             </h1>
             <p className="mt-6 max-w-[55ch] text-body-lg text-foreground/80">
               {m.home_hero_lead()}

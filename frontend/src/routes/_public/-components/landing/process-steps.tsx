@@ -12,8 +12,8 @@ const STEPS = [
 ] as const
 
 /**
- * "Como trabalhamos": an ordered list across the whole width, each step on the house's 1 px line,
- * the number in the accent and with its text (never colour alone).
+ * "Como trabalhamos": an ordered list across the whole width, a timeline in the shape of ClickSoft's: a rule over each
+ * step, the big number in the accent and the step's text (never colour alone).
  */
 export function ProcessSteps(): React.JSX.Element {
   return (
@@ -26,13 +26,13 @@ export function ProcessSteps(): React.JSX.Element {
         <h2 id="process-title" className="text-h2 font-bold">
           {m.process_title()}
         </h2>
-        <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((step, index) => (
-            <li key={index} className="rounded-2xl bg-tint-mint p-5">
-              <span className="font-semibold text-highlight tabular-nums">
-                {index + 1}.
-              </span>{' '}
-              <span className="font-semibold">{step()}</span>
+            <li key={index} className="border-t-2 border-foreground pt-4">
+              <span className="block text-h3 font-bold text-highlight tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="mt-2 block font-semibold">{step()}</span>
             </li>
           ))}
         </ol>

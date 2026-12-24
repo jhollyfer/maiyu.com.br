@@ -10,6 +10,7 @@ import { featuredProject, projects } from '#/lib/projects'
 import type { Project } from '#/lib/projects'
 import { m } from '#/paraglide/messages'
 
+import { ClosingCta } from '../../-components/landing/closing-cta'
 import { PageHero } from '../../-components/page-hero'
 import { ProjectStatusBadge } from '../../-components/project-status'
 
@@ -170,6 +171,8 @@ export function Portfolio(): React.JSX.Element {
           </ul>
         </div>
       </section>
+
+      <ClosingCta />
     </>
   )
 }

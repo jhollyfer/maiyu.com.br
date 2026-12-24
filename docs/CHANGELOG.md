@@ -21,6 +21,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 ### Alterado
 
 - O texto do site diz "empresa liderada por pessoas da região" no lugar de "liderada por indígenas", nos três idiomas.
+- Títulos com as últimas palavras sob o marca-texto verde, "Como trabalhamos" em linha do tempo com número grande e faixa de chamada no fim do portfólio, como na ClickSoft.
 - A vitrine inteira (home, portfólio, serviços e contato) segue a linguagem visual da ClickSoft, com a cara da Maiyu: botões em pílula, cartões e painéis arredondados em verde bem claro, topo em painel, faixa escura para o destaque e formulário num cartão sobre faixa verde.
 
 ### Removido
