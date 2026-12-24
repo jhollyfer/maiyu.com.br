@@ -74,16 +74,14 @@ Backend (`backend/app/features/`): o kit da régua e o contato do site:
 
 Frontend: o site tem um grupo de rotas, `_public`.
 
-| Rota                    | Arquivos                              | Público      |
-| ----------------------- | ------------------------------------- | ------------ |
-| `/`                     | `index.tsx`, `index.lazy.tsx`         | todos        |
-| `/portfolio`            | `portfolio.tsx`, `portfolio.lazy.tsx` | organizações |
-| `/blog` e `/blog/$slug` | `blog/index.*`, `blog/$slug.*`        | leitor       |
-| `/career`               | `career.tsx`, `career.lazy.tsx`       | candidato    |
-| `/contact`              | `contact.tsx`, `contact.lazy.tsx`     | todos        |
-| `/health-check`         | `routes/health-check.ts`              | orquestrador |
-| `/sitemap.xml`          | `routes/sitemap[.]xml.ts`             | buscadores   |
-| qualquer outra          | `_public/$.tsx`                       | 404          |
+| Rota            | Arquivos                              | Público      |
+| --------------- | ------------------------------------- | ------------ |
+| `/`             | `index.tsx`, `index.lazy.tsx`         | todos        |
+| `/portfolio`    | `portfolio.tsx`, `portfolio.lazy.tsx` | organizações |
+| `/contact`      | `contact.tsx`, `contact.lazy.tsx`     | todos        |
+| `/health-check` | `routes/health-check.ts`              | orquestrador |
+| `/sitemap.xml`  | `routes/sitemap[.]xml.ts`             | buscadores   |
+| qualquer outra  | `_public/$.tsx`                       | 404          |
 
 Entidades de domínio do backend: `user` (a conta do dono, que troca nome e senha por `update` e marca a revogação das sessões em `credentials()`) e `storage` (o arquivo enviado), do kit, e `contact` (a mensagem do formulário, que nasce pendente e tem uma só transição, `answer`).
 
@@ -92,8 +90,6 @@ Entidades de domínio do backend: `user` (a conta do dono, que troca nome e senh
 | Termo no negócio | Significado                                   | Nome no código                 | Evitar                  |
 | ---------------- | --------------------------------------------- | ------------------------------ | ----------------------- |
 | Projeto          | trabalho da Maiyu no ar, exibido no portfólio | `Project` em `lib/projects.ts` | "case"                  |
-| Diário           | o blog do site                                | `Article`, rota `/blog`        | "notícia"               |
-| Vaga             | posição aberta em carreiras                   | `Job` em `lib/jobs.ts`         | "oportunidade"          |
 | Texto localizado | conteúdo de registro nas três línguas         | `LocalizedText`                | string solta por idioma |
 | Vitrine          | a casca pública do site                       | `_public`                      | "front público"         |
 
@@ -223,4 +219,4 @@ _Branch_ `main`, _Build Pack_ `Dockerfile`, _Base Directory_ `/` e _Auto Deploy_
 
 - Conteúdo em código: artigo, projeto ou vaga novos exigem commit e deploy.
 - A API tem uma réplica só: os limites de taxa contam no Postgres (`rate_limits`), sem Redis.
-- Contato e carreiras não têm formulário: um aviso e os canais reais, e-mail e WhatsApp (`DECISIONS.md` #17).
+- O contato tem o formulário ligado à API (`DECISIONS.md` #21); carreiras, diário e perguntas saíram por ora (`DECISIONS.md` #22).

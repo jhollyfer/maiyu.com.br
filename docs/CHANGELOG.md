@@ -8,11 +8,14 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Adicionado
 
-- Nova home: a promessa com o botão "Contar o meu projeto", os seis serviços em abas com a tela real de cada um, "Os sistemas que fizemos" com capa e estado, "Como trabalhamos", "Quem somos" com a equipe (Lenny Ramos, CEO; Jhollyfer Rodrigues, CTO; Dimerson e Matheus, trainees), três perguntas e o formulário.
-- O formulário de contato volta ao ar na home, no contato, na FAQ e na página de serviço, e pede telefone (opcional, de qualquer país), tipo de projeto, momento e faixa de investimento.
-- Página de perguntas frequentes, agrupada em Sobre, Processo e prazo, Preço, Código e manutenção e Tecnologia.
+- Nova home: a promessa com o botão "Contar o meu projeto", os seis serviços em abas com a tela real de cada um, "Os sistemas que fizemos" com capa e estado, "Como trabalhamos", "Quem somos" com a equipe (Lenny Ramos, CEO; Jhollyfer Rodrigues, CTO; Dimerson e Matheus, trainees), e o formulário.
+- O formulário de contato volta ao ar na home, no contato e na página de serviço, e pede telefone (opcional, de qualquer país), tipo de projeto, momento e faixa de investimento.
 - Página do serviço de MVP, com o problema, o que fazemos, o prazo (em geral até 90 dias), o que entra, o exemplo real e o formulário com o tipo já marcado.
-- Menu "Serviços" no cabeçalho, com uma página para cada serviço: sistemas sob encomenda, MVP, aplicativos, integrações (gateway de pagamento com Pix, cartão de crédito e boleto, IA por MCP e sistemas que conversam com o que a organização já usa), sustentação e hospedagem, e inteligência artificial, cada uma com o problema, o que fazemos, o exemplo real, como trabalhamos, as perguntas e o formulário com o tipo já marcado.
+- Menu "Serviços" no cabeçalho, com uma página para cada serviço: sistemas sob encomenda, MVP, aplicativos, integrações (gateway de pagamento com Pix, cartão de crédito e boleto, IA por MCP e sistemas que conversam com o que a organização já usa), sustentação e hospedagem, e inteligência artificial, cada uma com o problema, o que fazemos, o exemplo real, como trabalhamos, e o formulário com o tipo já marcado.
+
+### Removido
+
+- As páginas de carreiras, do diário (blog) e de perguntas frequentes, com as perguntas da home e das páginas de serviço, saem do site por ora. O endereço antigo responde 404 e o sitemap não lista mais. Ficam a home, o portfólio, os serviços e o contato.
 
 ### Alterado
 

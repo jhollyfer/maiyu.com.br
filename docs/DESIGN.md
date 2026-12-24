@@ -13,7 +13,7 @@
 primeiro", `DECISIONS.md` #20). A home abre pela promessa e por uma tela real de produto, com um botão
 principal ("Contar o meu projeto"); os seis serviços ficam em abas com a tela real de cada um, cada serviço
 tem página própria, e o projeto real é o exemplo. A ordem: topo com abas, "Os sistemas que fizemos" (3+2),
-"Como trabalhamos" (5 passos), "Quem somos" com a equipe, três perguntas com o link da FAQ e o formulário.
+"Como trabalhamos" (5 passos), "Quem somos" com a equipe e o formulário. Carreiras, diário e perguntas saíram por ora (`DECISIONS.md` #22).
 Voz de primeira pessoa do plural, frases curtas e concretas, nome e número reais, e nada é inventado.
 
 - **Regra (vale para qualquer projeto):** uma família sans neutra (a do sistema), hierarquia só por tamanho e
@@ -24,7 +24,7 @@ Voz de primeira pessoa do plural, frases curtas e concretas, nome e número reai
   O que o tema não faz está em §11.
 - **Valores do Maiyu:** fonte do sistema, urucum como acento, raio de 4 px; a lista de apps em linhas com fio de
   1 px (estrutura, não ornamento).
-- Modo dominante: Convencer (home), Experiência (portfólio), Ler (diário). Não há tela de operação.
+- Modo dominante: Convencer (home), Experiência (portfólio), sem modo de leitura: o diário saiu por ora. Não há tela de operação.
 - Tema: claro e escuro. O `next-themes` escreve a classe `dark` no `<html>` antes da hidratação, com
   `defaultTheme="system"`.
 
@@ -85,7 +85,7 @@ MAIYU e Geist Mono. `--font-display` e `--font-serif` apontam para a mesma sans.
 
 ## 4. Layout
 
-- Celular primeiro: base sem prefixo, camadas em `md:` e `lg:`. A barra do desktop mostra Portfólio, Diário e Carreiras; Contato é botão ao lado; o painel do celular lista tudo.
+- Celular primeiro: base sem prefixo, camadas em `md:` e `lg:`. A barra do desktop mostra Serviços e Portfólio; Contato é botão ao lado; o painel do celular lista tudo.
 - Sem rolagem horizontal da página a 320 px.
 
 ## 5. Elevação e camadas
@@ -124,9 +124,9 @@ O registry inteiro fica instalado (`_standards/frontend.md` §6, `DECISIONS.md` 
 | `alert`            | já usado      | `_public/-components/channels-notice.tsx`                                                                                                              |
 | `aspect-ratio`     | já usado      | `_public/-components/photo.tsx`, `_public/portfolio/-components/portfolio.tsx`                                                                         |
 | `attachment`       | já usado      | `common/multi-file-upload/multi-file-upload-list.tsx`                                                                                                  |
-| `avatar`           | já usado      | `common/image-field/image-field-preview.tsx`, `_public/blog/-components/article.tsx`                                                                   |
+| `avatar`           | já usado      | `common/image-field/image-field-preview.tsx`                                                                                                           |
 | `badge`            | já usado      | `common/filters/filter-chip-grid.tsx`, `_public/-components/home/navy-band.tsx`, `_public/-components/home/work.tsx` e mais 4                          |
-| `breadcrumb`       | já usado      | `_public/blog/-components/article.tsx`                                                                                                                 |
+| `breadcrumb`       | já usado      | `(nenhum uso)`                                                                                                                                         |
 | `bubble`           | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
 | `button-group`     | já usado      | `common/image-field/image-field-actions.tsx`, `common/page-shell/page-header.tsx`                                                                      |
 | `button`           | já usado      | `common/sheet-on-demand/sheet-on-demand.tsx`, `common/row-actions/row-actions.tsx`, `common/image-field/image-field-actions.tsx` e mais 18             |
@@ -188,12 +188,12 @@ O toque de 44 px no celular vem do `ui/` (`max-sm:min-h-11`, `max-sm:min-w-11` n
 
 ## 8. Estados de tela
 
-| Estado     | Como aparece                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| Carregando | as rotas são `.lazy` com SSR; a primeira pintura já vem renderizada                              |
-| Vazio      | filtro do diário sem resultado mostra a lista inteira, porque categoria inválida cai para "tudo" |
-| Erro       | `NotFoundPage` com código 500, "Tentar de novo" e "Voltar ao início"                             |
-| Sucesso    | toast curto (sonner) com `id` fixo, para dois envios seguidos trocarem o aviso                   |
+| Estado     | Como aparece                                                                   |
+| ---------- | ------------------------------------------------------------------------------ |
+| Carregando | as rotas são `.lazy` com SSR; a primeira pintura já vem renderizada            |
+| Vazio      | não se aplica: as listas são fixas no código                                   |
+| Erro       | `NotFoundPage` com código 500, "Tentar de novo" e "Voltar ao início"           |
+| Sucesso    | toast curto (sonner) com `id` fixo, para dois envios seguidos trocarem o aviso |
 
 ## 9. Movimento
 
@@ -217,30 +217,30 @@ O toque de 44 px no celular vem do `ui/` (`max-sm:min-h-11`, `max-sm:min-w-11` n
 **Regra (estrutura que vale para todo projeto):** a lista de "cara de IA" abaixo é cobrança de revisão, e o
 que for detectável vira regra de lint no kit.
 
-| Fazer                                                         | Não fazer                                                    |
-| ------------------------------------------------------------- | ------------------------------------------------------------ |
-| Abrir pela promessa e por uma tela real de produto, com borda de 1 px | Moldura de notebook ou celular desenhada; tela inventada |
-| Serviço com o projeto real de exemplo em texto | Ícone em quadrado sobre cada serviço |
-| Abas e carrossel sem autoplay, por teclado e com botões | Rolagem automática, marquee |
-| Uma sans só; hierarquia por tamanho e peso                    | Serifa com itálico de efeito, várias famílias                |
-| Frases curtas, primeira pessoa do plural, nome e número reais | Texto de marketing vazio, "revolucione", "soluções de ponta" |
-| Um botão principal no topo e o formulário no fim              | Botão escuro repetido a cada seção                           |
-| Linha com fio de 1 px que organiza a lista                    | Fio decorativo, faixa de ornamento, grão                     |
-| App sem dado completo fora da lista pública                   | Contador, depoimento, logo ou cliente inventado              |
-| Seção que ocupa a largura (título à esquerda, conteúdo no resto) | Três colunas simétricas com ícone, seção de "valores", lado vazio |
-| Estado e tecnologia como texto                                | Chip, pílula, ícone em círculo ou quadrado, emoji            |
-| Cor chapada, sem sombra                                       | Gradiente, brilho, vidro (`backdrop-blur`), sombra           |
-| Foto real com crédito, ou nenhuma                             | Banco de imagem, foto de pessoa sem consentimento            |
-| Grafismo indígena só com autoria e consentimento              | Grafismo indígena como enfeite                               |
+| Fazer                                                                 | Não fazer                                                         |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Abrir pela promessa e por uma tela real de produto, com borda de 1 px | Moldura de notebook ou celular desenhada; tela inventada          |
+| Serviço com o projeto real de exemplo em texto                        | Ícone em quadrado sobre cada serviço                              |
+| Abas e carrossel sem autoplay, por teclado e com botões               | Rolagem automática, marquee                                       |
+| Uma sans só; hierarquia por tamanho e peso                            | Serifa com itálico de efeito, várias famílias                     |
+| Frases curtas, primeira pessoa do plural, nome e número reais         | Texto de marketing vazio, "revolucione", "soluções de ponta"      |
+| Um botão principal no topo e o formulário no fim                      | Botão escuro repetido a cada seção                                |
+| Linha com fio de 1 px que organiza a lista                            | Fio decorativo, faixa de ornamento, grão                          |
+| App sem dado completo fora da lista pública                           | Contador, depoimento, logo ou cliente inventado                   |
+| Seção que ocupa a largura (título à esquerda, conteúdo no resto)      | Três colunas simétricas com ícone, seção de "valores", lado vazio |
+| Estado e tecnologia como texto                                        | Chip, pílula, ícone em círculo ou quadrado, emoji                 |
+| Cor chapada, sem sombra                                               | Gradiente, brilho, vidro (`backdrop-blur`), sombra                |
+| Foto real com crédito, ou nenhuma                                     | Banco de imagem, foto de pessoa sem consentimento                 |
+| Grafismo indígena só com autoria e consentimento                      | Grafismo indígena como enfeite                                    |
 
 ## 12. Referências
 
 Referência é direção, não cópia (`frontend.md` §6.4).
 
-| Referência                   | Onde            | O que se tirou                                                       | Data       |
-| ---------------------------- | --------------- | -------------------------------------------------------------------- | ---------- |
-| Guia da marca Maiyu          | arquivo do dono | o navy-noite do logotipo e o verde do símbolo (só no logotipo)       | 2026-11-04 |
-| Direção "sóbria e editorial" | decisão do dono | uma família display e uma de texto, um acento, foto real, sem efeito | 2026-11-20 |
+| Referência                   | Onde             | O que se tirou                                                                                                                                                                                                    | Data       |
+| ---------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Guia da marca Maiyu          | arquivo do dono  | o navy-noite do logotipo e o verde do símbolo (só no logotipo)                                                                                                                                                    | 2026-11-04 |
+| Direção "sóbria e editorial" | decisão do dono  | uma família display e uma de texto, um acento, foto real, sem efeito                                                                                                                                              | 2026-11-20 |
 | Clicksoft (home, MVP, FAQ)   | clicksoft.com.br | ordem das seções; página de MVP com etapas e "o que entra"; FAQ em página própria; formulário por tipo de projeto (evitar: o texto, a identidade, os números, os depoimentos, os logos de clientes e o gradiente) | 2026-11-30 |
 
 Componentes trazidos de fora: Não se aplica: nenhum.

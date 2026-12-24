@@ -5,8 +5,8 @@
 > O agente lê **no início** de toda sessão e atualiza **no fim**. Curto: é um ponto de
 > retomada, não um diário. Histórico vai para `CHANGELOG.md` e `DECISIONS.md`.
 
-| Atualizado | Fase atual                               | Progresso     | Status       |
-| ---------- | ---------------------------------------- | ------------- | ------------ |
+| Atualizado | Fase atual                                         | Progresso | Status       |
+| ---------- | -------------------------------------------------- | --------- | ------------ |
 | 2026-11-30 | LP de serviços, PR 2 (as cinco páginas de serviço) | PR 2 de 2 | Em andamento |
 
 ## Já feito
@@ -22,30 +22,28 @@
 As seis páginas de serviço no ar (`hasPage: true` em `lib/services.ts`; sitemap por `SERVICE_PAGES`; `pageHead` com breadcrumb), no molde da do MVP, só com fatos do dono. Integrações: gateway de pagamento (Pix, cartão de crédito e boleto), IA por MCP e sistemas que conversam com o que a organização já usa, com o MCP do LowCodeJS como exemplo e sem caso de gateway nomeado. IA e integrações ficam sem tela: não há captura do LowCodeJS.
 O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formulário em produção falha por falta do seed do tenant (com o dono).
 
-**Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Falta: repaginada da LP (referência ClickSoft), em commit à parte.
+**Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Depois (branch `refactor/remove-carreiras-blog-faq`): saíram carreiras, diário e perguntas, por ordem do dono (`DECISIONS.md` #22). Falta: repaginada da LP com a ClickSoft como referência de layout (estrutura e ritmo; sem logo de cliente, depoimento nem número inventado), e a dúvida se `/services/*` e `/contact` ficam.
 
 ## Próximos passos
 
-00. LP de serviços: abrir o PR 2 com E2E, axe e prints no corpo. Levar ao dono: faixas de investimento e modelo de preço (recomendação pendente), captura de tela do LowCodeJS para IA e integrações, sobrenome de Dimerson e Matheus, e o seed do tenant em produção (o formulário falha sem ele). O painel de contatos (#31) está pausado: quem lê é o dono pelo banco; agendar o `contacts:prune`.
+0. LP de serviços: abrir o PR 2 com E2E, axe e prints no corpo. Levar ao dono: faixas de investimento e modelo de preço (recomendação pendente), captura de tela do LowCodeJS para IA e integrações, sobrenome de Dimerson e Matheus, e o seed do tenant em produção (o formulário falha sem ele). O painel de contatos (#31) está pausado: quem lê é o dono pelo banco; agendar o `contacts:prune`.
 
-0. Pós-sync (#64, já no ar): o dono confere o deploy em duas etapas (`_standards/MIGRATIONS.md`, lote 2 das permissões): o `migration:run` do _Post-deployment_ cria as quatro tabelas; `OWNER` não lê `user_groups`, então a API segue de pé, mas confira o `select` das quatro tabelas antes do primeiro login de quem não é dono. No Coolify: `GIT_COMMIT=$SOURCE_COMMIT` nos dois recursos e, na API, a tarefa `node ace storages:prune` (`10 3 * * *`, 300 s).
+1. Pós-sync (#64, já no ar): o dono confere o deploy em duas etapas (`_standards/MIGRATIONS.md`, lote 2 das permissões): o `migration:run` do _Post-deployment_ cria as quatro tabelas; `OWNER` não lê `user_groups`, então a API segue de pé, mas confira o `select` das quatro tabelas antes do primeiro login de quem não é dono. No Coolify: `GIT_COMMIT=$SOURCE_COMMIT` nos dois recursos e, na API, a tarefa `node ace storages:prune` (`10 3 * * *`, 300 s).
    Na retomada: recriar as sub-sessões de backend, frontend e shared em Sonnet 5.5 (create_session com model claude-sonnet-5-5; subagente com model sonnet). A regente planeja e revisa em Opus 5.5 e não escreve código (AGENTS.md, Modo de trabalho, item 0; DECISIONS #228). O contexto está neste MEMORY.md e nos PRs.
 
-1. Deploy, nesta ordem:
+2. Deploy, nesta ordem:
    1. O dono faz o merge da PR de sync de deploy na `main`; ela já traz a #29, a #30 e a #32.
    2. No Coolify: recriar o PostgreSQL da API (o post-deployment roda `migration:run --force && db:seed`). Conferir as variáveis de produção (`ENV.md` §4: `TRUSTED_PROXIES=uniquelocal`, `SMTP_FROM` (era `MAIL_FROM`, renomear se existir; #783), `SEED_OWNER_*` e `SITE_ENV=production`; `SINGLE_TENANT_SLUG` e os `SEED_TENANT_*` não existem mais, e se já foram criadas no Coolify podem sair, #782). Ligar o _Auto Deploy_ dos dois apps.
    3. Conferir o `/health-check` da API e o site em produção nos três idiomas.
    4. Agendar o `node ace contacts:prune`.
    5. Depois da pausa, retomar a #31 (painel de contatos) com o comentário do dono aprovando a spec: rebase sobre a `main` e sync com `--sem=pix --com=table --com=painel`.
    6. Dev local com volume antigo do compose (usuário `maiyu`): `docker compose down -v` uma vez.
-2. PR do contato e da conta do dono (#25) em revisão; depois do merge dela, o lote multi-tenant
+3. PR do contato e da conta do dono (#25) em revisão; depois do merge dela, o lote multi-tenant
    (`chore/backend-multi-tenant`), com o painel de contatos no escopo `platform`.
-3. Agendar no Coolify a tarefa `node ace contacts:prune` (`ARCHITECTURE.md` §9.1) antes de o
+4. Agendar no Coolify a tarefa `node ace contacts:prune` (`ARCHITECTURE.md` §9.1) antes de o
    formulário ir ao ar, e ligar o formulário de contato e a tela da conta à API (frente F).
-4. Frente do frontend: R0.1 e as peças do kit que esperavam o backend (router, http, env, page-head,
+5. Frente do frontend: R0.1 e as peças do kit que esperavam o backend (router, http, env, page-head,
    sitemap, route-error, Tuyau, start.ts: R1.10, R1.11, RB.5); depois snake_case (R3.5) e #366 (R3.4).
-5. Revisar os quatro artigos do diário e o texto de carreiras: foram escritos pela equipe de agentes
-   sem passar pelo crivo de quem é da Maiyu.
 6. Trocar as fotos de terceiros por fotos próprias do time e da região, com autorização.
 7. Levar ao dono as perguntas de `PRD.md` §8 e cadastrar os secrets novos (`ENV.md` §3).
 8. Se o time quiser um grafismo do próprio povo no lugar do trançado genérico, entra com autorização

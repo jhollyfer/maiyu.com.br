@@ -20,7 +20,7 @@ function NotFound(): React.JSX.Element {
  * The `loader` throws `notFound()` instead of drawing the screen as a `component`: drawn as a
  * common page, the route matched and SSR answered **200** for any made-up address (soft 404), and
  * the search engine, monitor and proxy read success. With `notFound()` the router answers 404 and
- * draws this same route's `notFoundComponent`, as `blog/$slug` already did
+ * draws this same route's `notFoundComponent`, as the routes with a slug do
  * (_doc-lib/tanstack-router.md#guide/not-found-errors).
  *
  * **No `.lazy` file, and it is a decision**, as in academy: splitting it would cost a trip to the

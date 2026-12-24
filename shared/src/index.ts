@@ -3,12 +3,10 @@
 // project adds its own enums, records, responses and validators here.
 export * from './either.js'
 export * from './enums/active-status.js'
-export * from './enums/article-category.js'
 export * from './enums/contact-budget.js'
 export * from './enums/contact-project-type.js'
 export * from './enums/contact-stage.js'
 export * from './enums/contact-status.js'
-export * from './enums/job-position.js'
 export * from './enums/locale.js'
 export * from './enums/permission.js'
 export * from './enums/platform-role.js'

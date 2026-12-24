@@ -58,24 +58,22 @@ flowchart LR
 
 ### 2.5 Superfícies
 
-| Superfície                      | Como chega                                                                     | Fronteira           | Evidência                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------- |
-| páginas SSR                     | `GET` em `/`, `/portfolio`, `/faq`, `/services/mvp`, `/blog`, `/career`, `/contact` | internet para o SSR | `frontend/src/routes/_public/`                                |
-| filtro do diário                | `?category=`                                                                   | internet para o SSR | `frontend/src/routes/_public/blog/-search.ts`                 |
-| formulário de contato           | envia para `POST /storefront/contacts` (`DECISIONS.md` #21); `/career` segue com o aviso sem envio (#17) | cliente para a API  | `frontend/src/routes/_public/-components/contact/contact-form.tsx` |
-| `/health-check`, `/sitemap.xml` | `GET`                                                                          | internet para o SSR | `frontend/src/routes/health-check.ts`                         |
-| sessão do dono                  | `POST /authentication/{sign-in,sign-out,refresh}`                              | internet para a API | `backend/app/features/authentication/sessions`                |
-| anexos                          | `/storages`, só com sessão                                                     | internet para a API | `backend/app/features/storages/files`                         |
-| deploy                          | push na `main` e _Auto Deploy_ do Coolify                                      | Git para o Coolify  | `ARCHITECTURE.md` §9.1                                        |
+| Superfície                      | Como chega                                                  | Fronteira           | Evidência                                                          |
+| ------------------------------- | ----------------------------------------------------------- | ------------------- | ------------------------------------------------------------------ |
+| páginas SSR                     | `GET` em `/`, `/portfolio`, `/services/mvp`, `/contact`     | internet para o SSR | `frontend/src/routes/_public/`                                     |
+| formulário de contato           | envia para `POST /storefront/contacts` (`DECISIONS.md` #21) | cliente para a API  | `frontend/src/routes/_public/-components/contact/contact-form.tsx` |
+| `/health-check`, `/sitemap.xml` | `GET`                                                       | internet para o SSR | `frontend/src/routes/health-check.ts`                              |
+| sessão do dono                  | `POST /authentication/{sign-in,sign-out,refresh}`           | internet para a API | `backend/app/features/authentication/sessions`                     |
+| anexos                          | `/storages`, só com sessão                                  | internet para a API | `backend/app/features/storages/files`                              |
+| deploy                          | push na `main` e _Auto Deploy_ do Coolify                   | Git para o Coolify  | `ARCHITECTURE.md` §9.1                                             |
 
 ### 2.6 Abusos priorizados
 
-| Id     | Abuso                                           | Probabilidade | Impacto | Prioridade | Mitigação                                                                                                                      | Evidência                                          |
-| ------ | ----------------------------------------------- | ------------- | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| TM-001 | valor arbitrário em `?category=`                | alta          | baixo   | baixa      | valor fora da lista cai para "tudo"                                                                                            | `frontend/src/routes/_public/blog/-search.test.ts` |
-| TM-002 | injeção por texto de registro no JSON-LD        | baixa         | médio   | média      | JSON-LD montado por objeto e serializado em um ponto, com `<` escapado como `\u003c`                                           | `frontend/src/lib/structured-data.test.ts`         |
-| TM-003 | força bruta ou reuso de token na sessão do dono | média         | alto    | alta       | limite de taxa nomeado no Postgres (`rate_limits`), Argon2, refresh rotativo com detecção de reuso (`consumed_refresh_tokens`) | `backend/start/limiter.ts`                         |
-| TM-004 | dependência com CVE                             | média         | médio   | média      | versões recentes; lockfile; `pnpm install --frozen-lockfile` no build do Docker                                                | `pnpm-lock.yaml`                                   |
+| Id     | Abuso                                           | Probabilidade | Impacto | Prioridade | Mitigação                                                                                                                      | Evidência                                  |
+| ------ | ----------------------------------------------- | ------------- | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| TM-002 | injeção por texto de registro no JSON-LD        | baixa         | médio   | média      | JSON-LD montado por objeto e serializado em um ponto, com `<` escapado como `\u003c`                                           | `frontend/src/lib/structured-data.test.ts` |
+| TM-003 | força bruta ou reuso de token na sessão do dono | média         | alto    | alta       | limite de taxa nomeado no Postgres (`rate_limits`), Argon2, refresh rotativo com detecção de reuso (`consumed_refresh_tokens`) | `backend/start/limiter.ts`                 |
+| TM-004 | dependência com CVE                             | média         | médio   | média      | versões recentes; lockfile; `pnpm install --frozen-lockfile` no build do Docker                                                | `pnpm-lock.yaml`                           |
 
 ### 2.7 Calibragem de criticidade
 
@@ -106,7 +104,7 @@ Perfis: `ADMINISTRATOR` (o dono) e `MEMBER`, que nenhuma rota cria hoje (`shared
 
 ## 5. Entrada e saída
 
-- O site não tem formulário nem campo de entrada: a única entrada é o `?category=` do diário, validada pelo schema Zod de `routes/_public/blog/-search.ts`. A API valida a requisição com VineJS (`shared/` e validators do backend).
+- O site só tem uma entrada: o formulário de contato, validado na API. A API valida a requisição com VineJS (`shared/` e validators do backend).
 - `POST /storefront/contacts` valida na API (nome 1 a 120, e-mail até 254, telefone opcional de 8 a 30 caracteres só com dígito, espaço, parêntese, ponto, hífen e `+` (padrão de classe única, sem retrocesso catastrófico), tipo de projeto, momento e faixa de investimento das listas do `shared/`, mensagem 10 a 5000, idioma `pt-BR`, `en` ou `es`), tem o honeypot `website` (preenchido, responde 201 igual ao sucesso e não grava) e limite de 5 envios por hora por IP (429 no sexto). Escrita de outra origem fora de `CORS_ORIGINS` é 403. A rota declara a escrita anônima (`middleware.publicTenant({ access: 'insert' })`): a mensagem nasce no tenant do `singleSlug` de `config/tenant.project.ts`, sem dono (`customer_id` nulo), e sem tenant resolvido a resposta é 404 (slug sem tenant) ou 403 `TENANT_REQUIRED`. O log nunca leva nome, e-mail, telefone nem mensagem.
 - Upload só na API, multipart assinado e com sessão; o site não envia arquivo.
 - Texto de registro é renderizado pelo React, que escapa por padrão; JSON-LD sai de objeto, nunca de string concatenada, e o `jsonLd` do kit escapa `<` como `\u003c` (`_standards/frontend.md` §9.7): sem isso, um `</script>` num campo de registro fecharia a tag antes da hora.
@@ -141,10 +139,10 @@ Pendências conhecidas:
 
 ## 8. Dados pessoais (LGPD)
 
-| Dado                                                                  | Finalidade                | Base legal                                                                          | Retenção                                             | Exclusão                                                                                                                                   |
-| --------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dado                                                                                                                                        | Finalidade                | Base legal                                                                          | Retenção                                             | Exclusão                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | nome, e-mail, telefone (opcional), mensagem, idioma, tipo de projeto, momento e faixa de investimento do formulário de contato (`contacts`) | responder a quem escreveu | consentimento do titular, que envia a mensagem pedindo a resposta (LGPD art. 7º, I) | 12 meses a partir de `created_at`, respondido ou não | `DELETE /administrator/contacts/:id` a pedido do titular, e o comando `node ace contacts:prune`, que apaga de vez o que passou de 12 meses |
-| e-mail, nome e hash da senha do dono, no `users` da API               | acesso do dono            | Não se aplica: dado do operador, não de titular externo                             | enquanto a conta existir                             | arquivar a conta apaga as sessões                                                                                                          |
+| e-mail, nome e hash da senha do dono, no `users` da API                                                                                     | acesso do dono            | Não se aplica: dado do operador, não de titular externo                             | enquanto a conta existir                             | arquivar a conta apaga as sessões                                                                                                          |
 
 O expurgo roda como tarefa agendada do Coolify (`ARCHITECTURE.md` §9.1). Não há lixeira: apagar é de vez. A API não envia e-mail ao dono: ele lê a caixa de entrada no painel e responde do próprio e-mail. O contato por e-mail e WhatsApp também acontece fora do site, nos serviços do próprio visitante.
 

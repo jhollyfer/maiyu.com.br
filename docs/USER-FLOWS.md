@@ -7,14 +7,12 @@
 
 ## Jornadas principais
 
-| Fluxo                                                 | Quem               | Tela inicial  | Resultado                                         |
-| ----------------------------------------------------- | ------------------ | ------------- | ------------------------------------------------- |
-| [Conhecer a Maiyu](#conhecer-a-maiyu)                 | qualquer visitante | `/`           | entende quem é a Maiyu e o que faz                |
-| [Ver o portfólio](#ver-o-portfólio)                   | organização        | `/portfolio`  | vê os projetos no ar                              |
-| [Ler o diário](#ler-o-diário)                         | leitor             | `/blog`       | lê um artigo                                      |
-| [Candidatar-se a uma vaga](#candidatar-se-a-uma-vaga) | candidato          | `/career`     | áreas do banco de talentos e canais para escrever |
-| [Falar com a Maiyu](#falar-com-a-maiyu)               | qualquer visitante | `/contact`    | e-mail, telefone ou WhatsApp                      |
-| [Trocar idioma e tema](#trocar-idioma-e-tema)         | qualquer visitante | qualquer tela | página no idioma e tema escolhidos                |
+| Fluxo                                         | Quem               | Tela inicial  | Resultado                          |
+| --------------------------------------------- | ------------------ | ------------- | ---------------------------------- |
+| [Conhecer a Maiyu](#conhecer-a-maiyu)         | qualquer visitante | `/`           | entende quem é a Maiyu e o que faz |
+| [Ver o portfólio](#ver-o-portfólio)           | organização        | `/portfolio`  | vê os projetos no ar               |
+| [Falar com a Maiyu](#falar-com-a-maiyu)       | qualquer visitante | `/contact`    | e-mail, telefone ou WhatsApp       |
+| [Trocar idioma e tema](#trocar-idioma-e-tema) | qualquer visitante | qualquer tela | página no idioma e tema escolhidos |
 
 Os endereços em inglês e espanhol levam o prefixo `/en` e `/es`; português fica sem prefixo.
 
@@ -57,49 +55,6 @@ Os endereços em inglês e espanhol levam o prefixo `/en` e `/es`; português fi
 | Situação    | Resposta                                |
 | ----------- | --------------------------------------- |
 | Lista vazia | Não se aplica: a lista é fixa no código |
-
----
-
-## Ler o diário
-
-**Entrada:** menu "Diário"
-**Ação:** filtrar por categoria e abrir um artigo
-**Sucesso:** o artigo abre
-**Falha:** slug inexistente mostra o 404 da própria rota
-
-| #   | Usuário faz           | Sistema responde                 | Tela                  |
-| --- | --------------------- | -------------------------------- | --------------------- |
-| 1   | abre o diário         | lista os artigos                 | `/blog`               |
-| 2   | escolhe uma categoria | põe `?category=` na URL e filtra | `/blog?category=tech` |
-| 3   | abre um artigo        | mostra o texto                   | `/blog/<slug>`        |
-
-**Caminhos alternativos**
-
-| Situação              | Resposta                        |
-| --------------------- | ------------------------------- |
-| `?category=` inválido | mostra todos os artigos         |
-| Artigo inexistente    | 404 de negócio com `notFound()` |
-
----
-
-## Candidatar-se a uma vaga
-
-**Entrada:** menu "Carreiras"
-**Ação:** ler as áreas do banco de talentos e escrever por um canal direto
-**Sucesso:** o aplicativo de e-mail ou o WhatsApp abre; não há formulário nem envio pelo site (`DECISIONS.md` #17)
-**Falha:** não se aplica: o site não coleta nada
-
-| #   | Usuário faz           | Sistema responde                   | Tela                   |
-| --- | --------------------- | ---------------------------------- | ---------------------- |
-| 1   | abre carreiras        | lista as áreas, não há vaga aberta | `/career`              |
-| 2   | escolhe uma área      | rola até o aviso com os canais     | `/career`              |
-| 3   | usa um botão do aviso | abre `mailto:` ou o WhatsApp       | aplicativo do aparelho |
-
-**Caminhos alternativos**
-
-| Situação                     | Resposta                                                              |
-| ---------------------------- | --------------------------------------------------------------------- |
-| Quer se candidatar pelo site | não há formulário: o aviso diz que está fora do ar e aponta os canais |
 
 ---
 

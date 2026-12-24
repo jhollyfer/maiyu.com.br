@@ -26,14 +26,15 @@ Site no ar no padrão da casa, em três idiomas.
 
 Dizer, no site, quem é a Maiyu: tríplice fronteira, equipe indígena e originária da região.
 
-| #   | Tarefa                                                                                                                                | Prioridade | Status  | Notas                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------- | ---------------------------------------------------- |
-| 2.1 | Reposicionar a vitrine: copy indígena/tríplice fronteira e design mais amazônico                                                      | Alta       | Feita   | checklist abaixo; aguarda PR                         |
-| 2.2 | Decidir os workflows de `.github/workflows` com o dono ou ajustar o upstream                                                          | Média      | Feita   | cópia do modelo, como nos irmãos (`DECISIONS.md` #6) |
-| 2.3 | Definir o destino do formulário de contato (a candidatura ficou fora)                                                                 | Média      | Feita   | grava em `contacts` com tipo, momento e faixa; `DECISIONS.md` #21 |
-| 2.4 | Redesign editorial: fotografia do lugar, Fraunces nos títulos, cinco produtos no portfólio, diário e carreiras reescritos no contexto | Alta       | Feita   | `DECISIONS.md` #12 e #13                             |
-| 2.5 | LP de serviços, PR 1: home na proposta C, formulário ligado, FAQ e página de MVP (branch `feat/home-servicos-lp`)                    | Alta       | Feita | PR #65; `DECISIONS.md` #20 e #21 |
-| 2.6 | LP de serviços, PR 2: as outras cinco páginas de serviço (sistemas, aplicativos, integrações, hospedagem e IA)                    | Alta       | Em andamento | branch `feat/vitrine-paginas-servico`; aguarda PR e merge do dono |
+| #   | Tarefa                                                                                                                                | Prioridade | Status       | Notas                                                             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------ | ----------------------------------------------------------------- |
+| 2.1 | Reposicionar a vitrine: copy indígena/tríplice fronteira e design mais amazônico                                                      | Alta       | Feita        | checklist abaixo; aguarda PR                                      |
+| 2.2 | Decidir os workflows de `.github/workflows` com o dono ou ajustar o upstream                                                          | Média      | Feita        | cópia do modelo, como nos irmãos (`DECISIONS.md` #6)              |
+| 2.3 | Definir o destino do formulário de contato (a candidatura ficou fora)                                                                 | Média      | Feita        | grava em `contacts` com tipo, momento e faixa; `DECISIONS.md` #21 |
+| 2.4 | Redesign editorial: fotografia do lugar, Fraunces nos títulos, cinco produtos no portfólio, diário e carreiras reescritos no contexto | Alta       | Feita        | `DECISIONS.md` #12 e #13                                          |
+| 2.5 | LP de serviços, PR 1: home na proposta C, formulário ligado, FAQ e página de MVP (branch `feat/home-servicos-lp`)                     | Alta       | Feita        | PR #65; `DECISIONS.md` #20 e #21                                  |
+| 2.6 | LP de serviços, PR 2: as outras cinco páginas de serviço (sistemas, aplicativos, integrações, hospedagem e IA)                        | Alta       | Em andamento | branch `feat/vitrine-paginas-servico`; aguarda PR e merge do dono |
+| 2.7 | Tirar carreiras, diário e perguntas; site só com LP e portfólio por ora (branch `refactor/remove-carreiras-blog-faq`)                 | Alta       | Feita        | `DECISIONS.md` #22                                                |
 
 Checklist da 2.1:
 

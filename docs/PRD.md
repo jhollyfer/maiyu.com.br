@@ -25,8 +25,6 @@ fronteira. O site é a porta de entrada: precisa dizer quem é a Maiyu, o que el
 | Organização de qualquer setor                         | empresa, órgão ou entidade que contrata software sob demanda    | entender o que a Maiyu faz, ver projetos no ar e chamar para uma conversa                                         |
 | Povo, associação, organização ou instituição indígena | da Amazônia, do Brasil, do Peru, da Colômbia e de outros países | confiar que o trabalho é feito com integridade e inclusão, por quem conhece o contexto, e falar na própria língua |
 | Organização do Alto Solimões                          | microrregião da sede, em Benjamin Constant e vizinhança         | achar uma equipe local, reconhecer o território no site e contatar por e-mail ou WhatsApp                         |
-| Candidato a vaga                                      | pessoa que quer trabalhar na Maiyu                              | ver as vagas abertas e se candidatar                                                                              |
-| Leitor do diário                                      | quem chega por busca ou link compartilhado                      | ler artigos e, a partir deles, conhecer a Maiyu                                                                   |
 
 ## 3. Objetivos
 
@@ -37,15 +35,13 @@ fronteira. O site é a porta de entrada: precisa dizer quem é a Maiyu, o que el
 
 ## 4. Primeira versão (MVP)
 
-| #   | Funcionalidade                                                                  | Para quem    | Fluxo                                    |
-| --- | ------------------------------------------------------------------------------- | ------------ | ---------------------------------------- |
-| 1   | Home com a lista dos apps, quem somos e o contato                               | todos        | `USER-FLOWS.md#conhecer-a-maiyu`         |
-| 2   | Portfólio de projetos no ar                                                     | organizações | `USER-FLOWS.md#ver-o-portfólio`          |
-| 3   | Diário (blog) com filtro por categoria e artigo                                 | leitor       | `USER-FLOWS.md#ler-o-diário`             |
-| 4   | Carreiras: áreas do banco de talentos e canais para escrever                    | candidato    | `USER-FLOWS.md#candidatar-se-a-uma-vaga` |
-| 5   | Contato por e-mail, telefone e WhatsApp                                         | todos        | `USER-FLOWS.md#falar-com-a-maiyu`        |
-| 6   | Três idiomas, com troca de idioma e de tema                                     | todos        | `USER-FLOWS.md#trocar-idioma-e-tema`     |
-| 7   | SEO: sitemap, `robots.txt`, JSON-LD com `areaServed` em Brasil, Peru e Colômbia | buscadores   | `USER-FLOWS.md#conhecer-a-maiyu`         |
+| #   | Funcionalidade                                                                  | Para quem    | Fluxo                                |
+| --- | ------------------------------------------------------------------------------- | ------------ | ------------------------------------ |
+| 1   | Home com a lista dos apps, quem somos e o contato                               | todos        | `USER-FLOWS.md#conhecer-a-maiyu`     |
+| 2   | Portfólio de projetos no ar                                                     | organizações | `USER-FLOWS.md#ver-o-portfólio`      |
+| 5   | Contato por e-mail, telefone e WhatsApp                                         | todos        | `USER-FLOWS.md#falar-com-a-maiyu`    |
+| 6   | Três idiomas, com troca de idioma e de tema                                     | todos        | `USER-FLOWS.md#trocar-idioma-e-tema` |
+| 7   | SEO: sitemap, `robots.txt`, JSON-LD com `areaServed` em Brasil, Peru e Colômbia | buscadores   | `USER-FLOWS.md#conhecer-a-maiyu`     |
 
 ## 5. Fica de fora (nesta versão)
 
@@ -75,7 +71,7 @@ pelo dono (§8).
 - [ ] Quais as metas numéricas do site (conversas iniciadas por mês, idiomas mais usados)? Há ferramenta de métricas desejada? Quem responde: dono do produto.
 - [ ] O que o formulário de contato deve fazer quando o backend tiver o recurso (e-mail, planilha, CRM), e se a candidatura volta um dia? Quem responde: dono do produto.
 - [ ] Qual o contato de segurança a publicar em `SECURITY.md` §1? Quem responde: dono do produto.
-- [ ] O que do site vira recurso do backend (contato, conteúdo do diário, portfólio e vagas) e em que ordem? Ver `TASKS.md` R2.10. Quem responde: dono do produto.
+- [ ] O que do site vira recurso do backend (contato e portfólio) e em que ordem? Ver `TASKS.md` R2.10. Quem responde: dono do produto.
 - [ ] A política de dados pessoais (LGPD e equivalentes no Peru e na Colômbia) precisa de página pública? Quem responde: dono do produto.
 
 ## Histórico
