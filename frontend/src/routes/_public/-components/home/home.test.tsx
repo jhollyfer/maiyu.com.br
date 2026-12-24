@@ -6,7 +6,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { projects } from '#/lib/projects'
 import { SERVICES } from '#/lib/services'
-import { TEAM } from '#/lib/team'
 
 import { Home } from './home'
 
@@ -102,11 +101,9 @@ describe('Home', () => {
     ).not.toBeNull()
   })
 
-  it('shows the whole team, and says "liderada por pessoas da região", never "empresa indígena"', () => {
+  it('says "liderada por pessoas da região", never "empresa indígena"', () => {
     const container = renderHome()
 
-    for (const member of TEAM)
-      expect(container.textContent).toContain(member.name)
     expect(container.textContent).toContain('liderada por pessoas da região')
     expect(container.textContent).not.toMatch(
       /empresa indígena|equipe indígena/,

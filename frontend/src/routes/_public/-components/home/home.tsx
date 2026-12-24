@@ -36,16 +36,9 @@ export function Home(): React.JSX.Element {
       >
         <div className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="flex items-center gap-2 text-small font-semibold text-highlight">
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full bg-primary"
-              />
-              {m.home_hero_eyebrow()}
-            </p>
             <h1
               id="home-hero-title"
-              className="mt-4 max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1"
+              className="max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1"
             >
               <MarkedTitle text={m.home_hero_title()} />
             </h1>

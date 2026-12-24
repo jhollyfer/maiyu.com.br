@@ -18,8 +18,6 @@ Mudanças de Maiyu que quem usa percebe. Formato
 - Home repaginada: topo com duas telas reais de sistemas, os seis serviços numa grade numerada (no lugar das abas), um projeto em destaque numa faixa escura e os outros sistemas em duas colunas. O acento dos títulos e dos links passa a ser o verde do tema.
 - Portfólio, páginas de serviço e contato no mesmo ritmo da home: título na mesma escala, sem animação de entrada nem losango de enfeite, e a página de serviço mostra a tela real no topo, ao lado do texto.
 
-### Alterado
-
 - O texto do site diz "empresa liderada por pessoas da região" no lugar de "liderada por indígenas", nos três idiomas.
 - Portfólio, páginas de serviço e contato na estrutura da ClickSoft: topo em painel com etiqueta, título com marca-texto e telas reais que vazam do painel; portfólio em grade que alterna cartão largo e estreito, com contagem; serviço com os fatos do MVP em blocos, três colunas abertas (problema, o que fazemos, exemplo) e "Como trabalhamos" em faixa escura.
 - Home com a estrutura da ClickSoft: etiqueta com ponto no topo, telas reais que vazam do painel do hero, carrossel de sistemas logo abaixo, serviços em colunas abertas (sem cartão), destaque em faixa escura com etiquetas de tecnologia e cartões brancos com borda nos demais sistemas.
@@ -28,6 +26,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Removido
 
+- Da home: o rótulo "Software sob encomenda · Benjamin Constant (AM)" no topo e, em "Quem somos", os líderes, o endereço e a equipe com fotos. Do rodapé: o crédito "Desenvolvido por Maiyu".
 - As páginas de carreiras, do diário (blog) e de perguntas frequentes, com as perguntas da home e das páginas de serviço, saem do site por ora. O endereço antigo responde 404 e o sitemap não lista mais. Ficam a home, o portfólio, os serviços e o contato.
 
 ### Alterado

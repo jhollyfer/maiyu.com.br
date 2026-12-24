@@ -4,7 +4,6 @@ import type * as React from 'react'
 
 import { BrandMark } from '#/components/common/brand-mark/brand-mark'
 import { ContactLink } from '#/components/common/contact-link/contact-link'
-import { MaiyuCredit } from '#/components/common/maiyu-credit/maiyu-credit'
 import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/cn'
 import { CONTACT, SOCIALS } from '#/lib/site'
@@ -106,7 +105,6 @@ export function Footer(): React.JSX.Element {
         </div>
 
         <div className="flex flex-col items-start justify-between gap-4 py-10 md:flex-row md:items-center">
-          <MaiyuCredit className="text-small text-foreground/70" />
           <Button
             type="button"
             variant="link"
