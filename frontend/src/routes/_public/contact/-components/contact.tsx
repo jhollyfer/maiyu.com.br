@@ -7,14 +7,12 @@ import {
 import type { Icon } from '@phosphor-icons/react'
 import type * as React from 'react'
 
-import { cn } from '#/lib/cn'
 import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
 import { ContactForm } from '../../-components/contact/contact-form'
 import { PageHero } from '../../-components/page-hero'
 import { Photo } from '../../-components/photo'
-import { REVEAL, STAGGER } from '../../-components/reveal'
 
 type Channel = {
   icon: Icon
@@ -73,13 +71,7 @@ export function Contact(): React.JSX.Element {
         <ul className="flex flex-col gap-3 text-body-lg">
           {[m.contact_page_languages(), m.contact_page_audience()].map(
             (text) => (
-              <li key={text} className={cn(REVEAL, 'flex items-start gap-4')}>
-                <span
-                  aria-hidden="true"
-                  className="mt-3 size-2 shrink-0 rotate-45 bg-urucum"
-                />
-                {text}
-              </li>
+              <li key={text}>{text}</li>
             ),
           )}
         </ul>
@@ -89,11 +81,7 @@ export function Contact(): React.JSX.Element {
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-4 md:px-8 lg:grid-cols-12">
           <ul className="divide-y divide-border border-y border-border lg:col-span-5 lg:self-start">
             {CHANNELS.map((channel, index) => (
-              <li
-                key={index}
-                className={cn(REVEAL, 'py-6')}
-                style={{ animationDelay: `${index * STAGGER}ms` }}
-              >
+              <li key={index} className="py-6">
                 <div className="flex items-center gap-2 text-small text-muted-foreground">
                   <channel.icon size={18} aria-hidden="true" />
                   {channel.title()}
@@ -107,7 +95,7 @@ export function Contact(): React.JSX.Element {
                       {line.href && (
                         <a
                           href={line.href}
-                          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-urucum"
+                          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-highlight"
                         >
                           {line.text}
                         </a>
@@ -121,7 +109,7 @@ export function Contact(): React.JSX.Element {
           </ul>
 
           <div className="lg:col-span-7">
-            <h2 className="text-h3">{m.contact_form_title()}</h2>
+            <h2 className="text-h2">{m.contact_form_title()}</h2>
             <p className="mt-3 mb-8 max-w-[60ch] text-muted-foreground">
               {m.contact_form_lead()}
             </p>
@@ -130,9 +118,7 @@ export function Contact(): React.JSX.Element {
         </div>
       </section>
 
-      <div aria-hidden="true" className="trancado" />
-
-      <section className="py-24 md:py-32">
+      <section className="border-t border-border py-24 md:py-32">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <Photo
             name="town"

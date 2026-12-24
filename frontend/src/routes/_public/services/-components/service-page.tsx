@@ -77,13 +77,6 @@ function Example({ service }: { service: Service }): React.JSX.Element | null {
   return (
     <Block title={m.service_example_title()} slot="service-example">
       <p className="max-w-[65ch] text-body-lg">{service.example()}</p>
-      {service.screen && (
-        <ScreenFigure
-          screen={service.screen}
-          placement="fold"
-          className="mt-8"
-        />
-      )}
     </Block>
   )
 }
@@ -102,22 +95,31 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
         data-slot="service-hero"
         className="pt-28 pb-16 md:pt-36 md:pb-20"
       >
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <p className="text-small font-semibold text-highlight">
-            {m.service_eyebrow()}
-          </p>
-          <h1 className="mt-2 max-w-[20ch] text-h1 text-balance">
-            {service.name()}
-          </h1>
-          <p className="mt-6 max-w-[60ch] text-body-lg text-foreground/80">
-            {service.summary()}
-          </p>
-          <a
-            href={'#'.concat(CONTACT_SECTION_ID)}
-            className={buttonVariants({ size: 'lg', className: 'mt-8' })}
-          >
-            {m.home_service_cta()}
-          </a>
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="text-small font-semibold text-highlight">
+              {m.service_eyebrow()}
+            </p>
+            <h1 className="mt-2 max-w-[20ch] text-h2 tracking-tight text-balance md:text-h1">
+              {service.name()}
+            </h1>
+            <p className="mt-6 max-w-[55ch] text-body-lg text-foreground/80">
+              {service.summary()}
+            </p>
+            <a
+              href={'#'.concat(CONTACT_SECTION_ID)}
+              className={buttonVariants({ size: 'lg', className: 'mt-8' })}
+            >
+              {m.home_service_cta()}
+            </a>
+          </div>
+          {service.screen && (
+            <ScreenFigure
+              screen={service.screen}
+              placement="lcp"
+              className="lg:col-span-6"
+            />
+          )}
         </div>
       </section>
 

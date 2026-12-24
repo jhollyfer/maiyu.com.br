@@ -16,6 +16,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 ### Alterado
 
 - Home repaginada: topo com duas telas reais de sistemas, os seis serviços numa grade numerada (no lugar das abas), um projeto em destaque numa faixa escura e os outros sistemas em duas colunas. O acento dos títulos e dos links passa a ser o verde do tema.
+- Portfólio, páginas de serviço e contato no mesmo ritmo da home: título na mesma escala, sem animação de entrada nem losango de enfeite, e a página de serviço mostra a tela real no topo, ao lado do texto.
 
 ### Removido
 

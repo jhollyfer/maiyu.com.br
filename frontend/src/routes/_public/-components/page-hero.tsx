@@ -1,9 +1,5 @@
 import type * as React from 'react'
 
-import { cn } from '#/lib/cn'
-
-import { REVEAL } from './reveal'
-
 type PageHeroProps = {
   /** The page's `h1`. */
   title: React.ReactNode
@@ -14,17 +10,8 @@ type PageHeroProps = {
 }
 
 /**
- * The editorial cover of the inner pages: a large title on the
- * left, the supporting phrase and the weave as a base line.
- *
- * No illustration: the page opens with typography only, and the photo of a place comes in
- * right below, in the next section. It plays the role of academy's `SectionTitle as="h1"`,
- * which opens the inner pages there, and lives here for the same reason as before: it is a
- * storefront piece.
- *
- * The weave sits at the end of the cover, and not in the middle of the page: it separates the
- * opening chapter from the first content, like the line that closes a notebook's
- * page.
+ * The cover of the inner pages: the title and the supporting phrase on the home's scale, over a
+ * hairline. No illustration, no entrance animation (`docs/DESIGN.md` §11).
  */
 export function PageHero({
   title,
@@ -32,32 +19,20 @@ export function PageHero({
   children,
 }: PageHeroProps): React.JSX.Element {
   return (
-    <section data-slot="page-hero" className="pt-36 md:pt-44">
+    <section data-slot="page-hero" className="pt-28 md:pt-36">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <h1
-          className={cn(
-            REVEAL,
-            'max-w-5xl text-display leading-[0.98] text-balance text-foreground',
-          )}
-        >
+        <h1 className="max-w-[22ch] text-h2 tracking-tight text-balance md:text-h1">
           {title}
         </h1>
         {lead && (
-          <p
-            className={cn(
-              REVEAL,
-              'mt-8 max-w-[56ch] text-lead leading-snug text-foreground/80 delay-100',
-            )}
-          >
+          <p className="mt-6 max-w-[60ch] text-body-lg text-foreground/80">
             {lead}
           </p>
         )}
-        {children && (
-          <div className={cn(REVEAL, 'mt-8 delay-200')}>{children}</div>
-        )}
+        {children && <div className="mt-8">{children}</div>}
         <span
           aria-hidden="true"
-          className="trancado mt-16 block w-full md:mt-20"
+          className="trancado mt-12 block w-full md:mt-16"
         />
       </div>
     </section>

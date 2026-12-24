@@ -12,7 +12,6 @@ import { m } from '#/paraglide/messages'
 
 import { PageHero } from '../../-components/page-hero'
 import { ProjectStatusBadge } from '../../-components/project-status'
-import { REVEAL, STAGGER } from '../../-components/reveal'
 
 /** The other projects, without the one already featured at the top. */
 const REST = projects.filter((project) => project.slug !== featuredProject.slug)
@@ -46,10 +45,7 @@ function ProjectFacts({ project }: ProjectProps): React.JSX.Element {
   return (
     <dl className="grid grid-cols-[5.5rem_1fr] gap-x-6 gap-y-4 border-t border-border pt-6 text-small">
       <dt className="text-muted-foreground">{m.portfolio_year_label()}</dt>
-      <dd className="flex items-center gap-2">
-        <span aria-hidden="true" className="size-2 rotate-45 bg-urucum" />
-        {project.year}
-      </dd>
+      <dd>{project.year}</dd>
       <dt className="text-muted-foreground">{m.portfolio_stack_label()}</dt>
       <dd>
         <span className="text-small text-muted-foreground">
@@ -94,7 +90,7 @@ export function Portfolio(): React.JSX.Element {
       <section data-slot="portfolio-featured" className="py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <article>
-            <div className={cn(REVEAL, 'zoom-in-95 duration-1000')}>
+            <div>
               <AspectRatio
                 ratio={1863 / 927}
                 className="overflow-hidden bg-secondary ring-1 ring-border"
@@ -113,21 +109,11 @@ export function Portfolio(): React.JSX.Element {
             <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-12">
               <div className="md:col-span-5">
                 <ProjectStatusBadge status={featuredProject.status} />
-                <h2
-                  className={cn(
-                    REVEAL,
-                    'mt-4 text-display leading-none delay-200',
-                  )}
-                >
+                <h2 className="mt-4 text-h1 leading-none text-balance">
                   {featuredProject.title}
                 </h2>
               </div>
-              <div
-                className={cn(
-                  REVEAL,
-                  'flex flex-col gap-8 delay-300 md:col-span-7',
-                )}
-              >
+              <div className="flex flex-col gap-8 md:col-span-7">
                 <p className="max-w-[62ch] text-lead leading-snug text-foreground/85">
                   {localized(featuredProject.description)}
                 </p>
@@ -141,7 +127,7 @@ export function Portfolio(): React.JSX.Element {
 
       <section data-slot="portfolio-list" className="pb-24 md:pb-32">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <h2 className="max-w-2xl border-t border-border pt-12 text-h1">
+          <h2 className="max-w-2xl border-t border-border pt-12 text-h2">
             {m.home_selected_work_desc()}
           </h2>
 
@@ -152,15 +138,11 @@ export function Portfolio(): React.JSX.Element {
              * index: `SIDES[index % 2]` was typed `undefined` with `noUncheckedIndexedAccess`. On the
              * phone the order is always the source's: image, text.
              */}
-            {REST.map((project, index) => {
+            {REST.map((project) => {
               return (
                 <li
                   key={project.slug}
-                  className={cn(
-                    REVEAL,
-                    'group/row grid grid-cols-1 items-center gap-x-12 gap-y-8 py-14 md:grid-cols-12 md:py-20',
-                  )}
-                  style={{ animationDelay: `${index * STAGGER}ms` }}
+                  className="group/row grid grid-cols-1 items-center gap-x-12 gap-y-8 py-14 md:grid-cols-12 md:py-20"
                 >
                   <div className="md:col-span-7 md:group-even/row:order-2">
                     <ProjectShot project={project} />
@@ -170,7 +152,7 @@ export function Portfolio(): React.JSX.Element {
                       status={project.status}
                       className="self-start"
                     />
-                    <h2 className="text-h1 leading-none">{project.title}</h2>
+                    <h2 className="text-h2 leading-none">{project.title}</h2>
                     <p className="text-lead leading-snug text-foreground/85">
                       {localized(project.summary)}
                     </p>
