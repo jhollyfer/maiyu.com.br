@@ -423,7 +423,7 @@
   "service_hosting_summary": "The system live, updated and looked after once delivered.",
   "service_hosting_problem": "A delivered system nobody looks after goes down, falls out of date and becomes a risk.",
   "service_hosting_offer": "We host the system and look after it once delivered, with updates. Maiyu does the maintenance, hired separately after delivery.",
-  "service_hosting_example": "Today Maiyu hosts the five systems on this site: ADACAIBS, Maiyu Academy, Aporta, Curupira and Arena Interclasse. Maintenance of each one is hired separately.",
+  "service_hosting_example": "Today Maiyu hosts the six systems on this site: ADACAIBS, Maiyu Academy, Aporta, Curupira, Arena Interclasse and Crediário. Maintenance of each one is hired separately.",
   "service_ai_name": "Artificial intelligence",
   "service_ai_summary": "AI inside the system the team already uses.",
   "service_ai_problem": "The information is in the system's tables, but finding and updating it means knowing where to click.",
