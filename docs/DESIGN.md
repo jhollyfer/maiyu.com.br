@@ -9,6 +9,8 @@
 
 ## 1. Visão geral
 
+Nos celulares, a ação principal ocupa a largura disponível e a secundária aparece como link. A partir de 40rem elas dividem a linha quando há espaço. A faixa verde usa o tom da marca sob a parte final do título. O topo mantém o contato visível e o menu reúne serviços e preferências.
+
 A home apresenta duas telas reais sobre o gradiente do tema. Depois vêm o carrossel,
 os seis serviços, o projeto em destaque, a grade de projetos, as etapas do trabalho, a apresentação
 da Maiyu e o formulário. O portfólio, os serviços e o contato usam o mesmo tema.

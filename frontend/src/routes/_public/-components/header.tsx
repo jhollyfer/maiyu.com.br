@@ -53,7 +53,7 @@ export function Header(): React.JSX.Element {
     <header
       data-slot="site-header"
       data-scrolled={scrolled}
-      className="fixed inset-x-0 top-3 z-50 mx-auto max-w-7xl px-3 md:px-6"
+      className="fixed inset-x-0 z-50 mx-auto max-w-7xl px-3 md:px-6"
     >
       <div
         className={cn(
@@ -119,12 +119,12 @@ export function Header(): React.JSX.Element {
           <div className="hidden md:block">
             <LocaleSwitcher className="w-44" />
           </div>
-          <ThemeToggle className="hidden size-9 md:inline-flex" />
+          <ThemeToggle className="hidden size-11 md:inline-flex" />
           <Link
             to={CONTACT_LINK.to}
             className={cn(
               buttonVariants({ variant: 'default' }),
-              'hidden bg-brand-green text-navy shadow-neon hover:bg-brand-blue md:inline-flex',
+              'min-h-11 bg-brand-green px-3 text-navy hover:bg-brand-blue aria-[current=page]:ring-2 aria-[current=page]:ring-ring',
             )}
           >
             {CONTACT_LINK.label()}
@@ -155,14 +155,17 @@ function MobileMenu(): React.JSX.Element {
           <Button
             variant="ghost"
             size="icon-lg"
-            className="lg:hidden"
+            className="relative after:absolute after:-inset-1 lg:hidden"
             aria-label={m.a11y_open_menu()}
           >
             <ListIcon />
           </Button>
         }
       />
-      <SheetContent side="top" className="h-dvh bg-background px-4 pt-20 pb-10">
+      <SheetContent
+        side="top"
+        className="mobile-navigation h-dvh bg-background px-4"
+      >
         {/*
           Title and description always, as the Sheet pattern asks: it is what the screen
           reader announces on opening. Here both are only for it, because the brand
@@ -175,7 +178,7 @@ function MobileMenu(): React.JSX.Element {
 
         <nav
           aria-label={m.a11y_main_nav()}
-          className="grid flex-1 auto-rows-min overflow-y-auto"
+          className="grid min-h-0 flex-1 auto-rows-min overflow-y-auto overscroll-contain"
         >
           <p className="pt-6 pb-2 text-small font-semibold text-muted-foreground">
             {m.nav_services()}
@@ -187,7 +190,7 @@ function MobileMenu(): React.JSX.Element {
               render={
                 <ServiceLink
                   service={service}
-                  className="flex min-h-11 items-center border-b border-foreground/[0.08] text-body-lg"
+                  className="flex min-h-12 items-center rounded-lg px-3 text-body-lg hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:font-bold"
                 >
                   {service.name()}
                 </ServiceLink>

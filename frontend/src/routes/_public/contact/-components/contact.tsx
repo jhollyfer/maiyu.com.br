@@ -7,6 +7,7 @@ import {
 import type { Icon } from '@phosphor-icons/react'
 import type * as React from 'react'
 
+import { buttonVariants } from '#/components/ui/button'
 import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
@@ -69,7 +70,17 @@ export function Contact(): React.JSX.Element {
         title={m.contact_page_title()}
         lead={m.contact_page_description()}
       >
-        <ul className="flex flex-col gap-3 text-body-lg">
+        <a
+          href="#contato"
+          className={buttonVariants({
+            size: 'lg',
+            className:
+              'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+          })}
+        >
+          {m.home_hero_cta()}
+        </a>
+        <ul className="mt-5 flex flex-col gap-2 text-body">
           {[m.contact_page_languages(), m.contact_page_audience()].map(
             (text) => (
               <li key={text}>{text}</li>
@@ -79,8 +90,8 @@ export function Contact(): React.JSX.Element {
       </PageHero>
 
       <section data-slot="contact-body" className="py-12 md:py-20">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-4 md:px-8 lg:grid-cols-12">
-          <ul className="grid gap-4 lg:col-span-5 lg:self-start">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 md:px-8 lg:grid-cols-12">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:col-span-5 lg:self-start">
             {CHANNELS.map((channel, index) => (
               <li key={index} className="rounded-photo bg-tint-mint p-6">
                 <div className="flex items-center gap-2 text-small text-muted-foreground">
@@ -109,7 +120,11 @@ export function Contact(): React.JSX.Element {
             ))}
           </ul>
 
-          <div className="rounded-panel bg-tint-mist p-6 md:p-10 lg:col-span-7">
+          <div
+            id="contato"
+            tabIndex={-1}
+            className="scroll-mt-24 rounded-panel bg-tint-mist p-4 md:p-10 lg:col-span-7"
+          >
             <h2 className="section-title text-h2 font-extrabold">
               {m.contact_form_title()}
             </h2>

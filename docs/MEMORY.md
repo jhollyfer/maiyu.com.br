@@ -18,6 +18,8 @@
 
 ## Parou em
 
+A vitrine responsiva foi ajustada nas páginas públicas. O tema define também as dimensões de toque nos formulários de entrada e perfil.
+
 A branch `feat/vitrine-design-system` aplica o design system da Maiyu à vitrine a partir de `f6b989d`. A abertura usa só o gradiente do tema, sem ilustrações de fundo. O kit permanece intacto.
 
 **LP de serviços, PR 2 (2026-11-30), branch `feat/vitrine-paginas-servico` a partir da `main` com o PR #65.**
@@ -27,6 +29,8 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 **Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Depois (branch `refactor/remove-carreiras-blog-faq`): saíram carreiras, diário e perguntas, por ordem do dono (`DECISIONS.md` #22). Home repaginada (grade de serviços, faixa de destaque, projetos em duas colunas; `DECISIONS.md` #23). Portfólio, serviços e contato no mesmo ritmo e a vitrine na linguagem da ClickSoft (`DECISIONS.md` #24; branch `feat/paginas-internas-repaginadas`). Falta a dúvida se `/services/*` e `/contact` ficam.
 
 ## Próximos passos
+
+Revisar a branch de responsividade e validar a sessão com o backend do site antes da publicação.
 
 - Revisar a vitrine e resolver no upstream a incompatibilidade do manifesto com `painel` ligado e `table` desligado antes do próximo sync.
 

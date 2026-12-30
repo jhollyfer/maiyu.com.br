@@ -191,7 +191,10 @@ export function ContactForm({
       </FieldGroup>
       <FieldDescription>{m.contact_form_privacy()}</FieldDescription>
       <FormRootError message={form.formState.errors.root?.message} />
-      <SubmitButton isPending={mutation.isPending} className="self-start">
+      <SubmitButton
+        isPending={mutation.isPending}
+        className="min-h-12 w-full self-start sm:w-auto"
+      >
         {m.contact_form_submit()}
       </SubmitButton>
     </PlainForm>

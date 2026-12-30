@@ -8,6 +8,8 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Visual
 
+- Acesso direto ao contato em telas pequenas, atalhos para o formulário e títulos com destaque em todas as páginas de serviço.
+
 - A vitrine ganhou o símbolo oficial da Maiyu, tipografia Raleway, gradientes claro e escuro, novos cartões e o Maiyu Cred com o estado “No ar” no portfólio.
 
 ### Adicionado

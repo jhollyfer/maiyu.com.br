@@ -1,3 +1,4 @@
+import { ArrowRightIcon } from '@phosphor-icons/react'
 import type * as React from 'react'
 
 import { buttonVariants } from '#/components/ui/button'
@@ -32,29 +33,37 @@ export function Home(): React.JSX.Element {
       <section
         data-slot="home-hero"
         aria-labelledby="home-hero-title"
-        className="sky mb-16 pt-28 pb-16 md:mb-24 md:pt-36 md:pb-24"
+        className="sky mb-10 pt-24 pb-10 md:mb-16 md:pt-32 md:pb-16"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-7 lg:gap-12 px-4 md:px-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h1
               id="home-hero-title"
-              className="max-w-[20ch] text-h2 font-extrabold text-balance md:text-h1"
+              className="hero-title max-w-[20ch] text-h1 font-extrabold text-balance"
             >
               <MarkedTitle text={m.home_hero_title()} />
             </h1>
-            <p className="mt-6 max-w-[55ch] text-body-lg text-foreground/80">
+            <p className="mt-4 max-w-[48ch] text-body-lg text-foreground/80">
               {m.home_hero_lead()}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
               <a
                 href={'#'.concat(CONTACT_SECTION_ID)}
-                className={buttonVariants({ size: 'lg' })}
+                className={buttonVariants({
+                  size: 'lg',
+                  className:
+                    'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+                })}
               >
-                {m.home_hero_cta()}
+                {m.home_hero_cta()} <ArrowRightIcon aria-hidden="true" />
               </a>
               <a
                 href={'#'.concat(PROJECTS_SECTION_ID)}
-                className={buttonVariants({ variant: 'outline', size: 'lg' })}
+                className={buttonVariants({
+                  variant: 'link',
+                  size: 'lg',
+                  className: 'text-foreground underline underline-offset-4',
+                })}
               >
                 {m.home_hero_secondary()}
               </a>

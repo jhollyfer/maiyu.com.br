@@ -28,7 +28,7 @@ export function HeroScreens({ screens }: HeroScreensProps): React.JSX.Element {
   return (
     <div
       data-slot="home-hero-screens"
-      className="relative grid gap-4 sm:grid-cols-2 lg:block lg:col-span-6 lg:aspect-[1.3] lg:w-full"
+      className="relative grid gap-4 sm:grid-cols-2 sm:[&>:only-child]:col-span-full sm:[&>:only-child]:mx-auto sm:[&>:only-child]:max-h-80 lg:[&>:only-child]:max-h-full lg:[&>:only-child]:inset-0 lg:[&>:only-child]:m-auto lg:block lg:col-span-6 lg:aspect-[1.3] lg:w-full"
     >
       {screens.map((screen, index) => (
         <Picture
@@ -39,7 +39,7 @@ export function HeroScreens({ screens }: HeroScreensProps): React.JSX.Element {
           height={screen.height}
           placement="lcp"
           className={cn(
-            'h-auto rounded-photo border border-border bg-card',
+            'h-auto object-contain rounded-photo shadow-header border border-border bg-card',
             FRAME[screen.device][index],
           )}
         />
