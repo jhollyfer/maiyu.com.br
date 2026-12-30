@@ -1,3 +1,5 @@
+import { Button as BaseButton } from '@base-ui/react/button'
+
 import {
   Field,
   FieldContent,
@@ -20,7 +22,7 @@ type FieldSwitchProps = {
 /**
  * A boolean bound to `AppField`, for a setting that reads as on or off.
  *
- * `nativeButton` with a `<button>`: with a sibling label (`htmlFor`/`id`) the
+ * `nativeButton` with Base UI Button: with a sibling label (`htmlFor`/`id`) the
  * page tells to render the switch as a native button, so the `id` and the
  * accessible name land on the focusable element and the `ref` focuses it
  * (`_doc-lib/base-ui.md#react/components/switch`,
@@ -52,7 +54,7 @@ export function FieldSwitch({
       </FieldContent>
       <Switch
         nativeButton
-        render={<button type="button" />}
+        render={<BaseButton type="button" />}
         ref={fieldRef}
         id={controlId}
         name={field.name}

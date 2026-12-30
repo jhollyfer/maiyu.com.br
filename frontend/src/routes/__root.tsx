@@ -6,6 +6,7 @@ import {
   createRootRouteWithContext,
 } from '@tanstack/react-router'
 
+import { LeaveProvider } from '#/components/common/form-shell/leave-provider'
 import { ThemeProvider } from '#/components/common/theme/theme-provider'
 import { ThemeProviderToaster } from '#/components/common/theme/theme-provider-toaster'
 import { TooltipProvider } from '#/components/ui/tooltip'
@@ -128,7 +129,9 @@ function RootDocument({
       <body>
         <ThemeProvider theme={theme}>
           <IconContext.Provider value={ICON_DEFAULTS}>
-            <TooltipProvider delay={300}>{children}</TooltipProvider>
+            <TooltipProvider delay={300}>
+              <LeaveProvider>{children}</LeaveProvider>
+            </TooltipProvider>
           </IconContext.Provider>
           <ThemeProviderToaster />
         </ThemeProvider>

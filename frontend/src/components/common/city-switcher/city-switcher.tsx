@@ -3,7 +3,13 @@ import { useLocation, useRouter } from '@tanstack/react-router'
 import * as React from 'react'
 
 import { Button } from '#/components/ui/button'
-import { NativeSelect, NativeSelectOption } from '#/components/ui/native-select'
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectValue,
+  SelectItem,
+} from '#/components/ui/select'
 import { useLocateCity } from '#/hooks/use-locate-city'
 import { CityCookie } from '#/lib/city-cookie'
 import { CityPath } from '#/lib/city-path'
@@ -67,12 +73,12 @@ export function CitySwitcher({
   )
 }
 
-/** The list of cities, a native `select` (one tap at 375 px) with the map pin before it. */
+/** The list of cities, a Base UI Select with the map pin before it. */
 export function CitySwitcherSelect({
   className,
   ...props
 }: Omit<
-  React.ComponentProps<typeof NativeSelect>,
+  React.ComponentProps<typeof SelectTrigger>,
   'value' | 'onChange' | 'children'
 >): React.JSX.Element {
   const { cities, current, choose } =
@@ -81,21 +87,28 @@ export function CitySwitcherSelect({
   return (
     <div className="flex items-center gap-2">
       <MapPinIcon aria-hidden className="size-4 text-muted-foreground" />
-      <NativeSelect
-        aria-label={m.kit_city_switcher_label()}
+      <Select
+        items={cities.map((city) => ({ value: city.slug, label: city.name }))}
         value={current}
-        onChange={(event) => {
-          choose(event.target.value)
+        onValueChange={(value) => {
+          if (value) choose(value)
         }}
-        className={className}
-        {...props}
       >
-        {cities.map((city) => (
-          <NativeSelectOption key={city.slug} value={city.slug}>
-            {city.name}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        <SelectTrigger
+          aria-label={m.kit_city_switcher_label()}
+          className={className}
+          {...props}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {cities.map((city) => (
+            <SelectItem key={city.slug} value={city.slug}>
+              {city.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   )
 }

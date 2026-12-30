@@ -43,5 +43,5 @@ export const FOOTER_NAVIGATION: ReadonlyArray<MenuItem> = [
   CONTACT,
 ]
 
-/** Contact, which the header draws as a pill and not as a bar link. */
+/** Contact, which the header draws as a button and not as a bar link. */
 export const CONTACT_LINK = CONTACT

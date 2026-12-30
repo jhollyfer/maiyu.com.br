@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { fireEvent, render } from '@testing-library/react'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -6,7 +7,9 @@ import { m } from '#/paraglide/messages'
 
 import { copyText, showForManualCopy } from './clipboard'
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('sonner', () => ({
+  toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
+}))
 
 beforeEach(() => {
   vi.mocked(toast.success).mockReset()
@@ -25,11 +28,10 @@ describe('copyText', () => {
     expect(toast.success).toHaveBeenCalledWith('Copiado', { id: undefined })
   })
 
-  it('when the browser refuses, the toast says so and offers to show the text in a prompt', async () => {
+  it('when the browser refuses, the toast says so and offers to show the text for manual copy', async () => {
     vi.stubGlobal('navigator', {
       clipboard: { writeText: () => Promise.reject(new Error('denied')) },
     })
-    const prompt = vi.spyOn(window, 'prompt').mockReturnValue(null)
 
     const copied = await copyText('abc', { failure: 'Não copiou', id: 'k' })
 
@@ -43,6 +45,18 @@ describe('copyText', () => {
     })
     expect(options?.action).toMatchObject({ label: m.kit_clipboard_show() })
     showForManualCopy('abc')
-    expect(prompt).toHaveBeenCalledWith(m.kit_clipboard_prompt(), 'abc')
+    const manual = vi.mocked(toast).mock.lastCall?.[1]
+    expect(manual).toMatchObject({ duration: Infinity, closeButton: true })
+    const body = manual?.description
+    if (typeof body === 'function') throw new Error('Expected a text field')
+    const view = render(body)
+    const field = view.getByRole('textbox', { name: m.kit_clipboard_prompt() })
+    fireEvent.focus(field)
+    expect(field).toMatchObject({
+      value: 'abc',
+      readOnly: true,
+      selectionStart: 0,
+      selectionEnd: 3,
+    })
   })
 })

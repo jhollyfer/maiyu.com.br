@@ -2,6 +2,7 @@ import * as React from 'react'
 import { toast } from 'sonner'
 
 import { useRegisterUpload } from '#/components/common/uploading-context/uploading-context'
+import { Input } from '#/components/ui/input'
 import { useFileDrop } from '#/hooks/use-file-drop'
 import type { FileRejection } from '#/hooks/use-file-drop'
 import { useUploadQueue } from '#/hooks/use-upload-queue'
@@ -138,7 +139,7 @@ export function MultiFileUpload<TValue>({
 
       {/* Stays here and not in a part of its own: it is plumbing, not markup, and
           no screen has a reason to omit it or reposition it. */}
-      <input
+      <Input
         id={inputId}
         ref={inputRef}
         type="file"

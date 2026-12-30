@@ -47,7 +47,7 @@ function TaskScreen({
           placement="fold"
           className="max-h-full max-w-full rounded-lg object-contain"
         />
-        <span className="absolute right-2 bottom-2 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary text-primary-foreground group-hover:bg-accent group-hover:text-accent-foreground">
+        <span className="absolute right-2 bottom-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground group-hover:bg-accent group-hover:text-accent-foreground">
           <ArrowsOutSimpleIcon aria-hidden="true" size={20} />
           <span className="sr-only">
             {m.project_zoom()} · {title}

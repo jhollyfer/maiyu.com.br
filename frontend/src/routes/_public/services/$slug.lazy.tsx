@@ -9,7 +9,7 @@ export const Route = createLazyFileRoute('/_public/services/$slug')({
 })
 
 function RouteComponent(): React.JSX.Element {
-  const { slug } = Route.useLoaderData()
+  const { slug } = Route.useParams()
 
   return <ServicePage slug={slug} />
 }

@@ -45,7 +45,7 @@ export function FeaturedProject(): React.JSX.Element {
             {project.tech.map((tech) => (
               <li
                 key={tech}
-                className="rounded-full border border-foreground/25 px-3 py-1 text-small"
+                className="rounded-lg border border-foreground/25 px-3 py-1 text-small"
               >
                 {tech}
               </li>

@@ -79,7 +79,7 @@ export function PanelShellHeader({
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1 px-3 md:gap-2 md:px-4">
         {children}
-        <LocaleSwitcher compact />
+        <LocaleSwitcher />
         <ThemeToggle />
         <PanelShellAccountMenu />
       </div>

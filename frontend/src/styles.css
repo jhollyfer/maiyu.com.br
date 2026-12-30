@@ -593,10 +593,10 @@
 }
 
 @utility rounded-panel {
-  border-radius: 1.75rem;
+  border-radius: var(--radius-xl);
 }
 @utility rounded-photo {
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
 }
 @utility section-title {
   &::after {
