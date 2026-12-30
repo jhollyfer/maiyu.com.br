@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { LocaleSwitcher } from '#/components/common/locale-switcher/locale-switcher'
@@ -18,44 +19,38 @@ afterEach(() => {
 })
 
 describe('LocaleSwitcher', () => {
-  it('when rendered, it offers the three languages by their own names', () => {
+  it('is an icon button named by the label, like the theme toggle', () => {
     render(<LocaleSwitcher />)
 
-    const select = screen.getByRole('combobox', {
-      name: m.kit_locale_switcher_label(),
-    })
-    expect(select).toBeTruthy()
     expect(
-      screen.getByRole('option', { name: 'Português (Brasil)' }),
+      screen.getByRole('button', { name: m.kit_locale_switcher_label() }),
     ).toBeTruthy()
-    expect(screen.getByRole('option', { name: 'Español' })).toBeTruthy()
-    expect(screen.getByRole('option', { name: 'English' })).toBeTruthy()
   })
 
-  it('when another language is chosen, it switches the locale', () => {
+  it('when opened, it offers the three languages by their own names', async () => {
     render(<LocaleSwitcher />)
 
-    fireEvent.change(
-      screen.getByRole('combobox', { name: m.kit_locale_switcher_label() }),
-      { target: { value: 'es' } },
+    await userEvent.click(
+      screen.getByRole('button', { name: m.kit_locale_switcher_label() }),
+    )
+
+    expect(
+      await screen.findByRole('menuitemradio', { name: 'Português (Brasil)' }),
+    ).toBeTruthy()
+    expect(screen.getByRole('menuitemradio', { name: 'Español' })).toBeTruthy()
+    expect(screen.getByRole('menuitemradio', { name: 'English' })).toBeTruthy()
+  })
+
+  it('when another language is chosen, it switches the locale', async () => {
+    render(<LocaleSwitcher />)
+
+    await userEvent.click(
+      screen.getByRole('button', { name: m.kit_locale_switcher_label() }),
+    )
+    fireEvent.click(
+      await screen.findByRole('menuitemradio', { name: 'Español' }),
     )
 
     expect(setLocale).toHaveBeenCalledWith('es')
-  })
-
-  it('when compact, the visible code opens the accessible name (WCAG 2.5.3) and keeps the label', () => {
-    const { container } = render(<LocaleSwitcher compact />)
-
-    const visible = container.querySelector('span[aria-hidden]')?.textContent
-    expect(visible).toBe('PT')
-    const name = `PT: ${m.kit_locale_switcher_label()}`
-    expect(screen.getByRole('combobox', { name })).toBeTruthy()
-    expect(name.startsWith(visible ?? '?')).toBe(true)
-  })
-
-  it('when not compact, there is no short code beside the select', () => {
-    const { container } = render(<LocaleSwitcher />)
-
-    expect(container.textContent).not.toContain('PT')
   })
 })

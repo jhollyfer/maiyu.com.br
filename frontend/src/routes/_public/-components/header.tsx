@@ -57,7 +57,7 @@ export function Header(): React.JSX.Element {
     >
       <div
         className={cn(
-          'mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-2 rounded-full border border-transparent px-3 md:px-5 lg:grid-cols-[auto_1fr_auto] transition-colors motion-reduce:transition-none',
+          'mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-transparent px-3 md:px-5 lg:grid-cols-[auto_1fr_auto] transition-colors motion-reduce:transition-none',
           scrolled &&
             'border-border bg-surface/90 shadow-header backdrop-blur-xl',
         )}
@@ -117,7 +117,7 @@ export function Header(): React.JSX.Element {
 
         <div className="flex items-center gap-1.5 justify-self-end">
           <div className="hidden md:block">
-            <LocaleSwitcher className="w-44" />
+            <LocaleSwitcher className="size-11" />
           </div>
           <ThemeToggle className="hidden size-11 md:inline-flex" />
           <Link
@@ -164,7 +164,7 @@ function MobileMenu(): React.JSX.Element {
       />
       <SheetContent
         side="top"
-        className="mobile-navigation h-dvh bg-background px-4"
+        className="mobile-navigation h-dvh overflow-y-auto overscroll-contain bg-background px-4"
       >
         {/*
           Title and description always, as the Sheet pattern asks: it is what the screen
@@ -216,7 +216,7 @@ function MobileMenu(): React.JSX.Element {
 
         <SheetFooter className="flex-row items-center justify-between gap-4 px-0">
           <div className="flex items-center gap-2">
-            <LocaleSwitcher className="w-44" />
+            <LocaleSwitcher className="size-11" />
             <ThemeToggle className="size-11" />
           </div>
         </SheetFooter>

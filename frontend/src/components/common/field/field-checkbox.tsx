@@ -1,3 +1,5 @@
+import { Button as BaseButton } from '@base-ui/react/button'
+
 import { Checkbox } from '#/components/ui/checkbox'
 import {
   Field,
@@ -21,7 +23,7 @@ type FieldCheckboxProps = {
  * A boolean bound to `AppField`, for a choice that only counts on save (the
  * switch is for an effect that applies at once, `_doc-lib/shadcn.md#switch`).
  *
- * `nativeButton` with a `<button>`: with a sibling label (`htmlFor`/`id`) the
+ * `nativeButton` with Base UI Button: with a sibling label (`htmlFor`/`id`) the
  * page tells to render the checkbox as a native button, so the `id` and the
  * accessible name land on the focusable element and the `ref` focuses it
  * (`_doc-lib/base-ui.md#react/components/checkbox`,
@@ -48,7 +50,7 @@ export function FieldCheckbox({
     >
       <Checkbox
         nativeButton
-        render={<button type="button" />}
+        render={<BaseButton type="button" />}
         ref={fieldRef}
         id={controlId}
         name={field.name}

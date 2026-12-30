@@ -1,3 +1,4 @@
+import { Button as BaseButton } from '@base-ui/react/button'
 import * as React from 'react'
 
 import {
@@ -71,7 +72,7 @@ export function SwitchCard({
           <FieldContent>{children}</FieldContent>
           <Switch
             nativeButton
-            render={<button type="button" />}
+            render={<BaseButton type="button" />}
             id={switchId}
             // axe `button-name`: a `<label for>` does not name a button, so the title names it.
             aria-labelledby={titleId}

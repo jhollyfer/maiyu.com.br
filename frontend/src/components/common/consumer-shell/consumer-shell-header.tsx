@@ -47,7 +47,7 @@ export function ConsumerShellHeader({
           <BrandMark />
         </Link>
         <div className="flex shrink-0 items-center gap-1 md:gap-2">
-          <LocaleSwitcher compact />
+          <LocaleSwitcher />
           <ThemeToggle />
           <AccountMenu account={account} profileTo={profileTo} />
         </div>

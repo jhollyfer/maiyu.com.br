@@ -1,5 +1,7 @@
+import { createElement } from 'react'
 import { toast } from 'sonner'
 
+import { Textarea } from '#/components/ui/textarea'
 import { m } from '#/paraglide/messages'
 
 /** O que a cópia diz: o toast de sucesso (opcional, a tela pode mostrar "copiado" ela mesma) e o de falha. */
@@ -13,7 +15,7 @@ export type CopyFeedback = {
 /**
  * Copia o texto e só então avisa (DECISIONS.md #897). `writeText` sem `await` confirmava "copiado" mesmo
  * quando o navegador recusava (sem permissão, http sem TLS, aba sem foco). Na recusa o toast oferece o
- * texto num `prompt`, que já abre com ele selecionado: sem isso a pessoa não tinha como levar o link,
+ * texto em um campo selecionável: sem isso a pessoa não tinha como levar o link,
  * o código Pix ou o id. Desenho do lowcodejs (`lib/share.ts`, `copyText`).
  *
  * Devolve se copiou, para a tela que troca o rótulo do botão ("Copiado") só trocar quando copiou.
@@ -41,7 +43,17 @@ export async function copyText(
   }
 }
 
-/** O texto num `prompt`, que já abre com ele selecionado: o caminho de quem o navegador barrou. */
+/** Keep the text available until the person has finished copying it. */
 export function showForManualCopy(text: string): void {
-  window.prompt(m.kit_clipboard_prompt(), text)
+  toast(m.kit_clipboard_prompt(), {
+    closeButton: true,
+    duration: Infinity,
+    description: createElement(Textarea, {
+      'aria-label': m.kit_clipboard_prompt(),
+      value: text,
+      readOnly: true,
+      className: 'max-h-32',
+      onFocus: (event) => event.currentTarget.select(),
+    }),
+  })
 }

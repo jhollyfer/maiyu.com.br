@@ -1,14 +1,21 @@
 // @vitest-environment jsdom
 
-import { renderHook } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  renderHook,
+  screen,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { LeaveProvider } from '#/components/common/form-shell/leave-provider'
 import { m } from '#/paraglide/messages'
 
 import { useUnsavedChangesBlocker } from './use-unsaved-changes-blocker'
 
 type BlockerOptions = {
-  shouldBlockFn: () => boolean
+  shouldBlockFn: () => boolean | Promise<boolean>
   enableBeforeUnload: boolean
 }
 
@@ -19,6 +26,7 @@ vi.mock('@tanstack/react-router', () => ({
 }))
 
 afterEach(() => {
+  cleanup()
   vi.clearAllMocks()
   vi.restoreAllMocks()
 })
@@ -32,27 +40,31 @@ function lastOptions(): BlockerOptions {
 
 describe('useUnsavedChangesBlocker', () => {
   it('when the form is clean, neither blocks nor asks', () => {
-    const confirm = vi.spyOn(window, 'confirm')
-    renderHook(() => useUnsavedChangesBlocker(false))
-
+    renderHook(() => useUnsavedChangesBlocker(false), {
+      wrapper: LeaveProvider,
+    })
     expect(lastOptions().shouldBlockFn()).toBe(false)
     expect(lastOptions().enableBeforeUnload).toBe(false)
-    expect(confirm).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
-  it('when the form is dirty, asks and blocks if the person stays', () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
-    renderHook(() => useUnsavedChangesBlocker(true))
-
-    expect(lastOptions().shouldBlockFn()).toBe(true)
-    expect(confirm).toHaveBeenCalledWith(m.kit_form_unsaved_changes_confirm())
-    expect(lastOptions().enableBeforeUnload).toBe(true)
-  })
-
-  it('when the form is dirty, lets the person leave once they confirm', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-    renderHook(() => useUnsavedChangesBlocker(true))
-
-    expect(lastOptions().shouldBlockFn()).toBe(false)
-  })
+  it.each([
+    [m.kit_form_shell_leave_guard_keep_editing(), true],
+    [m.kit_form_shell_leave_guard_leave_without_saving(), false],
+  ] as const)(
+    'waits for the choice %s and blocks duplicate attempts',
+    async (name, block) => {
+      renderHook(() => useUnsavedChangesBlocker(true), {
+        wrapper: LeaveProvider,
+      })
+      expect(lastOptions().enableBeforeUnload).toBe(true)
+      let decision: boolean | Promise<boolean> = false
+      act(() => {
+        decision = lastOptions().shouldBlockFn()
+      })
+      await expect(lastOptions().shouldBlockFn()).resolves.toBe(true)
+      fireEvent.click(await screen.findByRole('button', { name }))
+      await expect(decision).resolves.toBe(block)
+    },
+  )
 })

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
@@ -68,15 +68,16 @@ describe('CitySwitcher', () => {
     const select = screen.getByRole('combobox', {
       name: m.kit_city_switcher_label(),
     })
-    expect(select).toHaveProperty('value', 'tabatinga')
+    expect(select.textContent).toContain('Tabatinga')
   })
 
-  it('goes to the same page in the chosen city and remembers the choice', () => {
+  it('goes to the same page in the chosen city and remembers the choice', async () => {
     setup()
-
-    fireEvent.change(
+    await userEvent.click(
       screen.getByRole('combobox', { name: m.kit_city_switcher_label() }),
-      { target: { value: 'benjamin-constant' } },
+    )
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Benjamin Constant' }),
     )
 
     expect(navigate).toHaveBeenCalledWith({
@@ -85,12 +86,13 @@ describe('CitySwitcher', () => {
     expect(document.cookie).toContain(`${CityCookie.NAME}=benjamin-constant`)
   })
 
-  it('does nothing, and writes no cookie, when the chosen city is the current one', () => {
+  it('does nothing, and writes no cookie, when the chosen city is the current one', async () => {
     setup()
-
-    fireEvent.change(
+    await userEvent.click(
       screen.getByRole('combobox', { name: m.kit_city_switcher_label() }),
-      { target: { value: 'tabatinga' } },
+    )
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Tabatinga' }),
     )
 
     expect(navigate).not.toHaveBeenCalled()
