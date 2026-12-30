@@ -30,7 +30,7 @@ function ProjectCard({
     <li
       data-slot="project-card"
       className={cn(
-        'flex flex-col overflow-hidden rounded-3xl border border-border bg-card pb-6',
+        'flex flex-col overflow-hidden rounded-panel border border-border bg-card pb-6',
         className,
       )}
     >
@@ -55,7 +55,7 @@ function ProjectCard({
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-flex min-h-11 items-center self-start px-6 font-semibold text-highlight hover:underline underline-offset-4"
+        className="mt-3 inline-flex min-h-11 items-center self-start px-6 font-semibold text-foreground hover:underline underline-offset-4"
       >
         {m.home_project_link()}
         <span className="sr-only">
@@ -74,10 +74,13 @@ export function ProjectsGrid(): React.JSX.Element {
       id={PROJECTS_SECTION_ID}
       data-slot="home-projects"
       aria-labelledby="home-projects-title"
-      className="scroll-mt-24 py-16 md:py-24"
+      className="scroll-mt-24 py-24 md:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <h2 id="home-projects-title" className="text-h2 font-bold">
+        <h2
+          id="home-projects-title"
+          className="section-title text-h2 font-extrabold"
+        >
           {m.home_projects_title()}
         </h2>
         <ul className="mt-12 grid gap-x-10 gap-y-14 md:grid-cols-2">

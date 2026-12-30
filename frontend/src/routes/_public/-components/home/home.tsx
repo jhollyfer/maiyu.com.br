@@ -23,7 +23,7 @@ const HERO_SCREENS = SERVICES.flatMap((service) => {
 /**
  * The home (`docs/DESIGN.md` §1, "vitrine de produto com voz factual"): the promise with one
  * primary button and two real systems, the six services as a numbered grid, the featured system on
- * a navy band, the other systems, how we work,
+ * a raised surface, the other systems, how we work,
  * who we are and the form. No entrance animation (`frontend.md` §10.5).
  */
 export function Home(): React.JSX.Element {
@@ -32,20 +32,20 @@ export function Home(): React.JSX.Element {
       <section
         data-slot="home-hero"
         aria-labelledby="home-hero-title"
-        className="px-4 pt-24 pb-16 md:px-8 md:pt-28 md:pb-24"
+        className="sky mb-16 pt-28 pb-16 md:mb-24 md:pt-36 md:pb-24"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h1
               id="home-hero-title"
-              className="max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1"
+              className="max-w-[20ch] text-h2 font-extrabold text-balance md:text-h1"
             >
               <MarkedTitle text={m.home_hero_title()} />
             </h1>
             <p className="mt-6 max-w-[55ch] text-body-lg text-foreground/80">
               {m.home_hero_lead()}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={'#'.concat(CONTACT_SECTION_ID)}
                 className={buttonVariants({ size: 'lg' })}
@@ -54,7 +54,7 @@ export function Home(): React.JSX.Element {
               </a>
               <a
                 href={'#'.concat(PROJECTS_SECTION_ID)}
-                className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-highlight"
+                className={buttonVariants({ variant: 'outline', size: 'lg' })}
               >
                 {m.home_hero_secondary()}
               </a>

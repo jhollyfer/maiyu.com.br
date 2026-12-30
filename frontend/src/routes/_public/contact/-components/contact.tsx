@@ -82,7 +82,7 @@ export function Contact(): React.JSX.Element {
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-4 md:px-8 lg:grid-cols-12">
           <ul className="grid gap-4 lg:col-span-5 lg:self-start">
             {CHANNELS.map((channel, index) => (
-              <li key={index} className="rounded-2xl bg-tint-mint p-6">
+              <li key={index} className="rounded-photo bg-tint-mint p-6">
                 <div className="flex items-center gap-2 text-small text-muted-foreground">
                   <channel.icon size={18} aria-hidden="true" />
                   {channel.title()}
@@ -96,7 +96,7 @@ export function Contact(): React.JSX.Element {
                       {line.href && (
                         <a
                           href={line.href}
-                          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-highlight"
+                          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary"
                         >
                           {line.text}
                         </a>
@@ -109,8 +109,10 @@ export function Contact(): React.JSX.Element {
             ))}
           </ul>
 
-          <div className="rounded-3xl bg-tint-green p-6 md:p-10 lg:col-span-7">
-            <h2 className="text-h2 font-bold">{m.contact_form_title()}</h2>
+          <div className="rounded-panel bg-tint-mist p-6 md:p-10 lg:col-span-7">
+            <h2 className="section-title text-h2 font-extrabold">
+              {m.contact_form_title()}
+            </h2>
             <p className="mt-3 mb-8 max-w-[60ch] text-muted-foreground">
               {m.contact_form_lead()}
             </p>

@@ -14,8 +14,8 @@ const STEPS = [
 
 /** The colours of the rule and the number on the light page and on the navy band. */
 const TONE = {
-  false: { rule: 'border-foreground', number: 'text-highlight' },
-  true: { rule: 'border-on-navy/60', number: 'text-on-navy' },
+  false: { rule: 'border-foreground', number: 'text-headline' },
+  true: { rule: 'border-on-navy/60', number: 'text-brand-green' },
 } as const satisfies Record<`${boolean}`, { rule: string; number: string }>
 
 /**
@@ -29,10 +29,10 @@ export function ProcessSteps({
     <section
       data-slot="process-steps"
       aria-labelledby="process-title"
-      className={cn('py-16 md:py-24', dark && 'bg-navy text-on-navy')}
+      className={cn('py-24 md:py-32', dark && 'bg-navy text-on-navy')}
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <h2 id="process-title" className="text-h2 font-bold">
+        <h2 id="process-title" className="section-title text-h2 font-extrabold">
           {m.process_title()}
         </h2>
         <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
@@ -43,7 +43,7 @@ export function ProcessSteps({
             >
               <span
                 className={cn(
-                  'block text-h3 font-bold tabular-nums',
+                  'block font-mono text-h3 font-medium tabular-nums',
                   TONE[`${dark}`].number,
                 )}
               >

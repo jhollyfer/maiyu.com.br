@@ -34,13 +34,13 @@ function MvpFacts(): React.JSX.Element {
       className="mx-auto max-w-7xl px-4 pb-12 md:px-8"
     >
       <dl className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl bg-tint-mint p-6">
+        <div className="rounded-photo bg-tint-mint p-6">
           <dt className="text-small text-muted-foreground">
             {m.service_mvp_deadline_title()}
           </dt>
           <dd className="mt-1 text-h3 font-bold">{m.service_mvp_deadline()}</dd>
         </div>
-        <div className="rounded-2xl bg-tint-mint p-6">
+        <div className="rounded-photo bg-tint-mint p-6">
           <dt className="text-small text-muted-foreground">
             {m.service_mvp_includes_title()}
           </dt>
@@ -69,7 +69,7 @@ function Column({
 }): React.JSX.Element {
   return (
     <li>
-      <span className="text-small font-bold text-highlight tabular-nums">
+      <span className="text-small font-bold font-mono text-foreground tabular-nums">
         {String(index).padStart(2, '0')}
       </span>
       <h2 className="mt-3 text-h4 font-bold">{title}</h2>

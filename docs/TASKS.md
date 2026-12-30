@@ -11,6 +11,10 @@
 Status: `A fazer` · `Em andamento` · `Feita` · `Bloqueada` (com motivo nas notas).
 Prioridade: `Alta` · `Média` · `Baixa`.
 
+## Vitrine
+
+- Em revisão · Design system da Maiyu nas páginas públicas, nos dois temas e nos três idiomas.
+
 ## Fase 1 · Base (4/4)
 
 Site no ar no padrão da casa, em três idiomas.

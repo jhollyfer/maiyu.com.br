@@ -10,7 +10,7 @@ import { m } from '#/paraglide/messages'
 import { ProjectStatusBadge } from '../project-status'
 
 /**
- * The project that best shows the work, in a full-width band on the night navy: the cover on one
+ * The project that best shows the work, in a full-width band on a raised surface: the cover on one
  * side, the facts (client, year, state, what it solves) on the other. Facts only, taken from
  * `lib/projects.ts`; nothing here is written for the band.
  */
@@ -21,30 +21,30 @@ export function FeaturedProject(): React.JSX.Element {
     <section
       data-slot="home-featured"
       aria-labelledby="home-featured-title"
-      className="bg-navy py-20 text-on-navy md:py-28"
+      className="bg-surface py-24 md:py-32"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <p className="text-small font-bold tracking-wide text-on-navy uppercase">
+          <p className="text-small font-bold tracking-wide text-foreground uppercase">
             {m.home_featured_eyebrow()}
           </p>
           <h2
             id="home-featured-title"
-            className="mt-3 text-h2 font-bold text-balance"
+            className="mt-3 section-title text-h2 font-extrabold text-balance"
           >
             {project.title}
           </h2>
-          <p className="mt-5 max-w-[48ch] text-body-lg text-on-navy/85">
+          <p className="mt-5 max-w-[48ch] text-body-lg text-foreground/85">
             {localized(project.summary)}
           </p>
-          <p className="mt-4 text-small text-on-navy/70">
+          <p className="mt-4 text-small text-foreground/70">
             {localized(project.client)} · {project.year}
           </p>
           <ul className="mt-5 flex flex-wrap gap-2">
             {project.tech.map((tech) => (
               <li
                 key={tech}
-                className="rounded-full border border-on-navy/25 px-3 py-1 text-small"
+                className="rounded-full border border-foreground/25 px-3 py-1 text-small"
               >
                 {tech}
               </li>
@@ -52,7 +52,7 @@ export function FeaturedProject(): React.JSX.Element {
           </ul>
           <ProjectStatusBadge
             status={project.status}
-            className="mt-5 block text-on-navy/70"
+            className="mt-5 block text-foreground/70"
           />
           <a
             href={project.url}
@@ -74,7 +74,7 @@ export function FeaturedProject(): React.JSX.Element {
             height={927}
             placement="fold"
             style={{ objectPosition: project.focus }}
-            className="aspect-[1863/927] w-full rounded-2xl object-cover shadow-2xl"
+            className="aspect-[1863/927] w-full rounded-photo object-cover"
           />
         </div>
       </div>

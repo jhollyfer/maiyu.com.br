@@ -165,7 +165,7 @@ export const projects: readonly [Project, ...Project[]] = [
   },
   {
     slug: 'crediario',
-    title: 'Crediário',
+    title: 'Maiyu Cred',
     client: {
       en: 'Store credit, for shops that sell in instalments',
       'pt-BR': 'Crediário de loja, para quem vende a prazo',
@@ -186,7 +186,7 @@ export const projects: readonly [Project, ...Project[]] = [
     tech: ['TanStack Start', 'AdonisJS', 'PostgreSQL', 'PWA'],
     url: 'https://crediario.maiyu.com.br',
     year: '2026',
-    status: 'validation',
+    status: 'production',
   },
   {
     slug: 'lowcodejs',

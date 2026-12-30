@@ -53,9 +53,15 @@ export function Header(): React.JSX.Element {
     <header
       data-slot="site-header"
       data-scrolled={scrolled}
-      className="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-200 ease-out-expo data-[scrolled=true]:border-border data-[scrolled=true]:bg-background motion-reduce:transition-none"
+      className="fixed inset-x-0 top-3 z-50 mx-auto max-w-7xl px-3 md:px-6"
     >
-      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 md:px-8 lg:grid-cols-[auto_1fr_auto]">
+      <div
+        className={cn(
+          'mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-2 rounded-full border border-transparent px-3 md:px-5 lg:grid-cols-[auto_1fr_auto] transition-colors motion-reduce:transition-none',
+          scrolled &&
+            'border-border bg-surface/90 shadow-header backdrop-blur-xl',
+        )}
+      >
         <Link
           to="/"
           aria-label={m.a11y_home()}
@@ -111,14 +117,14 @@ export function Header(): React.JSX.Element {
 
         <div className="flex items-center gap-1.5 justify-self-end">
           <div className="hidden md:block">
-            <LocaleSwitcher className="w-36" />
+            <LocaleSwitcher className="w-44" />
           </div>
           <ThemeToggle className="hidden size-9 md:inline-flex" />
           <Link
             to={CONTACT_LINK.to}
             className={cn(
               buttonVariants({ variant: 'default' }),
-              'hidden md:inline-flex',
+              'hidden bg-brand-green text-navy shadow-neon hover:bg-brand-blue md:inline-flex',
             )}
           >
             {CONTACT_LINK.label()}
@@ -207,7 +213,7 @@ function MobileMenu(): React.JSX.Element {
 
         <SheetFooter className="flex-row items-center justify-between gap-4 px-0">
           <div className="flex items-center gap-2">
-            <LocaleSwitcher className="w-36" />
+            <LocaleSwitcher className="w-44" />
             <ThemeToggle className="size-11" />
           </div>
         </SheetFooter>
