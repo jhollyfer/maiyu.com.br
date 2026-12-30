@@ -4,11 +4,12 @@ import { Picture } from '#/components/common/picture/picture'
 import { AspectRatio } from '#/components/ui/aspect-ratio'
 import { cn } from '#/lib/cn'
 import { localized } from '#/lib/i18n'
-import { featuredProject, projects } from '#/lib/projects'
+import { featuredProject, otherProjects } from '#/lib/projects'
 import type { Project } from '#/lib/projects'
 import { m } from '#/paraglide/messages'
 
 import { ProjectStatusBadge } from '../project-status'
+import { ProjectCases } from './project-cases'
 
 /** The section the hero's second link scrolls to. */
 export const PROJECTS_SECTION_ID = 'sistemas'
@@ -17,7 +18,7 @@ export const PROJECTS_SECTION_ID = 'sistemas'
 const COLUMN_OFFSET = ['', '']
 
 /** The featured project has its own band above; the rest go in two columns. */
-const REST = projects.filter((project) => project !== featuredProject)
+const REST = otherProjects.filter((project) => project !== featuredProject)
 
 function ProjectCard({
   project,
@@ -29,8 +30,9 @@ function ProjectCard({
   return (
     <li
       data-slot="project-card"
+      id={project.slug}
       className={cn(
-        'flex flex-col overflow-hidden rounded-panel border border-border bg-card pb-6',
+        'scroll-mt-24 flex flex-col overflow-hidden rounded-panel border border-border bg-card pb-6',
         className,
       )}
     >
@@ -84,6 +86,7 @@ export function ProjectsGrid(): React.JSX.Element {
           {m.home_projects_title()}
         </h2>
         <ul className="mt-12 grid gap-x-10 gap-y-14 md:grid-cols-2">
+          <ProjectCases />
           {REST.map((project, index) => (
             <ProjectCard
               key={project.slug}
