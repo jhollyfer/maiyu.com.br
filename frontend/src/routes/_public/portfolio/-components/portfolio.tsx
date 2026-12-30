@@ -6,13 +6,14 @@ import { Picture } from '#/components/common/picture/picture'
 import { buttonVariants } from '#/components/ui/button'
 import { cn } from '#/lib/cn'
 import { localized } from '#/lib/i18n'
-import { projects } from '#/lib/projects'
+import { projects, otherProjects } from '#/lib/projects'
 import type { Project } from '#/lib/projects'
 import { SERVICES } from '#/lib/services'
 import { m } from '#/paraglide/messages'
 
 import { ClosingCta } from '../../-components/landing/closing-cta'
 import { HeroScreens } from '../../-components/landing/hero-screens'
+import { ProjectCases } from '../../-components/landing/project-cases'
 import { PageHero } from '../../-components/page-hero'
 import { ProjectStatusBadge } from '../../-components/project-status'
 
@@ -128,7 +129,8 @@ export function Portfolio(): React.JSX.Element {
             </p>
           </div>
           <ul className="mt-10 grid gap-x-6 gap-y-14 md:grid-cols-12">
-            {projects.map((project, index) => (
+            <ProjectCases />
+            {otherProjects.map((project, index) => (
               <ProjectCard key={project.slug} project={project} index={index} />
             ))}
           </ul>

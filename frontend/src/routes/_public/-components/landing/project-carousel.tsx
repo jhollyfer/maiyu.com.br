@@ -31,30 +31,37 @@ export function ProjectCarousel(): React.JSX.Element {
                 key={project.slug}
                 className="basis-4/5 pl-4 sm:basis-1/2 lg:basis-1/3"
               >
-                <figure>
-                  <div className="aspect-[4/3] overflow-hidden rounded-panel bg-tint-mint">
-                    <Picture
-                      src={project.image}
-                      alt={m.home_project_shot_alt({ name: project.title })}
-                      width={1863}
-                      height={927}
-                      placement="fold"
-                      style={{ objectPosition: project.focus }}
-                      className="size-full object-cover"
-                    />
-                  </div>
-                  <figcaption className="mt-3">
-                    <span className="block font-semibold">{project.title}</span>
-                    <span className="block text-small text-muted-foreground">
-                      {localized(project.client)}
-                    </span>
-                  </figcaption>
-                </figure>
+                <a
+                  href={'#'.concat(project.slug)}
+                  className="group block rounded-panel focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                >
+                  <figure>
+                    <div className="aspect-[4/3] overflow-hidden rounded-panel bg-tint-mint">
+                      <Picture
+                        src={project.image}
+                        alt={m.home_project_shot_alt({ name: project.title })}
+                        width={1863}
+                        height={927}
+                        placement="fold"
+                        style={{ objectPosition: project.focus }}
+                        className="size-full object-cover"
+                      />
+                    </div>
+                    <figcaption className="mt-3">
+                      <span className="block font-semibold group-hover:underline">
+                        {project.title}
+                      </span>
+                      <span className="block text-small text-muted-foreground">
+                        {localized(project.client)}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </a>
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="static mt-6 mr-2 inline-flex translate-y-0" />
-          <CarouselNext className="static mt-6 inline-flex translate-y-0" />
+          <CarouselPrevious className="static size-11 mt-6 mr-2 inline-flex translate-y-0" />
+          <CarouselNext className="static size-11 mt-6 inline-flex translate-y-0" />
         </Carousel>
       </div>
     </section>
