@@ -18,6 +18,8 @@
 
 ## Parou em
 
+A branch `feat/vitrine-design-system` aplica o design system da Maiyu à vitrine a partir de `f6b989d`. A abertura usa só o gradiente do tema, sem ilustrações de fundo. O kit permanece intacto.
+
 **LP de serviços, PR 2 (2026-11-30), branch `feat/vitrine-paginas-servico` a partir da `main` com o PR #65.**
 As seis páginas de serviço no ar (`hasPage: true` em `lib/services.ts`; sitemap por `SERVICE_PAGES`; `pageHead` com breadcrumb), no molde da do MVP, só com fatos do dono. Integrações: gateway de pagamento (Pix, cartão de crédito e boleto), IA por MCP e sistemas que conversam com o que a organização já usa, com o MCP do LowCodeJS como exemplo e sem caso de gateway nomeado. IA e integrações ficam sem tela: não há captura do LowCodeJS.
 O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formulário em produção falha por falta do seed do tenant (com o dono).
@@ -25,6 +27,8 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 **Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Depois (branch `refactor/remove-carreiras-blog-faq`): saíram carreiras, diário e perguntas, por ordem do dono (`DECISIONS.md` #22). Home repaginada (grade de serviços, faixa de destaque, projetos em duas colunas; `DECISIONS.md` #23). Portfólio, serviços e contato no mesmo ritmo e a vitrine na linguagem da ClickSoft (`DECISIONS.md` #24; branch `feat/paginas-internas-repaginadas`). Falta a dúvida se `/services/*` e `/contact` ficam.
 
 ## Próximos passos
+
+- Revisar a vitrine e resolver no upstream a incompatibilidade do manifesto com `painel` ligado e `table` desligado antes do próximo sync.
 
 0. LP de serviços: abrir o PR 2 com E2E, axe e prints no corpo. Levar ao dono: faixas de investimento e modelo de preço (recomendação pendente), captura de tela do LowCodeJS para IA e integrações, sobrenome de Dimerson e Matheus, e o seed do tenant em produção (o formulário falha sem ele). O painel de contatos (#31) está pausado: quem lê é o dono pelo banco; agendar o `contacts:prune`.
 

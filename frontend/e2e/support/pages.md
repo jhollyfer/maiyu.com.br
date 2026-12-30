@@ -12,16 +12,12 @@ escuro, 320 px sem rolagem lateral e alvo de toque de 24 px.
 
 - /
 - /portfolio
-- /faq
 - /services/custom-systems
 - /services/mvp
 - /services/apps
 - /services/integrations
 - /services/hosting
 - /services/ai
-- /blog
-- /blog/software-que-funciona-com-internet-lenta
-- /career
 - /contact
 - /sign-in
 
@@ -34,3 +30,7 @@ escuro, 320 px sem rolagem lateral e alvo de toque de 24 px.
 - /nao-existe
 - /blog/nao-existe
 - /services/nao-existe
+- /faq
+- /blog
+- /blog/software-que-funciona-com-internet-lenta
+- /career

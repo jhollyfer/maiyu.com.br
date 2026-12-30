@@ -9,35 +9,34 @@
 
 ## 1. Visão geral
 
-**Direção: vitrine de produto com voz factual** (pedido do dono, 2026-11-30; substitui a #19 "conteúdo
-primeiro", `DECISIONS.md` #20). A home abre pela promessa e por uma tela real de produto, com um botão
-principal ("Contar o meu projeto"); os seis serviços ficam numa grade numerada 3x2 (sem abas), cada serviço
-tem página própria, e o projeto real é o exemplo. A ordem: topo com duas telas reais, serviços, um projeto em
-destaque numa faixa escura, "Os sistemas que fizemos" em duas colunas (a segunda mais baixa),
-"Como trabalhamos" (5 passos), "Quem somos" com a equipe e o formulário. Carreiras, diário e perguntas saíram por ora (`DECISIONS.md` #22).
-Voz de primeira pessoa do plural, frases curtas e concretas, nome e número reais, e nada é inventado.
-
-- **Regra (vale para qualquer projeto):** uma família sans neutra (a do sistema), hierarquia só por tamanho e
-  peso, sem serifa nem itálico de efeito; um botão principal no topo e o formulário no fim, e o contato do
-  cabeçalho é um botão de contorno; sem slogan vazio, sem coluna simétrica de três com ícone, sem seção de
-  "valores", sem fio decorativo, sem ícone em quadrado ou círculo, sem gradiente, sem `hover:scale` e sem
-  animação de entrada. Ficam fora número sem fonte, depoimento, logo de cliente e "saiu na imprensa".
-  O que o tema não faz está em §11.
-- **Valores do Maiyu (`DECISIONS.md` #24, que substitui o raio de 4 px e a superfície plana):** fonte do sistema, o verde do tema como acento, campos no raio de 4 px do tema e 16 a 24 px nos cartões e painéis, botão em pílula de 48 px, painéis em verde bem claro (`--tint-mint`, `--tint-green`), faixa escura para o destaque, títulos em negrito; layout e ritmo de clicksoft.com.br, com a identidade da Maiyu.
-- Modo dominante: Convencer (home), Experiência (portfólio), sem modo de leitura: o diário saiu por ora. Não há tela de operação.
-- Tema: claro e escuro. O `next-themes` escreve a classe `dark` no `<html>` antes da hidratação, com
-  `defaultTheme="system"`.
+A home apresenta duas telas reais sobre o gradiente do tema. Depois vêm o carrossel,
+os seis serviços, o projeto em destaque, a grade de projetos, as etapas do trabalho, a apresentação
+da Maiyu e o formulário. O portfólio, os serviços e o contato usam o mesmo tema.
 
 ## 2. Cores
 
-**Regra:** dois níveis. Os nomes do shadcn (`--primary`, `--card`, `--border`) trocam entre claro e
-escuro. O papel é neutro quente, a tinta é quase preta, e existe **um** acento (`--highlight`), usado em
-pouco: fio sob o título, números, estado "em validação", seta de ação, link ativo. Cor nunca sozinha
-carrega sentido (sempre com rótulo ou forma). Superfície colorida (pastel, gradiente, vidro) não existe.
+O tema segue o design system da Maiyu. O servidor respeita a escolha salva de tema. Sem uma escolha,
+o CSS segue o sistema operacional. Os valores no CSS usam OKLCH.
 
-**Valores do Maiyu:**
+| Uso | Dia | Noite |
+| --- | --- | --- |
+| Fundo e superfície | #fafafa e #ffffff | #080c14 e #0f1520 |
+| Texto | #01111b | #e8f6ff |
+| Ação principal | navy com verde | verde com navy |
+| Destaque nos títulos | #007f94 | #31e1f7 |
+| Símbolo | #88ff9a sobre #090e16 | #88ff9a sobre #090e16 |
 
-| Token semântico            | Claro     | Escuro    | Papel (onde e por quê)                                                   |
+O ciano original #0bafc7 fica em detalhes. Sobre o céu claro, os títulos usam o ciano mais escuro
+para manter o contraste. Os campos têm contorno reforçado e o vermelho de erro é mais escuro no claro.
+Os cartões de serviço usam menta, rosa, verde e lilás. À noite, cada cartão recebe um fio na cor da
+marca. A seção Quem somos mantém a faixa navy.
+
+## 3. Tipografia
+
+Raleway Variable local para texto e títulos, com peso 800 nos dois primeiros níveis e 700 nos demais.
+Michroma em caixa alta com espaçamento de 0,08 em identifica a Maiyu. Geist Mono aparece na numeração.
+
+| Papel (onde e por quê)                                                   |
 | -------------------------- | --------- | --------- | ------------------------------------------------------------------------ |
 | `background`               | `#f6f2ea` | `#07120e` | fundo da página: papel de fibra no claro, mata à noite no escuro         |
 | `foreground`               | `#01111b` | `#e8f6ff` | tinta, texto principal                                                   |
@@ -64,7 +63,7 @@ MAIYU e Geist Mono. `--font-display` e `--font-serif` apontam para a mesma sans.
 
 | Papel      | Token                                          | Tamanho                     | Onde                                                         |
 | ---------- | ---------------------------------------------- | --------------------------- | ------------------------------------------------------------ |
-| Display    | `--text-display`, `--text-display-xl`          | `clamp` de 3rem a 6rem      | sem uso na home (não há capa); fica para página que precisar |
+| Display    | `--text-display`, `--text-display-xl`          | `clamp` de 3rem a 7.25rem      | sem uso na home (não há capa); fica para página que precisar |
 | Título     | `--text-h1`, `--text-h2`                       | `clamp` de 1.9rem a 4rem    | título da página e de capítulo                               |
 | Subtítulo  | `--text-h3`, `--text-h4`                       | `clamp` de 1.2rem a 1.85rem | título de bloco e de item                                    |
 | Corpo      | `--text-body`, `--text-body-lg`, `--text-lead` | `clamp` de 0.95rem a 1.4rem | texto e input, medida de 60 a 75 caracteres                  |
@@ -90,12 +89,13 @@ MAIYU e Geist Mono. `--font-display` e `--font-serif` apontam para a mesma sans.
 
 ## 5. Elevação e camadas
 
-**Regra:** superfície plana com borda fina (`--border`) e divisória de 1 px. Sem sombra decorativa, sem
-brilho, sem grão, sem vidro. Sombra só onde o `ui/` a traz para sobrepor (menu, diálogo).
+A barra de navegação ganha uma superfície translúcida e sombra ao rolar. O botão de contato
+usa a sombra verde da marca. As capturas dos projetos têm borda fina.
 
 ## 6. Formas
 
-**Regra:** forma arredondada, no padrão da ClickSoft (#24). **Valor do Maiyu:** `--radius: 0.25rem` (campos, fixado pelo teste do kit), cartão em `rounded-2xl` (16 px), painel e seção em `rounded-3xl` (24 px), botão em pílula (`rounded-full`, `lg` com 48 px). Foto e captura dentro de painel ficam com canto arredondado; sem círculo colorido de enfeite.
+Os campos seguem o raio base de 4 px do kit. A vitrine usa 16 px para capturas e 28 px para
+painéis e cartões de serviço. As ações principais são pílulas de 48 px de altura.
 
 ## 7. Componentes
 
@@ -228,7 +228,7 @@ que for detectável vira regra de lint no kit.
 | App sem dado completo fora da lista pública                           | Contador, depoimento, logo ou cliente inventado                   |
 | Seção que ocupa a largura (título à esquerda, conteúdo no resto)      | Três colunas simétricas com ícone, seção de "valores", lado vazio |
 | Estado e tecnologia como texto                                        | Chip, pílula, ícone em círculo ou quadrado, emoji                 |
-| Cor chapada, sem sombra                                               | Gradiente, brilho, vidro (`backdrop-blur`), sombra                |
+| Gradiente do céu na abertura                                               | Sombras decorativas em todas as seções                |
 | Foto real com crédito, ou nenhuma                                     | Banco de imagem, foto de pessoa sem consentimento                 |
 | Grafismo indígena só com autoria e consentimento                      | Grafismo indígena como enfeite                                    |
 
@@ -238,7 +238,7 @@ Referência é direção, não cópia (`frontend.md` §6.4).
 
 | Referência                   | Onde             | O que se tirou                                                                                                                                                                                                    | Data       |
 | ---------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Guia da marca Maiyu          | arquivo do dono  | o navy-noite do logotipo e o verde do símbolo (só no logotipo)                                                                                                                                                    | 2026-11-04 |
+| Guia da marca Maiyu          | arquivo do dono  | o disco escuro e o verde do símbolo                                                                                                                                                    | 2026-11-04 |
 | Direção "sóbria e editorial" | decisão do dono  | uma família display e uma de texto, um acento, foto real, sem efeito                                                                                                                                              | 2026-11-20 |
 | Clicksoft (home, MVP, FAQ)   | clicksoft.com.br | ordem das seções; página de MVP com etapas e "o que entra"; FAQ em página própria; formulário por tipo de projeto (evitar: o texto, a identidade, os números, os depoimentos, os logos de clientes e o gradiente) | 2026-11-30 |
 
@@ -259,7 +259,7 @@ Componentes trazidos de fora: Não se aplica: nenhum.
 
 ## 15. Marca
 
-Logo e símbolo de `assets/brand/`. Cores, fonte e raio sem mudança (§2, §3, §6). Fotos da equipe em
+Símbolo único em `assets/brand/logo.svg` para os dois temas. Fotos da equipe em
 `assets/team/` (WebP 400 × 400, com `width` e `height`), telas reais em `assets/screens/`.
 
 ## 16. Restrições

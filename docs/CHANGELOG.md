@@ -6,6 +6,10 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ## [Não lançado]
 
+### Visual
+
+- A vitrine ganhou o símbolo oficial da Maiyu, tipografia Raleway, gradientes claro e escuro, novos cartões e o Maiyu Cred com o estado “No ar” no portfólio.
+
 ### Adicionado
 
 - Nova home: a promessa com o botão "Contar o meu projeto", os seis serviços em abas com a tela real de cada um, "Os sistemas que fizemos" com capa e estado, "Como trabalhamos", "Quem somos" com a equipe (Lenny Ramos, CEO; Jhollyfer Rodrigues, CTO; Dimerson e Matheus, trainees), e o formulário.

@@ -2,11 +2,6 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-/*
- * One neutral sans, the system's own (no webfont to download). Michroma exists only for the
- * MAIYU wordmark, the logo's lettering; Geist Mono is for numbers and code. Hierarchy comes
- * from size and weight, never from a second family or from italics.
- */
 @import '@fontsource/michroma';
 @import '@fontsource/geist-mono/400.css';
 @import '@fontsource/geist-mono/500.css';
@@ -28,112 +23,77 @@
   }
 }
 
-/*
- * ============================================================================
- * MAIYU PALETTE
- * ============================================================================
- *
- * The palette comes from the brand guide: green #88FF9A, aqua blue #77EED7, cyan
- * #31E1F7, blue #3168F7, lilac #A480F5 and pink #FB80C1, over the logo's night navy
- * #01111B.
- *
- * Two layers, as in the siblings. The shadcn names (`--primary`, `--card`,
- * `--border`) are what the whole page reads and what switches between light and
- * dark. The brand colors (green, cyan...) are only in the logo file: the interface has one
- * accent, `--highlight` (`docs/DESIGN.md` §2).
- *
- * The `--tint-*` tokens are the same paper tone (the pastels left with the editorial direction):
- * they stay because the kit's pieces read them.
- */
+@font-face {
+  font-family: 'Raleway Variable';
+  src: url('./assets/brand/raleway-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Maiyu DS in OKLCH. Headline ink and field outlines need more contrast on light panels. */
 :root {
   --radius: 0.25rem;
   color-scheme: light;
-
-  --background: oklch(0.9851 0 0);
-  --surface: var(--card);
-  --foreground: oklch(0.1323 0.0096 297.64);
-
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.1323 0.0096 297.64);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.1323 0.0096 297.64);
-
-  --primary: oklch(0.5093 0.1304 151.46);
-  --primary-foreground: oklch(1 0 0);
-
-  --secondary: oklch(0.9557 0.0027 286.35);
-  --secondary-foreground: oklch(0.1323 0.0096 297.64);
-  --secondary-hover: color-mix(
-    in oklab,
-    var(--secondary) 80%,
-    var(--foreground)
-  );
-
-  --muted: oklch(0.9557 0.0027 286.35);
-  --muted-foreground: oklch(0.4746 0.0112 292.53);
-
-  --accent: oklch(0.9557 0.0027 286.35);
-  --accent-foreground: oklch(0.1323 0.0096 297.64);
-
-  --destructive: oklch(0.5457 0.1949 26.61);
-  --destructive-foreground: oklch(1 0 0);
-
-  --border: oklch(0.917 0.0054 286.29);
-  --input: oklch(0.917 0.0054 286.29);
-  --ring: oklch(0.5093 0.1304 151.46);
-
-  /* Read by the kit (`success`, `warning`). */
-  --success: oklch(0.6 0.15 150);
-  --success-foreground: oklch(0.45 0.15 150);
-  --warning: oklch(0.8 0.15 85);
-  --warning-foreground: oklch(0.45 0.1 85);
-  --overlay: rgba(1, 17, 27, 0.4);
-
-  /* The registry's `chart` and `sidebar` read these. */
-  --chart-1: oklch(0.5093 0.1304 151.46);
-  --chart-2: oklch(0.569 0.2219 264.35);
-  --chart-3: oklch(0.5565 0.209 292.56);
-  --chart-4: oklch(0.5636 0.1879 352.97);
-  --chart-5: oklch(0.5292 0.0942 178.48);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.1323 0.0096 297.64);
-  --sidebar-primary: oklch(0.5093 0.1304 151.46);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.9557 0.0027 286.35);
-  --sidebar-accent-foreground: oklch(0.1323 0.0096 297.64);
-  --sidebar-border: oklch(0.917 0.0054 286.29);
-  --sidebar-ring: oklch(0.5093 0.1304 151.46);
-
-  /*
-   * The heading highlight: the theme's primary, so it follows light and dark.
-   */
-  --highlight: var(--primary);
-  --highlight-bar: var(--primary);
-
-  /* The panels of the page, as ClickSoft's paper and lavender but in the Maiyu's green: `mint` is the
-     soft panel (cards, hero), `green` the stronger one (the contact band). */
-  --tint-mint: oklch(0.972 0.014 150);
-  --tint-peach: var(--tint-mint);
-  --tint-mist: var(--tint-mint);
-  --tint-lime: var(--tint-mint);
-  --tint-green: oklch(0.945 0.035 150);
-  --tint-peach-soft: oklch(0.978 0.0027 286.35);
-
-  --navy: #01111b;
-  --navy-2: #0b1e2b;
-  --on-navy: #e8f6ff;
-
-  /* The forest: the green of the reach phrase and of the weave's diamonds. */
-
-  /*
-   * The region's earth: the annatto of the body paint, the acai and the clay of the Solimões, which
-   * is a white-water river. The earth is the `--clay` of aporta, the same region.
-   * Only for the weave and details, never a surface.
-   */
-  --urucum: #b5402a;
-
-  --shadow-tint: rgba(1, 17, 27, 0.18);
-
+  --background: oklch(0.985104 0 89.876);
+  --surface: oklch(1 0 89.876);
+  --foreground: oklch(0.167926 0.032836 234.529);
+  --card: oklch(1 0 89.876);
+  --card-foreground: oklch(0.167926 0.032836 234.529);
+  --primary: oklch(0.167926 0.032836 234.529);
+  --primary-foreground: oklch(0.90611 0.174679 147.305);
+  --secondary: oklch(0.958684 0.005059 228.819);
+  --secondary-foreground: oklch(0.167926 0.032836 234.529);
+  --muted: oklch(0.958684 0.005059 228.819);
+  --muted-foreground: oklch(0.35113 0.01046 36.504);
+  --accent: oklch(0.90611 0.174679 147.305);
+  --accent-foreground: oklch(0.167926 0.032836 234.529);
+  --destructive: oklch(0.575 0.201012 5.248);
+  --destructive-foreground: oklch(1 0 89.876);
+  --border: oklch(0.167926 0.032836 234.529 / 0.1);
+  --input: oklch(0.613598 0.020485 227.487);
+  --ring: oklch(0.167926 0.032836 234.529);
+  --overlay: oklch(0.167926 0.032836 234.529 / 0.4);
+  --highlight: oklch(0.692582 0.119378 212.046);
+  --highlight-bar: oklch(0.90611 0.174679 147.305);
+  --tint-mint: oklch(0.93666 0.055849 180.927);
+  --tint-peach: oklch(0.908833 0.054732 345.389);
+  --tint-mist: oklch(0.881739 0.060074 298.988);
+  --tint-lime: oklch(0.95354 0.077472 149.339);
+  --tint-green: oklch(0.95354 0.077472 149.339);
+  --tint-peach-soft: oklch(0.967474 0.037168 151.416);
+  --navy: oklch(0.167926 0.032836 234.529);
+  --navy-2: oklch(0.226019 0.035573 240.705);
+  --on-navy: oklch(0.965379 0.01915 235.72);
+  --sky-top: oklch(0.960789 0.028661 207.439);
+  --sky-mid: oklch(0.980941 0.014777 158.257);
+  --sky-low: oklch(0.945762 0.051758 154.677);
+  --sky-glow: oklch(0.835515 0.135512 208.09 / 0.2);
+  --shadow-tint: oklch(0.167926 0.032836 234.529 / 0.18);
+  --brand-green: oklch(0.90611 0.174679 147.305);
+  --brand-blue: oklch(0.87352 0.113392 179.202);
+  --brand-cyan: oklch(0.835515 0.135512 208.09);
+  --brand-azure: oklch(0.569007 0.221938 264.35);
+  --brand-purple: oklch(0.684644 0.168971 295.807);
+  --brand-pink: oklch(0.757195 0.16583 348.855);
+  --brand-black: oklch(0.257193 0.007854 31.129);
+  --brand-dark: oklch(0.35113 0.01046 36.504);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --secondary-hover: oklch(0.80054 0.0052 232);
+  --info: var(--foreground);
+  --info-foreground: var(--foreground);
+  --link: var(--foreground);
+  --surface-raised: var(--surface);
+  --surface-sunken: var(--muted);
+  --surface-invert: var(--navy);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
   --badge-neutral: var(--secondary);
   --badge-neutral-foreground: var(--foreground);
   --badge-info: var(--secondary);
@@ -142,104 +102,69 @@
   --badge-success-foreground: var(--foreground);
   --badge-warning: var(--secondary);
   --badge-warning-foreground: var(--foreground);
-
-  /*
-   * The tokens the kit pieces read beyond shadcn, set on the site's editorial palette: the single
-   * accent stays `--highlight`, so `info` is the ink and a link is the ink with an underline
-   * (`link-underline`). Surfaces by role: `raised` is the card paper, `sunken` the muted paper and
-   * `invert` the night navy (its text is `text-background`).
-   */
-  --info: var(--foreground);
-  --info-foreground: var(--foreground);
-  --link: var(--foreground);
-  --surface-raised: var(--surface);
-  --surface-sunken: var(--muted);
-  --surface-invert: var(--navy);
+  --success: oklch(0.6 0.15 150);
+  --success-foreground: oklch(0.45 0.15 150);
+  --warning: oklch(0.8 0.15 85);
+  --warning-foreground: oklch(0.45 0.1 85);
+  --chart-1: oklch(0.5093 0.1304 151.46);
+  --chart-2: oklch(0.569 0.2219 264.35);
+  --chart-3: oklch(0.5565 0.209 292.56);
+  --chart-4: oklch(0.5636 0.1879 352.97);
+  --chart-5: oklch(0.5292 0.0942 178.48);
+  --headline: oklch(0.548779 0.096755 214.611);
 }
-
-/* The same site at night: the dark forest. Through the variant and not `.dark {}`: the same block
-   serves the chosen dark and the system's. */
 :root {
   @variant dark {
     color-scheme: dark;
-
-    --background: oklch(0.1323 0.0096 297.64);
-    --surface: var(--card);
-    --foreground: oklch(1 0 0);
-
-    --card: oklch(0.2046 0 0);
-    --card-foreground: oklch(1 0 0);
-    --popover: oklch(0.2046 0 0);
-    --popover-foreground: oklch(1 0 0);
-
-    --primary: oklch(0.9061 0.1747 147.3);
-    --primary-foreground: oklch(0.1323 0.0096 297.64);
-
-    --secondary: oklch(0.1627 0.0189 259.52);
-    --secondary-foreground: oklch(1 0 0);
-
-    --muted: oklch(0.1627 0.0189 259.52);
-    --muted-foreground: oklch(0.7084 0.0087 293.84);
-
-    --accent: oklch(0.1627 0.0189 259.52);
-    --accent-foreground: oklch(1 0 0);
-
-    --destructive: oklch(0.7116 0.1812 22.84);
-    --destructive-foreground: oklch(0.1323 0.0096 297.64);
-
-    --border: oklch(0.284 0.0091 294.98);
-    --input: oklch(0.284 0.0091 294.98);
-    --ring: oklch(0.9061 0.1747 147.3);
-
+    --secondary-hover: oklch(0.321 0.028 255);
+    --surface-invert: var(--primary);
+    --background: oklch(0.154209 0.01854 263.232);
+    --surface: oklch(0.195317 0.02421 262.216);
+    --foreground: oklch(0.965379 0.01915 235.72);
+    --card: oklch(0.195317 0.02421 262.216);
+    --card-foreground: oklch(0.965379 0.01915 235.72);
+    --primary: oklch(0.90611 0.174679 147.305);
+    --primary-foreground: oklch(0.167926 0.032836 234.529);
+    --secondary: oklch(0.229424 0.028006 259.928);
+    --secondary-foreground: oklch(0.965379 0.01915 235.72);
+    --muted: oklch(0.229424 0.028006 259.928);
+    --muted-foreground: oklch(0.722295 0.023951 248.159);
+    --accent: oklch(0.90611 0.174679 147.305);
+    --accent-foreground: oklch(0.167926 0.032836 234.529);
+    --destructive: oklch(0.757195 0.16583 348.855);
+    --destructive-foreground: oklch(0.167926 0.032836 234.529);
+    --border: oklch(0.965379 0.01915 235.72 / 0.1);
+    --input: oklch(0.62 0.026481 236.354);
+    --ring: oklch(0.90611 0.174679 147.305);
+    --overlay: oklch(0 0 0 / 0.6);
+    --highlight: oklch(0.835515 0.135512 208.09);
+    --highlight-bar: oklch(0.90611 0.174679 147.305);
+    --tint-mint: oklch(0.225272 0.024487 209.352);
+    --tint-peach: oklch(0.213186 0.028315 315.222);
+    --tint-mist: oklch(0.217746 0.044533 282.058);
+    --tint-lime: oklch(0.23204 0.030652 165.926);
+    --tint-green: oklch(0.23204 0.030652 165.926);
+    --tint-peach-soft: oklch(0.260465 0.037416 172.014);
+    --navy: oklch(0.167926 0.032836 234.529);
+    --navy-2: oklch(0.226019 0.035573 240.705);
+    --on-navy: oklch(0.965379 0.01915 235.72);
+    --sky-top: oklch(0.167926 0.032836 234.529);
+    --sky-mid: oklch(0.250951 0.040792 222.784);
+    --sky-low: oklch(0.257328 0.044002 165.033);
+    --sky-glow: oklch(0.835515 0.135512 208.09 / 0.22);
+    --shadow-tint: oklch(0 0 0 / 0.5);
     --success: oklch(0.7 0.15 150);
     --success-foreground: oklch(0.8 0.15 150);
     --warning: oklch(0.8 0.15 85);
     --warning-foreground: oklch(0.85 0.12 85);
-    --overlay: rgba(0, 0, 0, 0.6);
-
     --chart-1: oklch(0.9061 0.1747 147.3);
     --chart-2: oklch(0.8355 0.1355 208.09);
     --chart-3: oklch(0.6846 0.169 295.81);
     --chart-4: oklch(0.7572 0.1658 348.86);
     --chart-5: oklch(0.8735 0.1134 179.2);
-    --sidebar: oklch(0.2046 0 0);
-    --sidebar-foreground: oklch(1 0 0);
-    --sidebar-primary: oklch(0.9061 0.1747 147.3);
-    --sidebar-primary-foreground: oklch(0.1323 0.0096 297.64);
-    --sidebar-accent: oklch(0.1627 0.0189 259.52);
-    --sidebar-accent-foreground: oklch(1 0 0);
-    --sidebar-border: oklch(0.284 0.0091 294.98);
-    --sidebar-ring: oklch(0.9061 0.1747 147.3);
-
-    --highlight: var(--primary);
-    --highlight-bar: var(--primary);
-
-    --tint-mint: oklch(0.205 0.016 150);
-    --tint-peach: var(--tint-mint);
-    --tint-mist: var(--tint-mint);
-    --tint-lime: var(--tint-mint);
-    --tint-green: oklch(0.235 0.03 150);
-    --tint-peach-soft: oklch(0.185 0.0189 259.52);
-
-    --urucum: #e0704f;
-
-    --shadow-tint: rgba(0, 0, 0, 0.5);
-
-    --badge-neutral: var(--secondary);
-    --badge-neutral-foreground: var(--foreground);
-    --badge-info: var(--secondary);
-    --badge-info-foreground: var(--foreground);
-    --badge-success: var(--secondary);
-    --badge-success-foreground: var(--foreground);
-    --badge-warning: var(--secondary);
-    --badge-warning-foreground: var(--foreground);
-
-    --info: var(--foreground);
-    --info-foreground: var(--foreground);
-    --link: var(--foreground);
-    --surface-raised: var(--surface);
-    --surface-sunken: var(--muted);
-    --surface-invert: var(--primary);
+    --success-text: oklch(0.5209 0.156 146.73);
+    --warning-text: oklch(0.5457 0.1288 57.53);
+    --headline: var(--highlight);
   }
 }
 
@@ -314,7 +239,12 @@
   --color-tint-lime: var(--tint-lime);
   --color-tint-green: var(--tint-green);
   --color-tint-peach-soft: var(--tint-peach-soft);
-  --color-urucum: var(--urucum);
+  --color-brand-green: var(--brand-green);
+  --color-brand-blue: var(--brand-blue);
+  --color-headline: var(--headline);
+  --shadow-header: 0 8px 30px -12px var(--shadow-tint);
+  --shadow-neon: 0 10px 28px -12px
+    color-mix(in oklch, var(--brand-green) 75%, transparent);
   --color-navy: var(--navy);
   --color-navy-2: var(--navy-2);
   --color-on-navy: var(--on-navy);
@@ -328,9 +258,7 @@
   --color-badge-warning: var(--badge-warning);
   --color-badge-warning-foreground: var(--badge-warning-foreground);
 
-  --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
+  --font-sans: 'Raleway Variable', Raleway, system-ui, sans-serif;
   --font-display: var(--font-sans);
   /* `font-heading`: the titles of the registry's card, dialog, sheet, alert-dialog and empty. */
   --font-heading: var(--font-sans);
@@ -359,7 +287,7 @@
   --text-h1--line-height: 1.02;
   --text-display: clamp(3rem, 2.2rem + 4.2vw, 5.75rem);
   --text-display--line-height: 1;
-  --text-display-xl: clamp(3.25rem, 2.2rem + 4.6vw, 6rem);
+  --text-display-xl: clamp(3.25rem, 2.2rem + 5.4vw, 7.25rem);
   --text-display-xl--line-height: 0.98;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -412,7 +340,7 @@
   /* The width of content by role, never `max-w-Nxl` on a screen (DECISIONS.md #1035): `max-w-form`,
      `max-w-page` and `max-w-column`. Running text takes Tailwind's own `max-w-prose`. */
   --container-form: 42rem;
-  --container-page: 72rem;
+  --container-page: 80rem;
   --container-column: 48rem;
 }
 
@@ -582,8 +510,8 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: -0.012em;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
@@ -592,8 +520,8 @@
   h4,
   h5,
   h6 {
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.005em;
   }
 
   p {
@@ -601,8 +529,8 @@
   }
 
   ::selection {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--brand-green);
+    color: var(--navy);
   }
 }
 
@@ -644,20 +572,51 @@
 }
 
 /* The short rule under a heading: the single accent, thin, square. */
-@utility brand-bar {
-  display: block;
-  height: 2px;
-  width: 3rem;
-  background: var(--highlight-bar);
+@utility sky {
+  background:
+    radial-gradient(
+      ellipse 50% 40% at 85% 0%,
+      var(--sky-glow) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 50% 100%,
+      var(--sky-low) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top) 0%,
+      var(--sky-mid) 55%,
+      var(--sky-low) 100%
+    );
 }
 
-/* The marker under the last words of a headline, in the theme's green (ClickSoft's lime marker). */
-@utility marca {
-  background: linear-gradient(
-    transparent 62%,
-    color-mix(in oklch, var(--primary) 30%, transparent) 62%
-  );
-  color: inherit;
+@utility rounded-panel {
+  border-radius: 1.75rem;
+}
+@utility rounded-photo {
+  border-radius: 1rem;
+}
+@utility section-title {
+  &::after {
+    content: '';
+    display: block;
+    margin-top: 1.25rem;
+    height: 0.375rem;
+    width: 4.5rem;
+    border-radius: 9999px;
+    background: var(--highlight-bar);
+  }
+}
+
+[data-slot='brand-mark-name'] {
+  font: 400 1.125rem/1.56 var(--font-brand);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  @variant dark {
+    color: var(--brand-green);
+  }
 }
 
 /* The hairline that separates one section from the next: one pixel, no ornament. */
@@ -725,4 +684,27 @@
   --info-text: oklch(0.5352 0.1723 255.02);
   --warning-text: oklch(0.5457 0.1288 57.53);
   --error-text: oklch(0.5505 0.2259 29.23);
+}
+
+@utility service-panel {
+  --panel-edge: var(--brand-blue);
+  background: var(--tint-mint);
+  &:nth-child(2),
+  &:nth-child(6) {
+    background: var(--tint-peach);
+    --panel-edge: var(--brand-pink);
+  }
+  &:nth-child(3),
+  &:nth-child(4) {
+    background: var(--tint-lime);
+    --panel-edge: var(--brand-green);
+  }
+  &:nth-child(5) {
+    background: var(--tint-mist);
+    --panel-edge: var(--brand-purple);
+  }
+  @variant dark {
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklch, var(--panel-edge) 30%, transparent);
+  }
 }

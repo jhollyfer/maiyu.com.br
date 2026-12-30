@@ -15,12 +15,12 @@ export function ClosingCta(): React.JSX.Element {
     <section
       data-slot="closing-cta"
       aria-labelledby="closing-cta-title"
-      className="bg-tint-green py-16 md:py-24"
+      className="bg-tint-green py-24 md:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <h2
           id="closing-cta-title"
-          className="max-w-[18ch] text-h2 font-bold text-balance"
+          className="max-w-[18ch] section-title text-h2 font-extrabold text-balance"
         >
           {m.closing_cta_title()}
         </h2>
@@ -35,7 +35,7 @@ export function ClosingCta(): React.JSX.Element {
             href={CALL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 hover:text-highlight"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 hover:text-primary"
           >
             <WhatsappLogoIcon aria-hidden="true" />
             {m.contact_form_whatsapp()}

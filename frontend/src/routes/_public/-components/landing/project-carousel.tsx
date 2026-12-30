@@ -32,7 +32,7 @@ export function ProjectCarousel(): React.JSX.Element {
                 className="basis-4/5 pl-4 sm:basis-1/2 lg:basis-1/3"
               >
                 <figure>
-                  <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-tint-mint">
+                  <div className="aspect-[4/3] overflow-hidden rounded-panel bg-tint-mint">
                     <Picture
                       src={project.image}
                       alt={m.home_project_shot_alt({ name: project.title })}

@@ -31,7 +31,7 @@ const HERO_SCREENS = SERVICES.flatMap((service) => {
 }).slice(0, 2)
 
 /** The panel colour behind each card's screenshot; they rotate so the grid has rhythm. */
-const PANEL = ['bg-tint-mint', 'bg-tint-green', 'bg-secondary'] as const
+const PANEL = ['bg-tint-mint', 'bg-tint-peach', 'bg-tint-lime'] as const
 
 function ProjectCard({
   project,
@@ -46,7 +46,7 @@ function ProjectCard({
 
   return (
     <li data-slot="project-card" className={cn('flex flex-col', span)}>
-      <div className={cn('overflow-hidden rounded-3xl', panel)}>
+      <div className={cn('overflow-hidden rounded-panel', panel)}>
         <Picture
           src={project.image}
           alt={m.home_project_shot_alt({ name: project.title })}
@@ -70,7 +70,7 @@ function ProjectCard({
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-flex min-h-11 items-center gap-1 self-start font-semibold text-highlight hover:underline underline-offset-4"
+        className="mt-3 inline-flex min-h-11 items-center gap-1 self-start font-semibold text-foreground hover:underline underline-offset-4"
       >
         {m.home_project_link()}
         <ArrowRightIcon aria-hidden="true" />
@@ -102,7 +102,7 @@ export function Portfolio(): React.JSX.Element {
           </Link>
           <a
             href={'#'.concat(PROJECTS_ID)}
-            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-highlight"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary"
           >
             {m.home_hero_secondary()}
           </a>
@@ -117,7 +117,10 @@ export function Portfolio(): React.JSX.Element {
       >
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="portfolio-projects-title" className="text-h2 font-bold">
+            <h2
+              id="portfolio-projects-title"
+              className="section-title text-h2 font-extrabold"
+            >
               {m.portfolio_projects_title()}
             </h2>
             <p className="text-small text-muted-foreground">

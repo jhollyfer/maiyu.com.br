@@ -12,10 +12,13 @@ export function AboutTeam(): React.JSX.Element {
     <section
       data-slot="home-about"
       aria-labelledby="home-about-title"
-      className="py-16 md:py-24"
+      className="rails bg-navy text-on-navy py-24 md:py-32"
     >
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:px-8 lg:grid-cols-12">
-        <h2 id="home-about-title" className="text-h2 font-bold lg:col-span-4">
+        <h2
+          id="home-about-title"
+          className="section-title text-h2 font-extrabold lg:col-span-4"
+        >
           {m.home_about_title()}
         </h2>
         <div className="lg:col-span-8">

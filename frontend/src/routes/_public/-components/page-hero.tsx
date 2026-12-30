@@ -32,10 +32,10 @@ export function PageHero({
       data-slot="page-hero"
       className="px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-16"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-3xl bg-tint-mint p-6 sm:p-10 md:p-14 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-panel sky p-6 sm:p-10 md:p-14 lg:grid-cols-12">
         <div className="lg:col-span-6">
           {eyebrow && (
-            <p className="flex items-center gap-2 text-small font-semibold text-highlight">
+            <p className="flex items-center gap-2 text-small font-semibold text-foreground">
               <span
                 aria-hidden="true"
                 className="size-2 rounded-full bg-primary"
@@ -43,7 +43,7 @@ export function PageHero({
               {eyebrow}
             </p>
           )}
-          <h1 className="mt-4 max-w-[20ch] text-h2 font-bold tracking-tight text-balance md:text-h1">
+          <h1 className="mt-4 max-w-[20ch] text-h2 font-extrabold text-balance md:text-h1">
             <MarkedTitle text={title} />
           </h1>
           {lead && (

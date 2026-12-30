@@ -14,7 +14,7 @@ describe('projects', () => {
       aporta: 'validation',
       curupira: 'validation',
       interclasse: 'validation',
-      crediario: 'validation',
+      crediario: 'production',
       lowcodejs: 'production',
     })
   })
