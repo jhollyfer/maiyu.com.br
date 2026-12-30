@@ -11,6 +11,8 @@
 Status: `A fazer` · `Em andamento` · `Feita` · `Bloqueada` (com motivo nas notas).
 Prioridade: `Alta` · `Média` · `Baixa`.
 
+**Vitrine responsiva** · Feita em branch local. Abertura, serviços, portfólio, contato e campos de acesso e perfil.
+
 ## Vitrine
 
 - Em revisão · Design system da Maiyu nas páginas públicas, nos dois temas e nos três idiomas.

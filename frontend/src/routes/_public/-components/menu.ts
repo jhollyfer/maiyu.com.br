@@ -33,7 +33,7 @@ export type MenuItem = typeof HOME | typeof PORTFOLIO | typeof CONTACT
  */
 export const NAVIGATION: ReadonlyArray<MenuItem> = [PORTFOLIO]
 
-/** The phone panel: the bar plus contact, which has no button of its own there. */
+/** The phone panel: the bar plus the contact shortcut. */
 export const MOBILE_NAVIGATION: ReadonlyArray<MenuItem> = [PORTFOLIO, CONTACT]
 
 /** The footer: all destinations, the home first. */

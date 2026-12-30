@@ -708,3 +708,65 @@
       color-mix(in oklch, var(--panel-edge) 30%, transparent);
   }
 }
+
+/* Public pages share the brand marker across wrapped lines. */
+@utility hero-title {
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  line-height: 1.07;
+
+  mark {
+    box-decoration-break: clone;
+    background-image: linear-gradient(
+      transparent 78%,
+      color-mix(in oklch, var(--highlight-bar) 44%, transparent) 78%
+    );
+  }
+}
+
+@utility mobile-navigation {
+  padding-top: max(3rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  [data-slot='sheet-close'] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
+[data-slot='site-header'] {
+  top: max(0.75rem, env(safe-area-inset-top));
+}
+
+:where(h1, h2, h3, h4, [data-slot='page-shell-header']) {
+  overflow-wrap: anywhere;
+}
+
+:where(main, footer, header, nav) a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+:where(input, textarea, select, button, a) {
+  scroll-margin-block: 6rem 2rem;
+}
+
+@media (pointer: coarse) {
+  :is(
+      [data-slot='page-shell'],
+      [data-slot='auth-shell'],
+      [data-slot='contact-form']
+    )
+    :is(
+      input:not([type='checkbox'], [type='radio'], [type='hidden']),
+      textarea,
+      [role='combobox']
+    ) {
+    min-height: 2.75rem;
+    font-size: max(1rem, var(--text-body));
+  }
+
+  :is([data-slot='page-shell'], [data-slot='auth-shell'])
+    button[type='submit'] {
+    min-height: 3rem;
+  }
+}

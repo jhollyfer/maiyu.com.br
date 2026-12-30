@@ -97,9 +97,16 @@ export function Portfolio(): React.JSX.Element {
         lead={m.portfolio_hero_description()}
         aside={<HeroScreens screens={HERO_SCREENS} />}
       >
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link to="/contact" className={buttonVariants({ size: 'lg' })}>
-            {m.home_hero_cta()}
+        <div className="flex flex-col items-center gap-1 sm:flex-row sm:flex-wrap sm:gap-x-6">
+          <Link
+            to="/contact"
+            className={buttonVariants({
+              size: 'lg',
+              className:
+                'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+            })}
+          >
+            {m.home_hero_cta()} <ArrowRightIcon aria-hidden="true" />
           </Link>
           <a
             href={'#'.concat(PROJECTS_ID)}

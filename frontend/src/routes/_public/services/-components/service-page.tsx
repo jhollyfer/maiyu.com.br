@@ -1,3 +1,4 @@
+import { ArrowRightIcon } from '@phosphor-icons/react'
 import type * as React from 'react'
 
 import {
@@ -96,9 +97,13 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
       >
         <a
           href={'#'.concat(CONTACT_SECTION_ID)}
-          className={buttonVariants({ size: 'lg' })}
+          className={buttonVariants({
+            size: 'lg',
+            className:
+              'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+          })}
         >
-          {m.home_service_cta()}
+          {m.home_service_cta()} <ArrowRightIcon aria-hidden="true" />
         </a>
       </PageHero>
 
@@ -106,7 +111,7 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
 
       <section data-slot="service-summary" className="py-12 md:py-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <ol className="grid gap-x-12 gap-y-12 md:grid-cols-3">
+          <ol className="grid gap-7 md:grid-cols-3 xl:gap-12">
             <Column index={1} title={m.service_problem_title()}>
               {service.problem()}
             </Column>
