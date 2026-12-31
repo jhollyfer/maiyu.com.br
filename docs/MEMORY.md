@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                                         | Progresso | Status       |
 | ---------- | -------------------------------------------------- | --------- | ------------ |
-| 2026-12-31 | Páginas públicas | Composição e acessibilidade | Verificada localmente |
+| 2026-12-31 | Páginas públicas | Composição e acessibilidade | E2E pendente no kit |
 
 ## Já feito
 
@@ -38,9 +38,9 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 
 ## Próximos passos
 
-Antes de um futuro PR, conferir com a coordenação a janela para as suítes funcional e E2E completas e informar no corpo do PR a cobertura executada.
+Antes do PR, receber pelo sync o teste de idioma do perfil compatível com o menu e repetir os três casos na suíte oficial. Registrar os resultados no PR. A suíte funcional passou após repetir os arquivos afetados com MinIO local.
 
-Levar ao padrão a orientação das abas. O componente compartilhado aplica a direção ao estilo, mas não a repassa à raiz. O guia de etapas usa a raiz do Base UI com as peças visuais do kit. Manter o teste das setas ao sincronizar.
+Acompanhar no padrão a orientação das abas já comunicada. O componente compartilhado aplica a direção ao estilo, mas não a repassa à raiz. O guia de etapas usa a raiz do Base UI com as peças visuais do kit. Manter o teste das setas ao sincronizar.
 
 Validar teclado virtual e área segura em aparelhos físicos. Conferir a revisão publicada e os canais de contato sem enviar dados de teste em produção.
 

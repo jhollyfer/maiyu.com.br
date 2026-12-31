@@ -78,11 +78,22 @@ A rodada pastel de 31/12/2026 passou em 319 testes unitários do shared, 1.171 d
 1.919 do frontend. As 252 combinações dos seis serviços foram repetidas após a correção
 das setas. A lista ficou vertical nos três idiomas, com controles de 50 px. Os 378 botões
 principais medidos mantiveram 48 px de altura e raio de 4 px. As larguras de teste foram
-320, 360, 390, 430, 768, 1024 e 1440 px. Os testes da API e do navegador cobriram os
-fluxos afetados. As suítes funcional e E2E completas não rodaram.
+320, 360, 390, 430, 768, 1024 e 1440 px.
 
-A API local passou em 38 testes funcionais de contato, sessão e perfil.
-O Chromium passou em 62 testes do projeto. A rodada adicional cobriu 1.218 combinações de
+Na suíte funcional completa, 675 de 730 testes passaram na primeira execução. Faltava o
+MinIO local. Com o MinIO local descartável, passaram os 115 testes dos 11 arquivos
+afetados, entre eles os 55 que haviam falhado. Os 730 casos ficaram cobertos.
+
+Na suíte E2E completa, o Chromium com um worker passou em 504 de 507 casos.
+Em celular, tablet e desktop, `frontend/e2e/panel-shell.spec.ts:38` tentou usar
+`selectOption` para trocar o idioma do perfil, que usa um botão e um menu.
+Em cópia isolada, os três casos passaram com o seletor do maiyu-pattern
+(`a70ede43`, `PanelShellProbe.selectEnglish`). A rota permaneceu em `/en/profile`
+e o título mudou para inglês. O teste compartilhado do repositório ainda precisa
+da atualização do kit e de nova verificação antes do PR.
+
+A rodada dirigida cobriu 38 testes funcionais de contato, sessão e perfil e 62 testes do
+Chromium. A rodada adicional cobriu 1.218 combinações de
 rota, acesso, idioma, tema e largura, incluindo as guardas e as páginas de erro. O contato
 manteve o texto após falha 503 e resposta vazia, recusou envio duplicado durante a espera
 e levou o foco ao recibo após a nova tentativa. As medições de toque e ampliação em emulação
