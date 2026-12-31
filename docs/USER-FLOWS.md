@@ -11,10 +11,10 @@
 | --------------------------------------------- | ------------------ | ------------- | ---------------------------------- |
 | [Conhecer a Maiyu](#conhecer-a-maiyu)         | qualquer visitante | `/`           | entende quem é a Maiyu e o que faz |
 | [Ver o portfólio](#ver-o-portfólio)           | organização        | `/portfolio`  | vê os projetos no ar               |
-| [Falar com a Maiyu](#falar-com-a-maiyu)       | qualquer visitante | `/contact`    | e-mail, telefone ou WhatsApp       |
+| [Falar com a Maiyu](#falar-com-a-maiyu)       | qualquer visitante | `/contact`    | formulário ou canal direto         |
 | [Trocar idioma e tema](#trocar-idioma-e-tema) | qualquer visitante | qualquer tela | página no idioma e tema escolhidos |
 
-Os endereços em inglês e espanhol levam o prefixo `/en` e `/es`; português fica sem prefixo.
+O roteador aplica os prefixos `/pt-br`, `/en` e `/es` aos destinos.
 
 ---
 
@@ -25,9 +25,10 @@ Os endereços em inglês e espanhol levam o prefixo `/en` e `/es`; português fi
 
 | #   | Usuário faz                 | Sistema responde                                                                                                   | Tela    |
 | --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------- |
-| 1   | abre a home                 | mostra a lista dos apps da casa (nome, o que resolve, para quem, ano, estado, link), depois quem somos e o contato | `/`     |
-| 2   | rola a página               | revela as seções por CSS (sem movimento se `prefers-reduced-motion`)                                               | `/`     |
-| 3   | clica em "Agendar conversa" | abre o WhatsApp da Maiyu                                                                                           | `wa.me` |
+| 1 | abre a home | vê a proposta, o Alto Solimões, as ações e duas telas reais | `/` |
+| 2 | escolhe ver os sistemas | chega à seção de projetos e pode explorar as tarefas e ampliar a tela | `/#sistemas` |
+| 3 | escolhe um serviço | vê o conteúdo do serviço e o tipo já selecionado no formulário | `/services/$slug` |
+| 4 | escolhe contar o projeto | chega ao formulário da própria página | `#contato` |
 
 **Caminhos alternativos**
 
@@ -60,22 +61,19 @@ Os endereços em inglês e espanhol levam o prefixo `/en` e `/es`; português fi
 
 ## Falar com a Maiyu
 
-**Entrada:** botão "Contato" ou o convite final da home
-**Ação:** usar um canal direto
-**Sucesso:** o aplicativo de e-mail, telefone ou WhatsApp abre; não há formulário (`DECISIONS.md` #17)
-**Falha:** não se aplica: o site não coleta nada
+A home, as páginas dos serviços e `/contact` oferecem o formulário. O visitante também pode
+escolher e-mail, telefone ou WhatsApp nos canais disponíveis.
 
-| #   | Usuário faz   | Sistema responde                                                                | Tela                   |
-| --- | ------------- | ------------------------------------------------------------------------------- | ---------------------- |
-| 1   | abre contato  | mostra e-mail, telefone, endereço e o aviso de que o formulário está fora do ar | `/contact`             |
-| 2   | lê o aviso    | não há campo nem envio; os botões levam ao e-mail e ao WhatsApp                 | `/contact`             |
-| 3   | usa um cartão | abre `mailto:`, `tel:` ou o WhatsApp                                            | aplicativo do aparelho |
+1. Preencha nome, e-mail, tipo de projeto, etapa, investimento e mensagem. O telefone é opcional.
+2. Ao enviar, corrija os campos indicados. Durante o pedido, o botão exibe progresso e fica desabilitado.
+3. O recibo recebe o foco após o envio. Em caso de falha, revise a mensagem e tente novamente com os dados preenchidos.
+4. Sair com alterações pede confirmação. Fechar ou recarregar a aba usa a proteção do navegador.
 
-**Caminhos alternativos**
+## Entrar e revisar o perfil
 
-| Situação                           | Resposta                                                                                                                |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Quer mandar uma mensagem pelo site | o aviso diz que o formulário está fora do ar e aponta os canais; o formulário volta com o recurso de contato do backend |
+Sem sessão, `/profile` e suas subrotas levam à entrada com o destino de retorno. Uma sessão válida
+abre o perfil e redireciona a própria entrada para ele. O perfil reúne foto, nome, celular e senha.
+Uma subrota inexistente com sessão mostra 404 dentro da área da conta.
 
 ---
 
@@ -88,7 +86,7 @@ Os endereços em inglês e espanhol levam o prefixo `/en` e `/es`; português fi
 | #   | Usuário faz       | Sistema responde                                    | Tela     |
 | --- | ----------------- | --------------------------------------------------- | -------- |
 | 1   | escolhe um idioma | navega para o mesmo caminho com o prefixo do idioma | qualquer |
-| 2   | escolhe o tema    | troca a classe `dark` no `<html>`                   | qualquer |
+| 2   | escolhe o tema    | grava a escolha no cookie e segue o sistema quando solicitado                   | qualquer |
 
 ---
 

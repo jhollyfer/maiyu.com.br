@@ -51,6 +51,10 @@ const FIELDS = [
   'message',
 ] as const
 
+function focusReceipt(notice: HTMLDivElement | null): void {
+  notice?.focus()
+}
+
 type ContactFormProps = Readonly<{
   /** The service page marks its own type before the visitor types (`lib/services.ts`). */
   projectType?: ContactProjectType
@@ -95,7 +99,13 @@ export function ContactForm({
 
   if (mutation.isSuccess)
     return (
-      <Alert data-slot="contact-form-sent" className="p-6" role="status">
+      <Alert
+        data-slot="contact-form-sent"
+        className="scroll-mt-24 p-6 focus-ring"
+        role="status"
+        tabIndex={-1}
+        ref={focusReceipt}
+      >
         <AlertTitle className="text-h4">
           {m.contact_form_sent_title()}
         </AlertTitle>
@@ -106,7 +116,11 @@ export function ContactForm({
     )
 
   return (
-    <PlainForm data-slot="contact-form" onSubmit={onSubmit}>
+    <PlainForm
+      data-slot="contact-form"
+      aria-busy={mutation.isPending}
+      onSubmit={onSubmit}
+    >
       <FieldGroup className="grid gap-6 md:grid-cols-2">
         <AppField control={form.control} name="name">
           <FieldText
@@ -193,6 +207,7 @@ export function ContactForm({
       <FormRootError message={form.formState.errors.root?.message} />
       <SubmitButton
         isPending={mutation.isPending}
+        size="lg"
         className="min-h-12 w-full self-start sm:w-auto"
       >
         {m.contact_form_submit()}

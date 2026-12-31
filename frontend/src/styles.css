@@ -320,6 +320,7 @@
   --text-display-lg--line-height: 1;
 
   /* `min-h-page-state` (route pending and error), `min-h-stage-sm` (not-found). */
+  --spacing-section: clamp(3.5rem, 2rem + 5vw, 5.5rem);
   --spacing-page-state: 50vh;
   --spacing-stage-sm: 24rem;
   /* `max-w-popup-inset`: the bulk action bar of the table, inside the viewport. */
@@ -461,8 +462,8 @@
 /* `focus-ring`: the keyboard focus of the controls the kit draws itself. */
 @utility focus-ring {
   &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
@@ -592,12 +593,6 @@
     );
 }
 
-@utility rounded-panel {
-  border-radius: var(--radius-xl);
-}
-@utility rounded-photo {
-  border-radius: var(--radius-lg);
-}
 @utility section-title {
   &::after {
     content: '';
@@ -688,28 +683,41 @@
 
 @utility service-panel {
   --panel-edge: var(--brand-blue);
-  background: var(--tint-mint);
+  --card: var(--tint-mint);
   &:nth-child(2),
   &:nth-child(6) {
-    background: var(--tint-peach);
+    --card: var(--tint-peach);
     --panel-edge: var(--brand-pink);
   }
   &:nth-child(3),
   &:nth-child(4) {
-    background: var(--tint-lime);
+    --card: var(--tint-lime);
     --panel-edge: var(--brand-green);
   }
   &:nth-child(5) {
-    background: var(--tint-mist);
+    --card: var(--tint-mist);
     --panel-edge: var(--brand-purple);
   }
   @variant dark {
-    box-shadow: inset 0 0 0 1px
-      color-mix(in oklch, var(--panel-edge) 30%, transparent);
+    & > [data-slot='card'] {
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklch, var(--panel-edge) 30%, transparent);
+    }
   }
 }
 
-/* Public pages share the brand marker across wrapped lines. */
+@utility hero-action {
+  width: 100%;
+  height: auto;
+  min-height: 3rem;
+  padding-block: 0.75rem;
+  white-space: normal;
+
+  @variant sm {
+    width: auto;
+  }
+}
+
 @utility hero-title {
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
@@ -727,10 +735,6 @@
 @utility mobile-navigation {
   padding-top: max(3rem, env(safe-area-inset-top));
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  [data-slot='sheet-close'] {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-  }
 }
 
 [data-slot='site-header'] {
@@ -741,8 +745,12 @@
   overflow-wrap: anywhere;
 }
 
+[data-slot='site-footer'] {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 :where(main, footer, header, nav) a:focus-visible {
-  outline: 2px solid var(--ring);
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 
@@ -750,23 +758,89 @@
   scroll-margin-block: 6rem 2rem;
 }
 
-@media (pointer: coarse) {
-  :is(
-      [data-slot='page-shell'],
-      [data-slot='auth-shell'],
-      [data-slot='contact-form']
-    )
-    :is(
-      input:not([type='checkbox'], [type='radio'], [type='hidden']),
-      textarea,
-      [role='combobox']
-    ) {
+/* The border belongs to the group. Its height must include the password control. */
+:is(
+  [data-slot='auth-shell'],
+  [data-slot='account-profile-form'],
+  [data-slot='contact-form']
+) {
+  [data-slot='input-group'] {
+    height: auto;
+  }
+
+  :is(input:not([type='hidden']), textarea, [role='combobox']) {
     min-height: 2.75rem;
     font-size: max(1rem, var(--text-body));
   }
 
-  :is([data-slot='page-shell'], [data-slot='auth-shell'])
-    button[type='submit'] {
+  [data-slot='input-group-addon']:has(button) {
+    padding-block: 0;
+    margin-inline: 0;
+    padding-inline-end: 0;
+  }
+
+  button[type='submit'] {
     min-height: 3rem;
   }
+}
+
+:is([data-slot='panel-shell-header'], [data-slot='consumer-shell-header'])
+  :is(button, a),
+[data-slot='input-group-addon'] button,
+[data-slot='image-field-actions'] button,
+[data-slot='site-header'] [data-slot='sheet-trigger'],
+[data-slot='alert-dialog-content'] button,
+[data-slot='sheet-close'] {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+:is(
+  [data-slot='sidebar-menu-button'],
+  [data-slot='project-card'] [data-slot='tabs-trigger'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='option']
+) {
+  min-height: 2.75rem;
+}
+
+[data-slot='maiyu-credit'] a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+/* Keep the mark and the account actions on one row on narrow phones. */
+@media (width < 23rem) {
+  :is([data-slot='consumer-shell-header'], [data-slot='site-header'])
+    [data-slot='brand-mark-name'] {
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='sheet-content'],
+  [data-slot='navigation-menu-trigger'] svg {
+    transition: none;
+  }
+}
+
+[data-slot='contact-form'] [data-slot='select-trigger'] {
+  height: auto;
+  white-space: normal;
+  text-align: start;
+}
+
+[data-slot='contact-form'] [data-slot='select-value'] {
+  overflow-wrap: anywhere;
+}
+
+[data-slot='contact-form']
+  [data-slot='form-root-error']
+  [data-slot='alert-description'] {
+  color: var(--destructive);
 }

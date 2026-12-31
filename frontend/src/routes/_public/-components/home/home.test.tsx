@@ -65,6 +65,18 @@ function renderHome(): HTMLElement {
  * then the featured system, the others, how we work, who we are and the form.
  */
 describe('Home', () => {
+  it('names the carousel and its slides after the visible titles', () => {
+    const container = renderHome()
+    const carousel = container.querySelector('[data-slot="carousel"]')
+    expect(carousel?.getAttribute('aria-labelledby')).toBe(
+      carousel?.querySelector('h2')?.id,
+    )
+    const slides = container.querySelectorAll('[data-slot="carousel-item"]')
+    expect(
+      [...slides].map((slide) => slide.getAttribute('aria-label')),
+    ).toEqual(projects.map((project) => project.title))
+  })
+
   it('draws the sections in the order the owner chose', () => {
     const container = renderHome()
 

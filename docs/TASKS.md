@@ -15,7 +15,7 @@ Prioridade: `Alta` · `Média` · `Baixa`.
 
 ## Vitrine
 
-- Em revisão · Design system da Maiyu nas páginas públicas, nos dois temas e nos três idiomas.
+- Verificada em 31/12/2026 · Vitrine, entrada e perfil nos três idiomas. Falta validar teclado e área segura em aparelho físico.
 
 ## Fase 1 · Base (4/4)
 

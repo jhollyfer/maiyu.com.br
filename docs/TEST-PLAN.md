@@ -21,8 +21,9 @@
 
 | Fluxo                     | Caminho feliz                                                                                                                    | Caminhos de erro                                               | Teste                                                                                                                                    |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Home na ordem que defende | hero, trabalho no ar, convite final, renderizados e lidos pela ordem na tela                                                     | seção fora de ordem                                            | `routes/_public/-components/home/home.test.tsx`                                                                                          |
-| Vitrine acessível         | `motion-reduce` nas entradas e nos traços, "pular para o conteúdo" que aparece no foco, painel do celular com título e descrição | entrada que deixa o bloco invisível, traço sumido, painel mudo | `-components/reveal.test.ts`, `-components/home/vision-scenes.test.tsx`, `routes/_public/layout.test.tsx`, `-components/header.test.tsx` |
+| Home | Seções na ordem editorial, carrossel com título e nome em cada slide | Seção fora de ordem ou slide sem nome | `routes/_public/-components/home/home.test.tsx` |
+| Navegação | Atalho de conteúdo e menu com título e descrição | Foco sem destino ou painel sem nome | `routes/_public/layout.test.tsx`, `routes/_public/-components/header.test.tsx` |
+| Contato | Tipo de serviço, idioma e foco no recibo | Campos obrigatórios, Enter repetido, pendência, falha e nova tentativa | `routes/_public/-components/contact/contact-form.test.tsx` |
 | Três idiomas              | toda chave nos três                                                                                                              | chave faltando, mensagem vazia, chave sem uso                  | `lib/messages.test.ts`                                                                                                                   |
 | Idioma na URL             | prefixo e `localized()`                                                                                                          | idioma desconhecido                                            | `lib/i18n.test.ts`                                                                                                                       |
 | SEO                       | JSON-LD com `areaServed`, sitemap bem formado                                                                                    | escape de XML                                                  | `lib/structured-data.test.ts`, `lib/sitemap.test.ts`                                                                                     |
@@ -66,6 +67,13 @@ A definição de pronto da casa vale aqui sem cópia: `_standards/tooling.md` §
 - Cobertura: o join do §3.1 sem lacuna nova. Percentual mínimo: não exigido.
 
 ## 7. Teste manual antes do release
+
+Na revisão de 31/12/2026, a API local passou em 38 testes funcionais de contato, sessão e perfil.
+O Chromium passou em 62 testes do projeto. A rodada adicional cobriu 1.218 combinações de
+rota, acesso, idioma, tema e largura, incluindo as guardas e as páginas de erro. O contato
+manteve o texto após falha 503 e resposta vazia, recusou envio duplicado durante a espera
+e levou o foco ao recibo após a nova tentativa. As medições de toque e ampliação em emulação
+ainda exigem conferência em aparelho físico.
 
 - [ ] Home, portfólio, serviços e contato nos três idiomas, em claro e escuro.
 - [ ] Celular a 320 px sem rolagem horizontal.

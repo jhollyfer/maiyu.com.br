@@ -15,9 +15,9 @@ export function ClosingCta(): React.JSX.Element {
     <section
       data-slot="closing-cta"
       aria-labelledby="closing-cta-title"
-      className="bg-tint-green py-24 md:py-32"
+      className="bg-tint-green py-section"
     >
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+      <div className="mx-auto max-w-page px-4 md:px-8">
         <h2
           id="closing-cta-title"
           className="max-w-[18ch] section-title text-h2 font-extrabold text-balance"
@@ -27,15 +27,18 @@ export function ClosingCta(): React.JSX.Element {
         <p className="mt-4 max-w-[60ch] text-body-lg text-foreground/80">
           {m.closing_cta_lead()}
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <Link to="/contact" className={buttonVariants({ size: 'lg' })}>
+        <div className="mt-8 flex flex-col items-center gap-1 sm:flex-row sm:flex-wrap sm:gap-4">
+          <Link
+            to="/contact"
+            className={buttonVariants({ size: 'lg', className: 'hero-action' })}
+          >
             {m.home_hero_cta()}
           </Link>
           <a
             href={CALL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 hover:text-primary"
+            className="hero-action inline-flex items-center justify-center gap-2 font-semibold underline underline-offset-4 hover:text-primary"
           >
             <WhatsappLogoIcon aria-hidden="true" />
             {m.contact_form_whatsapp()}

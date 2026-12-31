@@ -8,6 +8,9 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Visual
 
+- A home mostra as setas junto ao título do carrossel e respeita a preferência por movimento reduzido. O menu superior ocupa a altura disponível no celular.
+- Os campos e os controles de senha ganharam mais espaço. No contato, os erros ficaram mais legíveis e o foco vai para a confirmação de envio.
+
 - Acesso direto ao contato em telas pequenas, atalhos para o formulário e títulos com destaque em todas as páginas de serviço.
 
 - A vitrine ganhou o símbolo oficial da Maiyu, tipografia Raleway, gradientes claro e escuro, novos cartões e o Maiyu Cred com o estado “No ar” no portfólio.

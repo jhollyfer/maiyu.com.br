@@ -39,7 +39,7 @@ export function HeroScreens({ screens }: HeroScreensProps): React.JSX.Element {
           height={screen.height}
           placement="lcp"
           className={cn(
-            'h-auto object-contain rounded-photo shadow-header border border-border bg-card',
+            'h-auto object-contain shadow-header border border-border bg-card',
             FRAME[screen.device][index],
           )}
         />

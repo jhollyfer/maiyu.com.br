@@ -53,11 +53,11 @@ export function Header(): React.JSX.Element {
     <header
       data-slot="site-header"
       data-scrolled={scrolled}
-      className="fixed inset-x-0 z-50 mx-auto max-w-7xl px-3 md:px-6"
+      className="fixed inset-x-0 z-50 mx-auto max-w-page px-3 md:px-6"
     >
       <div
         className={cn(
-          'mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-2 rounded-lg border border-transparent px-3 md:px-5 lg:grid-cols-[auto_1fr_auto] transition-colors motion-reduce:transition-none',
+          'mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-2 border border-transparent px-1 sm:px-3 md:px-5 lg:grid-cols-[auto_1fr_auto] transition-colors motion-reduce:transition-none',
           scrolled &&
             'border-border bg-surface/90 shadow-header backdrop-blur-xl',
         )}
@@ -85,12 +85,12 @@ export function Header(): React.JSX.Element {
                 {m.nav_services()}
               </NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="grid w-80 gap-1 p-2">
+                <ul className="grid w-80 max-h-[calc(100dvh-6rem)] gap-1 overflow-y-auto overscroll-contain p-2">
                   {SERVICES.map((service) => (
                     <li key={service.id}>
                       <NavigationMenuLink
                         render={<ServiceLink service={service} />}
-                        className="flex-col items-start gap-0.5"
+                        className="flex-col items-start gap-0.5 aria-[current=page]:bg-secondary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
                       >
                         <span className="font-medium">{service.name()}</span>
                         <span className="text-small text-muted-foreground">
@@ -155,7 +155,7 @@ function MobileMenu(): React.JSX.Element {
           <Button
             variant="ghost"
             size="icon-lg"
-            className="relative after:absolute after:-inset-1 lg:hidden"
+            className="lg:hidden"
             aria-label={m.a11y_open_menu()}
           >
             <ListIcon />
@@ -164,7 +164,7 @@ function MobileMenu(): React.JSX.Element {
       />
       <SheetContent
         side="top"
-        className="mobile-navigation h-dvh overflow-y-auto overscroll-contain bg-background px-4"
+        className="mobile-navigation data-[side=top]:h-dvh overflow-y-auto overscroll-contain bg-background px-4"
       >
         {/*
           Title and description always, as the Sheet pattern asks: it is what the screen
@@ -190,7 +190,7 @@ function MobileMenu(): React.JSX.Element {
               render={
                 <ServiceLink
                   service={service}
-                  className="flex min-h-12 items-center rounded-lg px-3 text-body-lg hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:font-bold"
+                  className="flex min-h-12 items-center px-3 text-body-lg hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:font-bold"
                 >
                   {service.name()}
                 </ServiceLink>

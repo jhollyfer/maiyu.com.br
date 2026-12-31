@@ -35,7 +35,7 @@ export function Home(): React.JSX.Element {
         aria-labelledby="home-hero-title"
         className="sky mb-10 pt-24 pb-10 md:mb-16 md:pt-32 md:pb-16"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-7 lg:gap-12 px-4 md:px-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-page items-center gap-7 lg:gap-12 px-4 md:px-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h1
               id="home-hero-title"
@@ -46,13 +46,12 @@ export function Home(): React.JSX.Element {
             <p className="mt-4 max-w-[48ch] text-body-lg text-foreground/80">
               {m.home_hero_lead()}
             </p>
-            <div className="mt-6 flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
+            <div className="mt-6 flex flex-col items-center gap-1 sm:flex-row sm:flex-wrap sm:gap-4">
               <a
                 href={'#'.concat(CONTACT_SECTION_ID)}
                 className={buttonVariants({
                   size: 'lg',
-                  className:
-                    'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+                  className: 'hero-action',
                 })}
               >
                 {m.home_hero_cta()} <ArrowRightIcon aria-hidden="true" />
@@ -62,7 +61,8 @@ export function Home(): React.JSX.Element {
                 className={buttonVariants({
                   variant: 'link',
                   size: 'lg',
-                  className: 'text-foreground underline underline-offset-4',
+                  className:
+                    'hero-action px-3 text-foreground underline underline-offset-4',
                 })}
               >
                 {m.home_hero_secondary()}
