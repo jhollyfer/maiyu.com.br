@@ -74,7 +74,14 @@ No guia de cada serviço, conferir a lista vertical na árvore de acessibilidade
 primeira etapa, ↓ move o foco para a segunda. Enter troca o texto. ↑ volta à primeira.
 O link no painel leva a `#contato` sem alterar o que já foi digitado.
 
-Na revisão de 31/12/2026, a API local passou em 38 testes funcionais de contato, sessão e perfil.
+A rodada pastel de 31/12/2026 passou em 319 testes unitários do shared, 1.171 da API e
+1.919 do frontend. As 252 combinações dos seis serviços foram repetidas após a correção
+das setas. A lista ficou vertical nos três idiomas, com controles de 50 px. Os 378 botões
+principais medidos mantiveram 48 px de altura e raio de 4 px. As larguras de teste foram
+320, 360, 390, 430, 768, 1024 e 1440 px. Os testes da API e do navegador cobriram os
+fluxos afetados. As suítes funcional e E2E completas não rodaram.
+
+A API local passou em 38 testes funcionais de contato, sessão e perfil.
 O Chromium passou em 62 testes do projeto. A rodada adicional cobriu 1.218 combinações de
 rota, acesso, idioma, tema e largura, incluindo as guardas e as páginas de erro. O contato
 manteve o texto após falha 503 e resposta vazia, recusou envio duplicado durante a espera

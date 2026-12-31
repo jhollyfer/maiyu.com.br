@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                                         | Progresso | Status       |
 | ---------- | -------------------------------------------------- | --------- | ------------ |
-| 2026-12-31 | Páginas públicas | Composição e acessibilidade | Em revisão |
+| 2026-12-31 | Páginas públicas | Composição e acessibilidade | Verificada localmente |
 
 ## Já feito
 
@@ -19,6 +19,7 @@
 ## Parou em
 
 Rodada de páginas públicas na branch `feat/vitrine-paginas-publicas`, base `f0a90b8`.
+Os commits locais `6b34b5b` e `1e4c989` passaram pela verificação da vitrine, incluindo o teclado do guia. Resultados em `TEST-PLAN.md` §7. Sem publicação nesta rodada.
 A paleta pastel pública e a composição por rota estão em `DESIGN.md` §2 e §12. A área privada conserva a paleta base. O PR #77 da revisão anterior já entrou na main.
 
 Revisão local em `fix/vitrine-acessibilidade` sobre `b5bae4c6`. O carrossel, a navegação,
@@ -36,6 +37,8 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 **Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Depois (branch `refactor/remove-carreiras-blog-faq`): saíram carreiras, diário e perguntas, por ordem do dono (`DECISIONS.md` #22). Home repaginada (grade de serviços, faixa de destaque, projetos em duas colunas; `DECISIONS.md` #23). Portfólio, serviços e contato no mesmo ritmo e a vitrine na linguagem da ClickSoft (`DECISIONS.md` #24; branch `feat/paginas-internas-repaginadas`). Falta a dúvida se `/services/*` e `/contact` ficam.
 
 ## Próximos passos
+
+Antes de um futuro PR, conferir com a coordenação a janela para as suítes funcional e E2E completas e informar no corpo do PR a cobertura executada.
 
 Levar ao padrão a orientação das abas. O componente compartilhado aplica a direção ao estilo, mas não a repassa à raiz. O guia de etapas usa a raiz do Base UI com as peças visuais do kit. Manter o teste das setas ao sincronizar.
 
