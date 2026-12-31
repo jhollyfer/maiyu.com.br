@@ -5,15 +5,18 @@ import type * as React from 'react'
 import { BrandMark } from '#/components/common/brand-mark/brand-mark'
 import { ContactLink } from '#/components/common/contact-link/contact-link'
 import { buttonVariants } from '#/components/ui/button'
+import { Separator } from '#/components/ui/separator'
 import { cn } from '#/lib/cn'
+import { SERVICE_PAGES } from '#/lib/services'
 import { CONTACT, SOCIALS } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
+import { ServiceLink } from './landing/service-link'
 import { FOOTER_NAVIGATION } from './menu'
 import { navLinkVariants } from './nav-link'
 
 /**
- * The footer: a hairline as the top, four columns separated by lines, the credit and a text
+ * The footer: a hairline as the top, a service map, the credit and a text
  * link back to the top. No giant signature and no colored button (`docs/DESIGN.md` §7): the
  * logo and the line of text already sign the page.
  */
@@ -21,17 +24,17 @@ export function Footer({
   mainId,
 }: Readonly<{ mainId: string }>): React.JSX.Element {
   return (
-    <footer data-slot="site-footer" className="relative pt-20">
+    <footer data-slot="site-footer" className="relative pt-10">
       <div className="mx-auto max-w-page px-4 md:px-8">
-        <div className="grid grid-cols-1 border-y border-border md:grid-cols-2 md:gap-x-8 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-border">
-          <div className="border-b border-border py-8 lg:border-b-0 lg:px-8 lg:first:pl-0">
+        <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-8 lg:grid-cols-5 lg:gap-x-0 lg:divide-x lg:divide-border">
+          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5 lg:first:pl-0">
             <BrandMark className="mb-5" />
             <p className="max-w-xs text-body-lg leading-snug text-foreground/85">
               {m.footer_tagline()}
             </p>
           </div>
 
-          <div className="border-b border-border py-8 lg:border-b-0 lg:px-8 lg:first:pl-0">
+          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5 lg:first:pl-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_navigation()}
             </p>
@@ -49,7 +52,25 @@ export function Footer({
             </ul>
           </div>
 
-          <div className="border-b border-border py-8 lg:border-b-0 lg:px-8 lg:first:pl-0">
+          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5">
+            <p className="mb-4 text-small text-muted-foreground">
+              {m.nav_services()}
+            </p>
+            <ul>
+              {SERVICE_PAGES.map((service) => (
+                <li key={service.id}>
+                  <ServiceLink
+                    service={service}
+                    className={navLinkVariants({ tone: 'footer' })}
+                  >
+                    {service.name()}
+                  </ServiceLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5 lg:first:pl-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_social()}
             </p>
@@ -70,7 +91,7 @@ export function Footer({
             </ul>
           </div>
 
-          <div className="py-8 lg:px-8 lg:last:pr-0">
+          <div className="py-8 lg:px-5 lg:last:pr-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_contact()}
             </p>
@@ -106,7 +127,8 @@ export function Footer({
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-4 py-10 md:flex-row md:items-center">
+        <Separator />
+        <div className="flex justify-end py-5">
           <a
             href={'#'.concat(mainId)}
             className={cn(buttonVariants({ variant: 'link' }), 'min-h-11 px-0')}

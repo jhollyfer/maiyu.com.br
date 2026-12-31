@@ -11,7 +11,7 @@
 
 Nos celulares, as duas ações da abertura ocupam a largura disponível. A secundária aparece como link. A partir de 40rem elas dividem a linha quando há espaço. A faixa verde usa o tom da marca sob a parte final do título. O topo mantém o contato visível e o menu reúne serviços e preferências.
 
-A home apresenta duas telas reais sobre o gradiente do tema. Depois vêm o carrossel,
+A home apresenta duas telas reais sobre o gradiente do tema. Depois vêm os atalhos por nome, o carrossel,
 os seis serviços, o projeto em destaque, a grade de projetos, as etapas do trabalho, a apresentação
 da Maiyu e o formulário. O portfólio, os serviços e o contato usam o mesmo tema.
 
@@ -19,6 +19,8 @@ da Maiyu e o formulário. O portfólio, os serviços e o contato usam o mesmo te
 
 O tema segue o design system da Maiyu. O servidor respeita a escolha salva de tema. Sem uma escolha,
 o CSS segue o sistema operacional. Os valores no CSS usam OKLCH.
+
+### Tema base da área privada
 
 | Uso | Dia | Noite |
 | --- | --- | --- |
@@ -28,10 +30,51 @@ o CSS segue o sistema operacional. Os valores no CSS usam OKLCH.
 | Destaque nos títulos | #006f84 | #31e1f7 |
 | Símbolo | #88ff9a sobre #090e16 | #88ff9a sobre #090e16 |
 
-Sobre o céu claro, os títulos usam o ciano mais escuro
-para manter o contraste. Os campos têm contorno reforçado e o vermelho de erro é mais escuro no claro.
-Os cartões de serviço usam menta, rosa, verde e lilás. À noite, cada cartão recebe um fio na cor da
-marca. A seção Quem somos mantém a faixa navy.
+No perfil, os campos mantêm o contorno reforçado e o vermelho de erro mais escuro no tema claro.
+
+### Páginas públicas e entrada
+
+A vitrine usa versões pastel dos matizes da marca. Os tokens `--public-*` ficam em `:root`
+e na variante escura que já responde ao cookie e à preferência do sistema. O seletor de
+`body` aplica os pares do tema enquanto o documento contém o layout público ou a entrada.
+Assim menus, seletores e janelas montados fora da página pelo Base UI recebem a mesma paleta.
+O perfil usa o tema base. O símbolo, a tipografia e a escala de raios continuam iguais.
+
+| Uso | Claro | Escuro |
+| --- | --- | --- |
+| Fundo e cartões | Branco com toque de menta e ciano | Azul acinzentado escuro, cartões mais claros |
+| Títulos e links | Ciano profundo | Ciano pastel |
+| Ação principal | Verde pastel e texto navy | Verde suave e texto navy |
+| Projetos e serviços | Menta, rosa, lilás e verde | Superfícies escuras nos mesmos matizes |
+| Destaque e processo dos serviços | Navy com texto claro | Navy com acentos suaves |
+
+O kit usa `primary` tanto no fundo dos botões quanto no texto dos links. No escopo público,
+os links usam `link` para que o verde pastel não se confunda com o fundo. As ações usam
+`public-highlight` na borda e `accent` sob o ponteiro. O seletor usa `muted` ao passar o
+ponteiro e os campos inválidos usam `destructive` opaco. Isso mantém o contraste onde a
+transparência padrão do kit enfraquecia a borda. Links, botões e abas usam o contorno
+de foco de 3 px em `ring`, com afastamento de 3 px.
+
+Contraste calculado a partir dos tokens em sRGB, antes da conferência no Chromium.
+O campo escuro considera o preenchimento de 30% do kit. A faixa verde cobre 44% do
+fundo no trecho marcado. O cálculo usa o tom verde na base do gradiente.
+
+| Par | Claro | Escuro |
+| --- | ---: | ---: |
+| Texto sobre fundo | 18,38:1 | 17,04:1 |
+| Texto da ação principal | 14,07:1 | 13,69:1 |
+| Texto da ação sob o ponteiro | 12,74:1 | 12,47:1 |
+| Título sobre a faixa verde | 6,77:1 | 6,85:1 |
+| Texto sobre a faixa navy | 12,93:1 | 14,23:1 |
+| Erro sobre cartão | 5,84:1 | 9,13:1 |
+| Borda sobre preenchimento do campo | 5,30:1 | 3,68:1 |
+| Borda do seletor sob o ponteiro | 4,64:1 | 5,56:1 |
+| Foco opaco sobre as superfícies claras ou tingidas, menor razão | 9,21:1 | 10,25:1 |
+
+O teste da paleta pública usa `ThemePalette` do kit. As [cores em pares](https://ui.shadcn.com/docs/theming.md)
+(`_doc-lib/shadcn.md#docs/theming`), a [variante de tema](https://tailwindcss.com/docs/dark-mode)
+(`_doc-lib/tailwindcss.md#dark-mode`) e os [tokens de tema](https://tailwindcss.com/docs/theme)
+(`_doc-lib/tailwindcss.md#theme`) mantêm os componentes compartilhados intactos.
 
 ## 3. Tipografia
 
@@ -69,8 +112,7 @@ acima dos títulos de seção. Valores que se alinham nas etapas usam números t
 
 ## 5. Elevação e camadas
 
-O cabeçalho permanece transparente no topo. Depois de 24 px de rolagem ganha superfície,
-borda e sombra. A janela de ampliação contém a rolagem da imagem.
+O cabeçalho flutua sobre uma superfície com o raio padrão de `Card`. Depois de 24 px de rolagem, a borda e a sombra ficam mais fortes. A janela de ampliação contém a rolagem da imagem.
 
 ## 6. Formas
 
@@ -87,11 +129,11 @@ Vêm de `components/ui/` (shadcn sobre Base UI, mantido no padrão) e do kit `co
 | Componente                        | Variantes usadas                           | Regra                                                                                                                            |
 | --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `Link` com `buttonVariants()`     | primário (tinta) e `link` (texto com seta) | link com cara de botão é `<Link className={buttonVariants(...)}>`, nunca `Button render={<Link />}` (#440); um primário por área |
-| `PageHero`                        | por página                                 | abre cada página interna                                                                                                         |
+| `PageHero`                        | por página                                 | abre a home e as páginas internas                                                                                                |
 | `Field`, `Input`, `Textarea`      | padrão, com erro                           | rótulo visível; erro abaixo, ligado por `aria-describedby` via `invalidProps` e `FieldError`                                     |
 | `NotFoundPage`                    | 404 e 500                                  | compound, em `components/common/`                                                                                                |
 | `ThemeToggle`, `LocaleSwitcher` |                                            | trocam tema e idioma                                                                                                             |
-| Badge                             | `ghost` no estado do projeto; `neutral`    | texto em caixa-alta pequena com um ponto quadrado; tecnologia e tempo de leitura são texto corrido, não chip                     |
+| Badge                             | `secondary` e `outline`                    | contexto na abertura e tecnologias no projeto em destaque                                                                        |
 
 Estados de todo controle: default, hover, focus-visible, active, disabled, error.
 
@@ -212,12 +254,34 @@ que for detectável vira regra de lint no kit.
 | Linha com fio de 1 px que organiza a lista                            | Fio decorativo, faixa de ornamento, grão                          |
 | App sem dado completo fora da lista pública                           | Contador, depoimento, logo ou cliente inventado                   |
 | Seção que ocupa a largura (título à esquerda, conteúdo no resto)      | Três colunas simétricas com ícone, seção de "valores", lado vazio |
-| Estado e tecnologia como texto                                        | Chip, pílula, ícone em círculo ou quadrado, emoji                 |
+| Estado como texto e tecnologias do destaque em Badge                  | Estado indicado só por cor                                        |
 | Gradiente do céu na abertura                                               | Sombras decorativas em todas as seções                |
 | Foto real com crédito, ou nenhuma                                     | Banco de imagem, foto de pessoa sem consentimento                 |
 | Grafismo indígena só com autoria e consentimento                      | Grafismo indígena como enfeite                                    |
 
 ## 12. Referências
+
+### Páginas públicas e referências de composição
+
+Modelos da seção 15 da análise de 31/12/2026. As capturas de referência de 390 e 1440 px orientam a estrutura. Textos, telas e fotos vêm do acervo da Maiyu.
+
+| Destino | Modelo | Aplicação |
+| --- | --- | --- |
+| `/` | Home da ClickSoft e da AbacatePay, Sobre | Abertura, atalhos, carrossel, grade numerada, destaque, casos, processo, apresentação da equipe e formulário |
+| `/portfolio` | Cases da ClickSoft | Projetos por tarefa, telas ampliáveis, capas alternadas e convite final centralizado |
+| `/services/custom-systems`, `/services/mvp`, `/services/apps`, `/services/hosting` | Recurso ou produto, como Sistemas e Apps | Tela real, problema, oferta, exemplo, guia por etapa, processo e contato com serviço selecionado |
+| `/services/integrations`, `/services/ai` | Recurso ou produto, como Agentes de IA | O exemplo do LowCodeJS ocupa o espaço da imagem na abertura. O resumo tem duas colunas |
+| `/contact` | Contato da ClickSoft | Foto de Benjamin Constant, formulário antes dos canais na ordem de leitura |
+| `/sign-in` | Entrar da AbacatePay | Coluna de marca no desktop e formulário do kit em todas as larguras |
+| `/$` e serviço inválido | Erro | 404 com retorno ao início. As guardas do perfil continuam na área privada |
+
+O rodapé reúne navegação, os seis serviços e canais. O contato encerra a home e os serviços com o próprio envio. A faixa usa os nomes dos sistemas como atalhos fixos. A decisão 22 retirou o blog, a página de perguntas e as seções de perguntas da home e dos serviços. As decisões 23 e 24 preservam os casos reais e excluem logos de clientes, depoimentos e matérias sem fonte.
+
+- [Abas por etapa](https://ui.shadcn.com/docs/components/base/tabs.md) (`_doc-lib/shadcn.md#tabs`) e [grupo de serviços expansível no menu móvel](https://base-ui.com/react/components/accordion.md) (`_doc-lib/base-ui.md#react/components/accordion`).
+- [Menu](https://ui.shadcn.com/docs/components/base/navigation-menu.md) (`_doc-lib/shadcn.md#navigation-menu`), [área de rolagem](https://base-ui.com/react/components/scroll-area.md) (`_doc-lib/base-ui.md#react/components/scroll-area`) e [painel móvel](https://ui.shadcn.com/docs/components/base/sheet.md) (`_doc-lib/shadcn.md#sheet`).
+- [Identificadores](https://ui.shadcn.com/docs/components/base/badge.md) (`_doc-lib/shadcn.md#badge`) para a origem e as tecnologias do destaque.
+
+### Revisão anterior
 
 A revisão de dezembro de 2026 aplicou a grade, as ações e o foco da Maiyu v4. Nos casos interativos, o texto e a captura ficam lado a lado desde 768 px. A vitrine manteve a apresentação factual da decisão 20, a grade da 23
 e a composição da 24, com os raios revisados na main. No contato, a troca do fundo lilás

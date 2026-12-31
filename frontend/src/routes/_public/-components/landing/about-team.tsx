@@ -1,6 +1,9 @@
 import type * as React from 'react'
 
+import { Card } from '#/components/ui/card'
 import { m } from '#/paraglide/messages'
+
+import { Photo } from '../photo'
 
 /**
  * "Quem somos": who the company is, in the owner's words ("liderada por pessoas da região; equipe
@@ -12,20 +15,26 @@ export function AboutTeam(): React.JSX.Element {
     <section
       data-slot="home-about"
       aria-labelledby="home-about-title"
-      className="rails bg-navy text-on-navy py-section"
+      className="mx-auto max-w-page px-4 pt-6 pb-section md:px-8"
     >
-      <div className="mx-auto grid max-w-page gap-10 px-4 md:px-8 lg:grid-cols-12">
-        <h2
-          id="home-about-title"
-          className="section-title text-h2 font-extrabold lg:col-span-4"
-        >
-          {m.home_about_title()}
-        </h2>
-        <div className="lg:col-span-8">
+      <Card className="grid items-center gap-7 bg-tint-green p-5 text-base md:grid-cols-2 md:p-8 lg:gap-14 lg:p-12">
+        <Photo
+          name="river"
+          ratio={4 / 3}
+          sizes="(min-width: 768px) 48vw, 100vw"
+          className="min-w-0"
+        />
+        <div>
+          <h2
+            id="home-about-title"
+            className="section-title text-h2 font-extrabold mb-5"
+          >
+            {m.home_about_title()}
+          </h2>
           <p className="max-w-[65ch] text-body-lg">{m.home_about_p1()}</p>
           <p className="mt-4 max-w-[65ch]">{m.home_about_p2()}</p>
         </div>
-      </div>
+      </Card>
     </section>
   )
 }

@@ -4,15 +4,18 @@ import type * as React from 'react'
 
 import { Picture } from '#/components/common/picture/picture'
 import { buttonVariants } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
 import { cn } from '#/lib/cn'
 import { localized } from '#/lib/i18n'
 import { projects, otherProjects } from '#/lib/projects'
 import type { Project } from '#/lib/projects'
-import { SERVICES } from '#/lib/services'
 import { m } from '#/paraglide/messages'
 
 import { ClosingCta } from '../../-components/landing/closing-cta'
-import { HeroScreens } from '../../-components/landing/hero-screens'
+import {
+  HeroScreens,
+  HERO_SCREENS,
+} from '../../-components/landing/hero-screens'
 import { ProjectCases } from '../../-components/landing/project-cases'
 import { PageHero } from '../../-components/page-hero'
 import { ProjectStatusBadge } from '../../-components/project-status'
@@ -24,12 +27,6 @@ const SPAN = [
   ['md:col-span-7', 'md:col-span-5'],
   ['md:col-span-5', 'md:col-span-7'],
 ] as const
-
-const HERO_SCREENS = SERVICES.flatMap((service) => {
-  if (service.screen?.device === 'desktop') return [service.screen]
-
-  return []
-}).slice(0, 2)
 
 /** The panel colour behind each card's screenshot; they rotate so the grid has rhythm. */
 const PANEL = ['bg-tint-mint', 'bg-tint-peach', 'bg-tint-lime'] as const
@@ -47,7 +44,7 @@ function ProjectCard({
 
   return (
     <li data-slot="project-card" className={cn('flex flex-col', span)}>
-      <div className={cn('overflow-hidden ', panel)}>
+      <Card className={cn('p-4 sm:p-6', panel)}>
         <Picture
           src={project.image}
           alt={m.home_project_shot_alt({ name: project.title })}
@@ -55,9 +52,9 @@ function ProjectCard({
           height={927}
           placement="fold"
           style={{ objectPosition: project.focus }}
-          className="aspect-[1863/927] size-full object-cover md:aspect-[4/3]"
+          className="aspect-[1863/927] w-full object-cover shadow-header md:aspect-[4/3]"
         />
-      </div>
+      </Card>
       <h3 className="mt-5 text-h4 font-bold">{project.title}</h3>
       <p className="text-small text-muted-foreground">
         {localized(project.client)} · {project.year}
@@ -71,7 +68,10 @@ function ProjectCard({
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-flex min-h-11 items-center gap-1 self-start font-semibold text-foreground hover:underline underline-offset-4"
+        className={buttonVariants({
+          variant: 'link',
+          className: 'mt-3 min-h-11 self-start px-0 font-semibold',
+        })}
       >
         {m.home_project_link()}
         <ArrowRightIcon aria-hidden="true" />
@@ -84,7 +84,7 @@ function ProjectCard({
 }
 
 /**
- * The portfolio, in the shape of ClickSoft's cases: the cover with the screens leaving the panel,
+ * The portfolio, in the shape of ClickSoft's cases: the cover with the paired screens,
  * the heading with the count, and the systems in rows that alternate a wide and a narrow card.
  * Each one leads to its live site, in another tab: what proves the work is the product running.
  */
@@ -109,7 +109,11 @@ export function Portfolio(): React.JSX.Element {
           </Link>
           <a
             href={'#'.concat(PROJECTS_ID)}
-            className="hero-action inline-flex items-center justify-center underline underline-offset-4 hover:text-primary"
+            className={buttonVariants({
+              variant: 'link',
+              size: 'lg',
+              className: 'hero-action underline',
+            })}
           >
             {m.home_hero_secondary()}
           </a>

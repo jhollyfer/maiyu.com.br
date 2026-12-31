@@ -56,8 +56,7 @@ const CHANNELS: ReadonlyArray<Channel> = [
 ]
 
 /**
- * Contact: the channels in a ruled list, the form beside it (`DECISIONS.md` #17, revised by the
- * owner) and the city below.
+ * The city introduces the page. The form comes before the direct channels on narrow screens.
  *
  * The channels come from `CONTACT`, in `lib/site.ts`, and are not written here: the footer
  * and the root JSON-LD show the same data, and three copies of the phone number
@@ -70,6 +69,15 @@ export function Contact(): React.JSX.Element {
         eyebrow={m.contact_eyebrow()}
         title={m.contact_page_title()}
         lead={m.contact_page_description()}
+        aside={
+          <Photo
+            name="town"
+            ratio={4 / 3}
+            sizes="(min-width: 1024px) 540px, 100vw"
+            priority
+            className="min-w-0 lg:col-span-6"
+          />
+        }
       >
         <a
           href="#contato"
@@ -89,8 +97,22 @@ export function Contact(): React.JSX.Element {
         </ul>
       </PageHero>
 
-      <section data-slot="contact-body" className="py-12 md:py-20">
+      <section data-slot="contact-body" className="bg-tint-mist py-section">
         <div className="mx-auto grid max-w-page grid-cols-1 gap-8 px-4 md:px-8 lg:grid-cols-12">
+          <Card
+            id="contato"
+            tabIndex={-1}
+            className="min-w-0 scroll-mt-24 gap-0 p-4 text-body md:p-10 lg:col-span-7 lg:self-start"
+          >
+            <h2 className="section-title text-h2 font-extrabold">
+              {m.contact_form_title()}
+            </h2>
+            <p className="mt-3 mb-8 max-w-[60ch] text-muted-foreground">
+              {m.contact_form_lead()}
+            </p>
+            <ContactForm />
+          </Card>
+
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:col-span-5 lg:self-start">
             {CHANNELS.map((channel, index) => (
               <li key={index} className="min-w-0">
@@ -108,7 +130,11 @@ export function Contact(): React.JSX.Element {
                         {line.href && (
                           <a
                             href={line.href}
-                            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary"
+                            className={buttonVariants({
+                              variant: 'link',
+                              className:
+                                'h-auto min-h-11 px-0 text-base whitespace-normal underline [overflow-wrap:anywhere]',
+                            })}
                           >
                             {line.text}
                           </a>
@@ -121,30 +147,6 @@ export function Contact(): React.JSX.Element {
               </li>
             ))}
           </ul>
-
-          <Card
-            id="contato"
-            tabIndex={-1}
-            className="min-w-0 scroll-mt-24 gap-0 p-4 text-body md:p-10 lg:col-span-7"
-          >
-            <h2 className="section-title text-h2 font-extrabold">
-              {m.contact_form_title()}
-            </h2>
-            <p className="mt-3 mb-8 max-w-[60ch] text-muted-foreground">
-              {m.contact_form_lead()}
-            </p>
-            <ContactForm />
-          </Card>
-        </div>
-      </section>
-
-      <section className="pb-24 md:pb-32">
-        <div className="mx-auto max-w-page px-4 md:px-8">
-          <Photo
-            name="town"
-            ratio={21 / 9}
-            sizes="(min-width: 1280px) 1216px, 100vw"
-          />
         </div>
       </section>
     </>

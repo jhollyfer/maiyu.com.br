@@ -28,6 +28,7 @@ describe('the public layout', () => {
     const skip = screen.getByRole('link', { name: m.a11y_skip_to_content() })
     const main = screen.getByRole('main')
 
+    expect(main.closest('[data-slot="public-site"]')).not.toBeNull()
     expect(skip.getAttribute('href')).toBe('#'.concat(main.id))
     expect(main.getAttribute('tabindex')).toBe('-1')
     expect(skip.classList.contains('focus:not-sr-only')).toBe(true)

@@ -2,6 +2,7 @@ import type * as React from 'react'
 
 import { Picture } from '#/components/common/picture/picture'
 import { AspectRatio } from '#/components/ui/aspect-ratio'
+import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { localized } from '#/lib/i18n'
 import { featuredProject, otherProjects } from '#/lib/projects'
@@ -46,7 +47,10 @@ function ProjectCard({ project }: { project: Project }): React.JSX.Element {
           href={project.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-11 items-center self-start px-6 font-semibold text-foreground hover:underline underline-offset-4"
+          className={buttonVariants({
+            variant: 'link',
+            className: 'mt-3 min-h-11 self-start px-6 font-semibold',
+          })}
         >
           {m.home_project_link()}
           <span className="sr-only">
