@@ -22,9 +22,9 @@ export function FeaturedProject(): React.JSX.Element {
       data-slot="home-featured"
       id={project.slug}
       aria-labelledby="home-featured-title"
-      className="scroll-mt-24 bg-surface py-24 md:py-32"
+      className="scroll-mt-24 bg-surface py-section"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-12 lg:gap-16">
+      <div className="mx-auto grid max-w-page items-center gap-10 px-4 md:px-8 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <p className="text-small font-bold tracking-wide text-foreground uppercase">
             {m.home_featured_eyebrow()}
@@ -41,16 +41,9 @@ export function FeaturedProject(): React.JSX.Element {
           <p className="mt-4 text-small text-foreground/70">
             {localized(project.client)} · {project.year}
           </p>
-          <ul className="mt-5 flex flex-wrap gap-2">
-            {project.tech.map((tech) => (
-              <li
-                key={tech}
-                className="rounded-lg border border-foreground/25 px-3 py-1 text-small"
-              >
-                {tech}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-5 text-small text-muted-foreground">
+            {project.tech.join(' · ')}
+          </p>
           <ProjectStatusBadge
             status={project.status}
             className="mt-5 block text-foreground/70"
@@ -59,7 +52,7 @@ export function FeaturedProject(): React.JSX.Element {
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(buttonVariants({ size: 'lg' }), 'mt-8')}
+            className={cn(buttonVariants({ size: 'lg' }), 'hero-action mt-8')}
           >
             {m.home_project_link()}
             <span className="sr-only">
@@ -75,7 +68,7 @@ export function FeaturedProject(): React.JSX.Element {
             height={927}
             placement="fold"
             style={{ objectPosition: project.focus }}
-            className="aspect-[1863/927] w-full rounded-photo object-cover"
+            className="aspect-[1863/927] w-full object-cover"
           />
         </div>
       </div>

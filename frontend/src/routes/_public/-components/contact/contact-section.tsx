@@ -3,6 +3,7 @@ import type * as React from 'react'
 
 import { ContactLink } from '#/components/common/contact-link/contact-link'
 import { buttonVariants } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
 import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 import type { ContactProjectType } from '@maiyu/shared'
@@ -28,9 +29,9 @@ export function ContactSection({
       id={CONTACT_SECTION_ID}
       data-slot="contact-section"
       aria-labelledby="contact-section-title"
-      className="scroll-mt-24 bg-tint-mist py-14 md:py-24"
+      className="scroll-mt-24 bg-tint-mist py-section"
     >
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 md:px-8 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-page gap-12 px-4 md:px-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2
             id="contact-section-title"
@@ -46,20 +47,29 @@ export function ContactSection({
               href={CALL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ variant: 'outline', size: 'lg' })}
+              className={buttonVariants({
+                variant: 'outline',
+                size: 'lg',
+                className: 'hero-action',
+              })}
             >
               <WhatsappLogoIcon aria-hidden="true" />
               {m.contact_form_whatsapp()}
               <span className="sr-only">{m.home_new_tab()}</span>
             </a>
-            <ContactLink kind="email" value={CONTACT.email} variant="link">
+            <ContactLink
+              kind="email"
+              value={CONTACT.email}
+              variant="link"
+              className="min-h-11 w-full px-0 sm:w-auto"
+            >
               {CONTACT.email}
             </ContactLink>
           </div>
         </div>
-        <div className="rounded-panel bg-card p-4 md:p-10 lg:col-span-8">
+        <Card className="min-w-0 p-4 text-body md:p-10 lg:col-span-8">
           <ContactForm projectType={projectType} />
-        </div>
+        </Card>
       </div>
     </section>
   )

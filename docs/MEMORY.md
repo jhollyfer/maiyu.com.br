@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                                         | Progresso | Status       |
 | ---------- | -------------------------------------------------- | --------- | ------------ |
-| 2026-11-30 | LP de serviços, PR 2 (as cinco páginas de serviço) | PR 2 de 2 | Em andamento |
+| 2026-12-31 | Vitrine, entrada e perfil | Seis serviços | Verificação local concluída |
 
 ## Já feito
 
@@ -17,6 +17,10 @@
 - Copy pt-BR, en e es do novo posicionamento e `areaServed` do JSON-LD (Brasil, Peru, Colômbia).
 
 ## Parou em
+
+Revisão local em `fix/vitrine-acessibilidade` sobre `b5bae4c6`. O carrossel, a navegação,
+os campos e o retorno do contato foram revisados sem alterar o kit. A API de teste usou
+banco descartável. O resultado local não confirma a configuração do tenant em produção.
 
 A vitrine responsiva foi ajustada nas páginas públicas. O tema define também as dimensões de toque nos formulários de entrada e perfil.
 
@@ -30,7 +34,7 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 
 ## Próximos passos
 
-Revisar a branch de responsividade e validar a sessão com o backend do site antes da publicação.
+Validar teclado virtual e área segura em aparelhos físicos. Conferir a revisão publicada e os canais de contato sem enviar dados de teste em produção.
 
 - Revisar a vitrine e resolver no upstream a incompatibilidade do manifesto com `painel` ligado e `table` desligado antes do próximo sync.
 

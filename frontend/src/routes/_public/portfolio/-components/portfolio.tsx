@@ -47,7 +47,7 @@ function ProjectCard({
 
   return (
     <li data-slot="project-card" className={cn('flex flex-col', span)}>
-      <div className={cn('overflow-hidden rounded-panel', panel)}>
+      <div className={cn('overflow-hidden ', panel)}>
         <Picture
           src={project.image}
           alt={m.home_project_shot_alt({ name: project.title })}
@@ -102,15 +102,14 @@ export function Portfolio(): React.JSX.Element {
             to="/contact"
             className={buttonVariants({
               size: 'lg',
-              className:
-                'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+              className: 'hero-action',
             })}
           >
             {m.home_hero_cta()} <ArrowRightIcon aria-hidden="true" />
           </Link>
           <a
             href={'#'.concat(PROJECTS_ID)}
-            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary"
+            className="hero-action inline-flex items-center justify-center underline underline-offset-4 hover:text-primary"
           >
             {m.home_hero_secondary()}
           </a>
@@ -123,7 +122,7 @@ export function Portfolio(): React.JSX.Element {
         aria-labelledby="portfolio-projects-title"
         className="scroll-mt-24 py-12 md:py-20"
       >
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
+        <div className="mx-auto max-w-page px-4 md:px-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               id="portfolio-projects-title"

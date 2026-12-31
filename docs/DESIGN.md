@@ -9,7 +9,7 @@
 
 ## 1. Visão geral
 
-Nos celulares, a ação principal ocupa a largura disponível e a secundária aparece como link. A partir de 40rem elas dividem a linha quando há espaço. A faixa verde usa o tom da marca sob a parte final do título. O topo mantém o contato visível e o menu reúne serviços e preferências.
+Nos celulares, as duas ações da abertura ocupam a largura disponível. A secundária aparece como link. A partir de 40rem elas dividem a linha quando há espaço. A faixa verde usa o tom da marca sob a parte final do título. O topo mantém o contato visível e o menu reúne serviços e preferências.
 
 A home apresenta duas telas reais sobre o gradiente do tema. Depois vêm o carrossel,
 os seis serviços, o projeto em destaque, a grade de projetos, as etapas do trabalho, a apresentação
@@ -25,10 +25,10 @@ o CSS segue o sistema operacional. Os valores no CSS usam OKLCH.
 | Fundo e superfície | #fafafa e #ffffff | #080c14 e #0f1520 |
 | Texto | #01111b | #e8f6ff |
 | Ação principal | navy com verde | verde com navy |
-| Destaque nos títulos | #007f94 | #31e1f7 |
+| Destaque nos títulos | #006f84 | #31e1f7 |
 | Símbolo | #88ff9a sobre #090e16 | #88ff9a sobre #090e16 |
 
-O ciano original #0bafc7 fica em detalhes. Sobre o céu claro, os títulos usam o ciano mais escuro
+Sobre o céu claro, os títulos usam o ciano mais escuro
 para manter o contraste. Os campos têm contorno reforçado e o vermelho de erro é mais escuro no claro.
 Os cartões de serviço usam menta, rosa, verde e lilás. À noite, cada cartão recebe um fio na cor da
 marca. A seção Quem somos mantém a faixa navy.
@@ -38,30 +38,8 @@ marca. A seção Quem somos mantém a faixa navy.
 Raleway Variable local para texto e títulos, com peso 800 nos dois primeiros níveis e 700 nos demais.
 Michroma em caixa alta com espaçamento de 0,08 em identifica a Maiyu. Geist Mono aparece na numeração.
 
-| Papel (onde e por quê)                                                   |
-| -------------------------- | --------- | --------- | ------------------------------------------------------------------------ |
-| `background`               | `#f6f2ea` | `#07120e` | fundo da página: papel de fibra no claro, mata à noite no escuro         |
-| `foreground`               | `#01111b` | `#e8f6ff` | tinta, texto principal                                                   |
-| `primary`                  | `#01111b` | `#f1ece2` | a ação principal: botão de tinta, no máximo um por área                  |
-| `secondary`, `muted`       | `#ede6d8` | `#14241e` | superfície quieta, o mesmo tom de papel (os `--tint-*` apontam para ele) |
-| `accent`                   | `#ece6d8` | `#1b2a24` | só o fundo de hover do `ui/`                                             |
-| `card`                     | `#fffdf8` | `#0e1a15` | superfície elevada, com borda fina                                       |
-| `muted-foreground`         | `#4a3f36` | `#a6b5aa` | texto de apoio                                                           |
-| **`highlight` (o acento)** | `#b5402a` | `#e0704f` | **urucum**: o único acento; `--highlight-bar` é o mesmo valor            |
-| `destructive`              | `#d6336c` | `#fb80c1` | erro e ação que apaga                                                    |
-
-Verde `#88ff9a`, ciano, azul, lilás e rosa da marca **saem da interface**: ficam só no logotipo. O faixa
-escura (`navy` `#01111b`) é a única superfície escura do tema claro, e leva o texto `on-navy` `#e8f6ff`.
-Contraste mínimo de 4.5:1 no texto corrido e de 3:1 nos controles, nos dois temas (axe sem serious nem critical).
-
-## 3. Tipografia
-
-**Regra:** uma família sans neutra para tudo (título, texto, controle), mais a mono para número e código.
-Hierarquia por tamanho e peso (600 nos títulos), sem itálico de efeito e sem segunda família. Escala fluida em
-`clamp`, com nomes próprios (`--text-*`) para não alterar o tamanho dos componentes do `ui/`.
-
-**Valores do Maiyu:** pilha do sistema (`system-ui`, sem webfont, nada para baixar), Michroma só no wordmark
-MAIYU e Geist Mono. `--font-display` e `--font-serif` apontam para a mesma sans.
+A composição base-nova usa ícones Phosphor. A escala fluida mantém os títulos de página
+acima dos títulos de seção. Valores que se alinham nas etapas usam números tabulares.
 
 | Papel      | Token                                          | Tamanho                     | Onde                                                         |
 | ---------- | ---------------------------------------------- | --------------------------- | ------------------------------------------------------------ |
@@ -91,17 +69,20 @@ MAIYU e Geist Mono. `--font-display` e `--font-serif` apontam para a mesma sans.
 
 ## 5. Elevação e camadas
 
-A barra de navegação ganha uma superfície translúcida e sombra ao rolar. O botão de contato
-usa a sombra verde da marca. As capturas dos projetos têm borda fina.
+O cabeçalho permanece transparente no topo. Depois de 24 px de rolagem ganha superfície,
+borda e sombra. A janela de ampliação contém a rolagem da imagem.
 
 ## 6. Formas
 
-Os campos seguem o raio base de 4 px do kit. A vitrine usa 16 px para capturas e 28 px para
-painéis e cartões de serviço. As ações principais são pílulas de 48 px de altura.
+A revisão de raio em `d345376`, incorporada por `b5bae4c6`, substitui as medidas da decisão 24.
+A base de 0,25rem dá 4 px a `rounded-lg` e 5,6 px a `rounded-xl` com raiz de 16 px.
+Botões grandes têm 48 px de altura e raio `lg`. Os painéis de serviço, projeto e contato usam o raio do `Card`.
+As telas não sobrescrevem a escala dos componentes. A largura máxima da vitrine é `max-w-page` (80rem).
+O espaçamento vertical das seções principais varia entre 56 e 88 px.
 
 ## 7. Componentes
 
-Vêm de `components/ui/` (shadcn sobre Base UI; editável só com a linha `// casa:` e o motivo em inglês) e do kit `components/common/`.
+Vêm de `components/ui/` (shadcn sobre Base UI, mantido no padrão) e do kit `components/common/`.
 
 | Componente                        | Variantes usadas                           | Regra                                                                                                                            |
 | --------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,7 +90,7 @@ Vêm de `components/ui/` (shadcn sobre Base UI; editável só com a linha `// ca
 | `PageHero`                        | por página                                 | abre cada página interna                                                                                                         |
 | `Field`, `Input`, `Textarea`      | padrão, com erro                           | rótulo visível; erro abaixo, ligado por `aria-describedby` via `invalidProps` e `FieldError`                                     |
 | `NotFoundPage`                    | 404 e 500                                  | compound, em `components/common/`                                                                                                |
-| `ThemeToggle`, `LanguageSwitcher` |                                            | trocam tema e idioma                                                                                                             |
+| `ThemeToggle`, `LocaleSwitcher` |                                            | trocam tema e idioma                                                                                                             |
 | Badge                             | `ghost` no estado do projeto; `neutral`    | texto em caixa-alta pequena com um ponto quadrado; tecnologia e tempo de leitura são texto corrido, não chip                     |
 
 Estados de todo controle: default, hover, focus-visible, active, disabled, error.
@@ -120,7 +101,7 @@ O registry inteiro fica instalado (`_standards/frontend.md` §6, `DECISIONS.md` 
 
 | Componente         | Decisão       | Onde se usa ou por quê                                                                                                                                 |
 | ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `accordion`        | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
+| `accordion` | já usado | Detalhes dos projetos |
 | `alert-dialog`     | já usado      | `common/form-shell/form-shell-leave-guard.tsx`, `common/confirm-dialog/confirm-dialog-header.tsx`, `common/confirm-dialog/confirm-dialog.tsx` e mais 1 |
 | `alert`            | já usado      | `_public/-components/channels-notice.tsx`                                                                                                              |
 | `aspect-ratio`     | já usado      | `_public/-components/photo.tsx`, `_public/portfolio/-components/portfolio.tsx`                                                                         |
@@ -133,7 +114,7 @@ O registry inteiro fica instalado (`_standards/frontend.md` §6, `DECISIONS.md` 
 | `button`           | já usado      | `common/sheet-on-demand/sheet-on-demand.tsx`, `common/row-actions/row-actions.tsx`, `common/image-field/image-field-actions.tsx` e mais 18             |
 | `calendar`         | já usado      | `common/date-picker/date-picker.tsx`                                                                                                                   |
 | `card`             | já usado      | `common/form-shell/form-shell-content.tsx`                                                                                                             |
-| `carousel`         | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
+| `carousel` | já usado | Sistemas na home |
 | `chart`            | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
 | `checkbox`         | já usado      | `common/field/field-checkbox.tsx`                                                                                                                      |
 | `code-block`       | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
@@ -141,7 +122,7 @@ O registry inteiro fica instalado (`_standards/frontend.md` §6, `DECISIONS.md` 
 | `combobox`         | já usado      | `common/option-combobox/option-combobox.tsx`                                                                                                           |
 | `command`          | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
 | `context-menu`     | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
-| `dialog`           | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
+| `dialog` | já usado | Ampliação das telas reais |
 | `direction`        | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
 | `drawer`           | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
 | `dropdown-menu`    | já usado      | `common/row-actions/row-actions.tsx`, `common/row-actions/row-actions-items.tsx`, `common/theme/theme-toggle.tsx`                                      |
@@ -177,7 +158,7 @@ O registry inteiro fica instalado (`_standards/frontend.md` §6, `DECISIONS.md` 
 | `spinner`          | já usado      | `common/image-field/image-field-actions.tsx`, `common/route-status/route-pending.tsx`, `common/multi-file-upload/multi-file-upload-list.tsx` e mais 2  |
 | `switch`           | já usado      | `common/field/field-switch.tsx`, `common/filters/filter-toggle.tsx`                                                                                    |
 | `table`            | já usado      | `common/platform-overview/platform-overview.tsx`                                                                                                       |
-| `tabs`             | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
+| `tabs` | já usado | Tarefas de cada projeto |
 | `textarea`         | já usado      | `common/field/field-textarea.tsx`                                                                                                                      |
 | `toast`            | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
 | `toggle-group`     | já usado      | `common/filters/filter-segmented.tsx`, `common/filters/filter-chip-grid.tsx`                                                                           |
@@ -185,7 +166,9 @@ O registry inteiro fica instalado (`_standards/frontend.md` §6, `DECISIONS.md` 
 | `tooltip`          | já usado      | `common/filters/filter-chip-grid.tsx`, `__root.tsx`                                                                                                    |
 | `trace`            | não se aplica | nenhuma tela do site precisa dele hoje; fica instalado pelo registry inteiro (`frontend.md` §6, #299) e entra quando uma tela pedir                    |
 
-O toque de 44 px no celular vem do `ui/` (`max-sm:min-h-11`, `max-sm:min-w-11` nos tamanhos de ícone; `max-sm:text-base` nos campos de digitação), sem altura nem largura de controle ajustada na tela (`frontend.md` §10.2, #461).
+O tema dimensiona os campos e os grupos com borda. Nos formulários de contato, entrada e perfil,
+os controles têm ao menos 44 px de altura, o texto de digitação tem pelo menos 16 px e o envio
+tem pelo menos 48 px. Os componentes compartilhados continuam com as variantes do kit.
 
 ## 8. Estados de tela
 
@@ -194,21 +177,21 @@ O toque de 44 px no celular vem do `ui/` (`max-sm:min-h-11`, `max-sm:min-w-11` n
 | Carregando | as rotas são `.lazy` com SSR; a primeira pintura já vem renderizada            |
 | Vazio      | não se aplica: as listas são fixas no código                                   |
 | Erro       | `NotFoundPage` com código 500, "Tentar de novo" e "Voltar ao início"           |
-| Sucesso    | toast curto (sonner) com `id` fixo, para dois envios seguidos trocarem o aviso |
+| Sucesso    | no contato, o recibo substitui o formulário e recebe o foco |
+
+No contato, a superfície `card` mantém o contraste dos erros e contornos. A região sinaliza
+o envio com `aria-busy`. Se a API falhar, a mensagem aparece junto da ação e os campos mantêm os dados.
 
 ## 9. Movimento
 
-**Regra:** movimento discreto e com função (revelar em ordem de leitura), nunca decoração que roda sozinha.
-
-- Animação é CSS: `REVEAL` e `STAGGER` de `reveal.ts`, com `motion-reduce:` em tudo. Curva `--ease-out-expo`.
-- Sem marquee, sem rolagem automática, sem brilho que pulsa. O traço que se desenha e o pulso das cenas da seção "visão" param com `prefers-reduced-motion`.
-- Anima `transform` e `opacity`; nunca `transition: all`.
-- `prefers-reduced-motion` tira deslocamento e mantém opacidade. `vitrine-contract.test.ts` cobra.
+O carrossel só se move por ação do visitante. A preferência por movimento reduzido zera
+a duração da troca de slide, desativa a rolagem suave e remove a transição do menu superior.
+A abertura do site não tem animação de entrada.
 
 ## 10. Acessibilidade
 
 - Meta: WCAG 2.1 AA.
-- Foco visível em todo interativo; ordem de foco igual à visual.
+- Foco visível de 3 px em links e controles. A ordem de foco segue a leitura e o rodapé reserva a área segura.
 - Ícones: `@phosphor-icons/react`, uma família; botão só de ícone tem `aria-label` por chave i18n.
 - Imagem com sentido tem `alt` que diz a informação; decorativa `alt=""`.
 - Campo de formulário liga erro e campo por `aria-describedby`.
@@ -235,6 +218,18 @@ que for detectável vira regra de lint no kit.
 | Grafismo indígena só com autoria e consentimento                      | Grafismo indígena como enfeite                                    |
 
 ## 12. Referências
+
+A revisão de dezembro de 2026 aplicou a grade, as ações e o foco da Maiyu v4. Nos casos interativos, o texto e a captura ficam lado a lado desde 768 px. A vitrine manteve a apresentação factual da decisão 20, a grade da 23
+e a composição da 24, com os raios revisados na main. No contato, a troca do fundo lilás
+por `card` elevou o contraste do erro de 3,37 para 4,88 e o da borda de 2,56 para 3,71
+no tema claro. No escuro, os valores sobre `card` são 7,80 e 5,05.
+
+- [Cartões](https://ui.shadcn.com/docs/components/base/card.md) (`_doc-lib/shadcn.md#card`) nas listas e nos formulários.
+- [Botões e links](https://ui.shadcn.com/docs/components/base/button.md) (`_doc-lib/shadcn.md#button`) e [opções do carrossel](https://ui.shadcn.com/docs/components/base/carousel.md) (`_doc-lib/shadcn.md#carousel`).
+- [Menu de navegação](https://base-ui.com/react/components/navigation-menu.md) (`_doc-lib/base-ui.md#react/components/navigation-menu`) e [diálogo](https://base-ui.com/react/components/dialog.md) (`_doc-lib/base-ui.md#react/components/dialog`).
+- [Layout responsivo](https://tailwindcss.com/docs/responsive-design) (`_doc-lib/tailwindcss.md#responsive-design`) e [estados de interação](https://tailwindcss.com/docs/hover-focus-and-other-states) (`_doc-lib/tailwindcss.md#hover-focus-and-other-states`).
+- [Navegação e links ativos](https://raw.githubusercontent.com/tanstack/router/main/docs/router/guide/navigation.md) (`_doc-lib/tanstack-router.md#guide/navigation`) e [proteção de saída](https://raw.githubusercontent.com/tanstack/router/main/docs/router/guide/navigation-blocking.md) (`_doc-lib/tanstack-router.md#guide/navigation-blocking`).
+
 
 Referência é direção, não cópia (`frontend.md` §6.4).
 
@@ -266,9 +261,9 @@ Símbolo único em `assets/brand/logo.svg` para os dois temas. Fotos da equipe e
 
 ## 16. Restrições
 
-- Celular primeiro, sem rolagem horizontal a 320 px; o título do topo cabe em 2 linhas a 390 px nas três línguas.
+- Celular primeiro, sem rolagem horizontal a 320 px; o título quebra conforme a largura e o idioma, sem cortar o trecho marcado.
 - Medida do texto de 45 a 75 caracteres (`max-w-[60ch]` a `[65ch]`).
-- WCAG 2.1 AA; abas e perguntas pelo teclado (Base UI `Tabs` e `Accordion`).
+- WCAG 2.1 AA; abas e detalhes de projetos pelo teclado (Base UI `Tabs` e `Accordion`).
 - Temas claro e escuro.
 - Ícones Phosphor só quando carregam informação (o WhatsApp do botão).
 - Movimento só em transição de cor; nenhuma animação de entrada nas seções novas.

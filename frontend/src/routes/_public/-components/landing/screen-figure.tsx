@@ -37,7 +37,7 @@ export function ScreenFigure({
           height={screen.height}
           placement={placement}
           className={cn(
-            'h-auto rounded-photo border border-border',
+            'h-auto border border-border',
             DEVICE_FRAME[screen.device],
           )}
         />

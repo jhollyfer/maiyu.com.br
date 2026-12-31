@@ -8,6 +8,7 @@ import type { Icon } from '@phosphor-icons/react'
 import type * as React from 'react'
 
 import { buttonVariants } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
 import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
@@ -74,8 +75,7 @@ export function Contact(): React.JSX.Element {
           href="#contato"
           className={buttonVariants({
             size: 'lg',
-            className:
-              'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+            className: 'hero-action',
           })}
         >
           {m.home_hero_cta()}
@@ -90,40 +90,42 @@ export function Contact(): React.JSX.Element {
       </PageHero>
 
       <section data-slot="contact-body" className="py-12 md:py-20">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 md:px-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-page grid-cols-1 gap-8 px-4 md:px-8 lg:grid-cols-12">
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:col-span-5 lg:self-start">
             {CHANNELS.map((channel, index) => (
-              <li key={index} className="rounded-photo bg-tint-mint p-6">
-                <div className="flex items-center gap-2 text-small text-muted-foreground">
-                  <channel.icon size={18} aria-hidden="true" />
-                  {channel.title()}
-                </div>
-                <h2 className="mt-2 text-h4 font-medium">
-                  {channel.subtitle()}
-                </h2>
-                <ul className="mt-3 space-y-1 text-body">
-                  {channel.lines.map((line) => (
-                    <li key={line.text}>
-                      {line.href && (
-                        <a
-                          href={line.href}
-                          className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary"
-                        >
-                          {line.text}
-                        </a>
-                      )}
-                      {!line.href && line.text}
-                    </li>
-                  ))}
-                </ul>
+              <li key={index} className="min-w-0">
+                <Card className="h-full gap-0 bg-tint-mint p-6 text-body">
+                  <div className="flex items-center gap-2 text-small text-muted-foreground">
+                    <channel.icon size={18} aria-hidden="true" />
+                    {channel.title()}
+                  </div>
+                  <h2 className="mt-2 text-h4 font-medium">
+                    {channel.subtitle()}
+                  </h2>
+                  <ul className="mt-3 space-y-1 text-body">
+                    {channel.lines.map((line) => (
+                      <li key={line.text}>
+                        {line.href && (
+                          <a
+                            href={line.href}
+                            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary"
+                          >
+                            {line.text}
+                          </a>
+                        )}
+                        {!line.href && line.text}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
               </li>
             ))}
           </ul>
 
-          <div
+          <Card
             id="contato"
             tabIndex={-1}
-            className="scroll-mt-24 rounded-panel bg-tint-mist p-4 md:p-10 lg:col-span-7"
+            className="min-w-0 scroll-mt-24 gap-0 p-4 text-body md:p-10 lg:col-span-7"
           >
             <h2 className="section-title text-h2 font-extrabold">
               {m.contact_form_title()}
@@ -132,12 +134,12 @@ export function Contact(): React.JSX.Element {
               {m.contact_form_lead()}
             </p>
             <ContactForm />
-          </div>
+          </Card>
         </div>
       </section>
 
       <section className="pb-24 md:pb-32">
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
+        <div className="mx-auto max-w-page px-4 md:px-8">
           <Photo
             name="town"
             ratio={21 / 9}

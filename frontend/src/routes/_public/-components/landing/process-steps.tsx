@@ -29,9 +29,9 @@ export function ProcessSteps({
     <section
       data-slot="process-steps"
       aria-labelledby="process-title"
-      className={cn('py-24 md:py-32', dark && 'bg-navy text-on-navy')}
+      className={cn('py-section', dark && 'bg-navy text-on-navy')}
     >
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+      <div className="mx-auto max-w-page px-4 md:px-8">
         <h2 id="process-title" className="section-title text-h2 font-extrabold">
           {m.process_title()}
         </h2>

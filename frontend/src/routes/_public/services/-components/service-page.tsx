@@ -8,6 +8,7 @@ import {
   NotFoundPageTitle,
 } from '#/components/common/route-status/not-found-page'
 import { buttonVariants } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
 import { getServiceBySlug } from '#/lib/services'
 import { m } from '#/paraglide/messages'
 
@@ -32,16 +33,16 @@ function MvpFacts(): React.JSX.Element {
   return (
     <section
       data-slot="service-mvp-facts"
-      className="mx-auto max-w-7xl px-4 pb-12 md:px-8"
+      className="mx-auto max-w-page px-4 pb-12 md:px-8"
     >
       <dl className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-photo bg-tint-mint p-6">
+        <Card className="gap-0 bg-tint-mint p-6 text-body">
           <dt className="text-small text-muted-foreground">
             {m.service_mvp_deadline_title()}
           </dt>
           <dd className="mt-1 text-h3 font-bold">{m.service_mvp_deadline()}</dd>
-        </div>
-        <div className="rounded-photo bg-tint-mint p-6">
+        </Card>
+        <Card className="gap-0 bg-tint-mint p-6 text-body">
           <dt className="text-small text-muted-foreground">
             {m.service_mvp_includes_title()}
           </dt>
@@ -52,7 +53,7 @@ function MvpFacts(): React.JSX.Element {
               ))}
             </ul>
           </dd>
-        </div>
+        </Card>
       </dl>
     </section>
   )
@@ -99,8 +100,7 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
           href={'#'.concat(CONTACT_SECTION_ID)}
           className={buttonVariants({
             size: 'lg',
-            className:
-              'w-full h-auto min-h-12 whitespace-normal py-3 sm:w-auto',
+            className: 'hero-action',
           })}
         >
           {m.home_service_cta()} <ArrowRightIcon aria-hidden="true" />
@@ -110,7 +110,7 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
       {service.id === 'mvp' && <MvpFacts />}
 
       <section data-slot="service-summary" className="py-12 md:py-20">
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
+        <div className="mx-auto max-w-page px-4 md:px-8">
           <ol className="grid gap-7 md:grid-cols-3 xl:gap-12">
             <Column index={1} title={m.service_problem_title()}>
               {service.problem()}

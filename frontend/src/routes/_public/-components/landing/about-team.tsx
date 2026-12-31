@@ -12,9 +12,9 @@ export function AboutTeam(): React.JSX.Element {
     <section
       data-slot="home-about"
       aria-labelledby="home-about-title"
-      className="rails bg-navy text-on-navy py-24 md:py-32"
+      className="rails bg-navy text-on-navy py-section"
     >
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 md:px-8 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-page gap-10 px-4 md:px-8 lg:grid-cols-12">
         <h2
           id="home-about-title"
           className="section-title text-h2 font-extrabold lg:col-span-4"

@@ -5,7 +5,7 @@ import { MarkedTitle } from './marked-title'
 type PageHeroProps = {
   /** The page's `h1`: its last words go on the marker. */
   title: string
-  /** The small line with the dot, above the title. */
+  /** The short label above the title. */
   eyebrow?: string
   /** The phrase under the title. */
   lead?: string
@@ -16,7 +16,7 @@ type PageHeroProps = {
 }
 
 /**
- * The cover of the inner pages, in the shape of the home's: a soft green panel with the dotted
+ * The cover of the inner pages, in the shape of the home's: a soft green panel with the
  * eyebrow, the title with its marker, the lead and the buttons on the left, and the real screens
  * leaving the panel on the right. No entrance animation (`docs/DESIGN.md` §11).
  */
@@ -32,14 +32,10 @@ export function PageHero({
       data-slot="page-hero"
       className="px-4 pt-24 pb-12 md:px-8 md:pt-28 md:pb-16"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-8 overflow-hidden rounded-panel sky px-4 py-7 sm:p-9 xl:p-14 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-page items-center gap-8 overflow-hidden sky px-4 py-7 sm:p-9 xl:p-14 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-6 lg:only:col-span-10">
           {eyebrow && (
-            <p className="flex items-center gap-2 text-small font-semibold text-foreground">
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full bg-primary"
-              />
+            <p className="text-small font-semibold text-foreground">
               {eyebrow}
             </p>
           )}

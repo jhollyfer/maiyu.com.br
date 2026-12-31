@@ -4,7 +4,7 @@ import type * as React from 'react'
 
 import { BrandMark } from '#/components/common/brand-mark/brand-mark'
 import { ContactLink } from '#/components/common/contact-link/contact-link'
-import { Button } from '#/components/ui/button'
+import { buttonVariants } from '#/components/ui/button'
 import { cn } from '#/lib/cn'
 import { CONTACT, SOCIALS } from '#/lib/site'
 import { m } from '#/paraglide/messages'
@@ -17,10 +17,12 @@ import { navLinkVariants } from './nav-link'
  * link back to the top. No giant signature and no colored button (`docs/DESIGN.md` §7): the
  * logo and the line of text already sign the page.
  */
-export function Footer(): React.JSX.Element {
+export function Footer({
+  mainId,
+}: Readonly<{ mainId: string }>): React.JSX.Element {
   return (
     <footer data-slot="site-footer" className="relative pt-20">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+      <div className="mx-auto max-w-page px-4 md:px-8">
         <div className="grid grid-cols-1 border-y border-border md:grid-cols-2 md:gap-x-8 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-border">
           <div className="border-b border-border py-8 lg:border-b-0 lg:px-8 lg:first:pl-0">
             <BrandMark className="mb-5" />
@@ -105,15 +107,13 @@ export function Footer(): React.JSX.Element {
         </div>
 
         <div className="flex flex-col items-start justify-between gap-4 py-10 md:flex-row md:items-center">
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => window.scrollTo({ top: 0 })}
-            className="px-0"
+          <a
+            href={'#'.concat(mainId)}
+            className={cn(buttonVariants({ variant: 'link' }), 'min-h-11 px-0')}
           >
             {m.footer_back_to_top()}
             <ArrowUpIcon aria-hidden="true" />
-          </Button>
+          </a>
         </div>
       </div>
     </footer>

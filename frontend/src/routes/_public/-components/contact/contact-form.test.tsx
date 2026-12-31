@@ -18,7 +18,12 @@ import type {
 
 import { ContactForm } from './contact-form'
 
-const posted = vi.fn<(body: unknown) => void>()
+const posted =
+  vi.fn<
+    (
+      body: StorefrontContactCreatePayload,
+    ) => Promise<StorefrontContactCreateResponse>
+  >()
 
 vi.mock('@tanstack/react-router', () => ({ useBlocker: vi.fn() }))
 // The transport is not the subject: the hook keeps its shape and records the body it would post.
@@ -31,17 +36,16 @@ vi.mock('#/integrations/tanstack-query/mutations/contacts', () => ({
   ) =>
     useMutation({
       ...options,
-      mutationFn: (body: StorefrontContactCreatePayload) => {
-        posted(body)
-        return Promise.resolve({
-          id: '00000000-0000-4000-8000-000000000001',
-          createdAt: '2026-11-30T12:00:00.000Z',
-        })
-      },
+      mutationFn: (body: StorefrontContactCreatePayload) => posted(body),
     }),
 }))
 
-beforeEach(() => posted.mockReset())
+beforeEach(() => {
+  posted.mockReset().mockResolvedValue({
+    id: '00000000-0000-4000-8000-000000000001',
+    createdAt: '2026-11-30T12:00:00.000Z',
+  })
+})
 afterEach(cleanup)
 
 function renderForm(projectType?: ContactProjectType): void {
@@ -60,6 +64,22 @@ async function pick(label: string, option: string): Promise<void> {
   await user.click(await screen.findByRole('option', { name: option }))
 }
 
+async function fillServiceForm() {
+  const user = userEvent.setup()
+  renderForm('mvp')
+
+  await user.type(screen.getByLabelText(/^Nome/), 'Ana Souza')
+  await user.type(screen.getByLabelText(/^E-mail/), 'ana@exemplo.com')
+  await user.type(screen.getByLabelText(/^Telefone/), '+51 965 123 456')
+  await pick(m.contact_form_stage(), m.contact_stage_idea())
+  await pick(m.contact_form_budget(), m.contact_budget_unsure())
+  await user.type(
+    screen.getByLabelText(/^Mensagem/),
+    'Queremos testar a ideia com a comunidade.',
+  )
+  return user
+}
+
 describe('ContactForm', () => {
   it('when sent empty, it marks the required fields and posts nothing', async () => {
     const user = userEvent.setup()
@@ -74,18 +94,7 @@ describe('ContactForm', () => {
   })
 
   it('when a service page marks the type, the form sends it with the page language', async () => {
-    const user = userEvent.setup()
-    renderForm('mvp')
-
-    await user.type(screen.getByLabelText(/^Nome/), 'Ana Souza')
-    await user.type(screen.getByLabelText(/^E-mail/), 'ana@exemplo.com')
-    await user.type(screen.getByLabelText(/^Telefone/), '+51 965 123 456')
-    await pick(m.contact_form_stage(), m.contact_stage_idea())
-    await pick(m.contact_form_budget(), m.contact_budget_unsure())
-    await user.type(
-      screen.getByLabelText(/^Mensagem/),
-      'Queremos testar a ideia com a comunidade.',
-    )
+    const user = await fillServiceForm()
     await user.click(
       screen.getByRole('button', { name: m.contact_form_submit() }),
     )
@@ -101,6 +110,35 @@ describe('ContactForm', () => {
       locale: 'pt-BR',
     })
     expect(await screen.findByText(m.contact_form_sent_title())).not.toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('status'))
+  })
+
+  it('signals a pending submission, keeps the message on failure and allows a retry', async () => {
+    let fail: (error: Error) => void = () => undefined
+    posted.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          fail = reject
+        }),
+    )
+    const user = await fillServiceForm()
+    const submit = screen.getByRole('button', { name: m.contact_form_submit() })
+    const form = submit.closest('form')
+    submit.focus()
+    await user.keyboard('{Enter}{Enter}')
+    await waitFor(() => expect(form?.getAttribute('aria-busy')).toBe('true'))
+    expect(submit.hasAttribute('disabled')).toBe(true)
+    expect(posted).toHaveBeenCalledOnce()
+
+    fail(new Error('Serviço indisponível'))
+    expect(await screen.findByText('Serviço indisponível')).not.toBeNull()
+    expect(form?.getAttribute('aria-busy')).toBe('false')
+    expect(
+      screen.getByDisplayValue('Queremos testar a ideia com a comunidade.'),
+    ).not.toBeNull()
+    await user.click(submit)
+    expect(await screen.findByText(m.contact_form_sent_title())).not.toBeNull()
+    expect(posted).toHaveBeenCalledTimes(2)
   })
 
   it('keeps the honeypot out of reach: inside an inert block, never focusable', () => {
