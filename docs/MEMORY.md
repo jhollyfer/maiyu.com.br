@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                                         | Progresso | Status       |
 | ---------- | -------------------------------------------------- | --------- | ------------ |
-| 2026-12-31 | Páginas públicas | Composição e acessibilidade | E2E pendente no kit |
+| 2026-12-31 | Páginas públicas | Composição e acessibilidade | Verificada localmente |
 
 ## Já feito
 
@@ -19,7 +19,7 @@
 ## Parou em
 
 Rodada de páginas públicas na branch `feat/vitrine-paginas-publicas`, base `f0a90b8`.
-Os commits locais `6b34b5b` e `1e4c989` passaram pela verificação da vitrine, incluindo o teclado do guia. Resultados em `TEST-PLAN.md` §7. Sem publicação nesta rodada.
+Os commits locais `6b34b5b` e `1e4c989` passaram pela verificação da vitrine, incluindo o teclado do guia. Os três testes de idioma do perfil passaram na repetição oficial, completando os 507 casos. Resultados em `TEST-PLAN.md` §7. Sem publicação nesta rodada.
 A paleta pastel pública e a composição por rota estão em `DESIGN.md` §2 e §12. A área privada conserva a paleta base. O PR #77 da revisão anterior já entrou na main.
 
 Revisão local em `fix/vitrine-acessibilidade` sobre `b5bae4c6`. O carrossel, a navegação,
@@ -38,7 +38,7 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 
 ## Próximos passos
 
-Antes do PR, receber pelo sync o teste de idioma do perfil compatível com o menu e repetir os três casos na suíte oficial. Registrar os resultados no PR. A suíte funcional passou após repetir os arquivos afetados com MinIO local.
+O teste de idioma do perfil recebeu apenas o seletor do padrão `a70ede43`. O arquivo ficará diferente do modelo completo até o sync, bloqueado por `painel` ligado e `table` desligado no manifesto. Ao sincronizar, conferir o menu da conta e as três larguras. Registrar os resultados no PR.
 
 Acompanhar no padrão a orientação das abas já comunicada. O componente compartilhado aplica a direção ao estilo, mas não a repassa à raiz. O guia de etapas usa a raiz do Base UI com as peças visuais do kit. Manter o teste das setas ao sincronizar.
 

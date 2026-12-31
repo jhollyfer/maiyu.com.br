@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test'
+
 import en from '../messages/en.json' with { type: 'json' }
 import ptBR from '../messages/pt-BR.json' with { type: 'json' }
 import { FocusTrapProbe } from './support/focus-trap'
@@ -10,6 +12,27 @@ import { COLOR_SCHEMES, expect, test } from './support/test'
  * pular e o axe na entrada, em claro e escuro. A sessão é a do dono (`auth.setup.ts`). O axe das
  * telas do painel, o perfil entre elas, é do `panel-pages.spec.ts`, por conta (DECISIONS.md #1122).
  */
+
+class PanelShellProbe {
+  static async selectEnglish(page: Page): Promise<void> {
+    const menu = page.getByRole('button', {
+      name: ptBR.kit_locale_switcher_label,
+    })
+    // The compact select can start with the visible language code (`PT: Idioma`).
+    const select = page.getByRole('combobox', {
+      name: ptBR.kit_locale_switcher_label,
+    })
+    await expect(menu.or(select)).toBeVisible()
+
+    if (await menu.isVisible()) {
+      await menu.click()
+      await page.getByRole('menuitemradio', { name: 'English' }).click()
+      return
+    }
+
+    await select.selectOption('en')
+  }
+}
 
 test.describe('painel', () => {
   test('o tema escolhido persiste no cookie e vale depois de recarregar', async ({
@@ -34,8 +57,7 @@ test.describe('painel', () => {
     await page.goto('/pt-br/profile')
     await expectHydrated(page.getByRole('heading', { level: 1 }))
 
-    // The compact name starts with the visible code (`PT: Idioma`, WCAG 2.5.3), so no `exact`.
-    await page.getByLabel(ptBR.kit_locale_switcher_label).selectOption('en')
+    await PanelShellProbe.selectEnglish(page)
 
     await expect(page).toHaveURL(/\/en\/profile$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(

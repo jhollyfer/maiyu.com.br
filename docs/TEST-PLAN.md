@@ -84,13 +84,17 @@ Na suíte funcional completa, 675 de 730 testes passaram na primeira execução.
 MinIO local. Com o MinIO local descartável, passaram os 115 testes dos 11 arquivos
 afetados, entre eles os 55 que haviam falhado. Os 730 casos ficaram cobertos.
 
-Na suíte E2E completa, o Chromium com um worker passou em 504 de 507 casos.
-Em celular, tablet e desktop, `frontend/e2e/panel-shell.spec.ts:38` tentou usar
-`selectOption` para trocar o idioma do perfil, que usa um botão e um menu.
-Em cópia isolada, os três casos passaram com o seletor do maiyu-pattern
-(`a70ede43`, `PanelShellProbe.selectEnglish`). A rota permaneceu em `/en/profile`
-e o título mudou para inglês. O teste compartilhado do repositório ainda precisa
-da atualização do kit e de nova verificação antes do PR.
+Na primeira execução completa, o Chromium com um worker passou em 504 de 507 casos.
+Em celular, tablet e desktop, o teste de idioma do perfil procurava um select nativo.
+O controle atual é um botão que abre um menu. Em `frontend/e2e/panel-shell.spec.ts`,
+apenas o seletor de inglês veio do maiyu-pattern `a70ede43` (`PanelShellProbe.selectEnglish`).
+Ele usa o [papel e o nome acessível](https://playwright.dev/docs/locators#locate-by-role)
+(`_doc-lib/playwright.md#docs/locators`) e aceita também o seletor compacto. O teste continua
+exigindo a rota `/en/profile` e o título do perfil em inglês nas três larguras.
+
+Os três casos passaram na repetição oficial do Playwright em celular, tablet e desktop.
+Com os 504 da primeira execução, os 507 casos passaram. A preparação e a limpeza da
+repetição não entram de novo na contagem.
 
 A rodada dirigida cobriu 38 testes funcionais de contato, sessão e perfil e 62 testes do
 Chromium. A rodada adicional cobriu 1.218 combinações de

@@ -15,7 +15,7 @@ Prioridade: `Alta` · `Média` · `Baixa`.
 
 ## Vitrine
 
-- Feita localmente · Páginas públicas em `feat/vitrine-paginas-publicas`. Revisão aprovada para a paleta pastel nos dois temas públicos, composição, navegação, guia por etapa e coluna de entrada. A verificação cobriu as seis páginas de serviços com o guia corrigido. Antes do PR, sincronizar o teste de idioma do kit e repetir os três casos que falharam na suíte oficial. Publicação pendente de autorização.
+- Feita localmente · Páginas públicas em `feat/vitrine-paginas-publicas`. Revisão aprovada para a paleta pastel nos dois temas públicos, composição, navegação, guia por etapa e coluna de entrada. A verificação cobriu as seis páginas de serviços com o guia corrigido. Com o seletor do kit, o teste de idioma do perfil passou em celular, tablet e desktop. Publicação pendente de autorização.
 
 - Verificada em 31/12/2026 · Vitrine, entrada e perfil nos três idiomas. Falta validar teclado e área segura em aparelho físico.
 
