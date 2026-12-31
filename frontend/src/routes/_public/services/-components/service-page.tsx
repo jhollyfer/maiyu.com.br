@@ -19,6 +19,7 @@ import {
 import { HeroScreens } from '../../-components/landing/hero-screens'
 import { ProcessSteps } from '../../-components/landing/process-steps'
 import { PageHero } from '../../-components/page-hero'
+import { StageGuide } from './stage-guide'
 
 /** The MVP's own block: the timeline the owner gave and what the first version brings. */
 const MVP_INCLUDES = [
@@ -82,7 +83,7 @@ function Column({
 
 /**
  * A service page, in the mould the owner chose: the problem, what we do, the real example with a
- * screen, how we work, the page's questions and the form with the type already marked.
+ * screen, how we work and the form with the type already marked.
  */
 export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
   const service = getServiceBySlug(slug)
@@ -94,31 +95,55 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
         eyebrow={m.service_eyebrow()}
         title={service.name()}
         lead={service.summary()}
-        aside={service.screen && <HeroScreens screens={[service.screen]} />}
+        aside={
+          <>
+            {service.screen && <HeroScreens screens={[service.screen]} />}
+            {!service.screen && service.example && (
+              <Card className="gap-3 p-6 lg:col-span-6 lg:p-9">
+                <p className="text-small font-bold text-headline">
+                  {m.service_example_title()}
+                </p>
+                <p className="max-w-[48ch] text-body-lg">{service.example()}</p>
+              </Card>
+            )}
+          </>
+        }
       >
-        <a
-          href={'#'.concat(CONTACT_SECTION_ID)}
-          className={buttonVariants({
-            size: 'lg',
-            className: 'hero-action',
-          })}
-        >
-          {m.home_service_cta()} <ArrowRightIcon aria-hidden="true" />
-        </a>
+        <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-4">
+          <a
+            href={'#'.concat(CONTACT_SECTION_ID)}
+            className={buttonVariants({
+              size: 'lg',
+              className: 'hero-action',
+            })}
+          >
+            {m.home_service_cta()} <ArrowRightIcon aria-hidden="true" />
+          </a>
+          <a
+            href="#etapa"
+            className={buttonVariants({
+              variant: 'link',
+              size: 'lg',
+              className: 'hero-action underline',
+            })}
+          >
+            {m.stage_title()}
+          </a>
+        </div>
       </PageHero>
 
       {service.id === 'mvp' && <MvpFacts />}
 
       <section data-slot="service-summary" className="py-12 md:py-20">
         <div className="mx-auto max-w-page px-4 md:px-8">
-          <ol className="grid gap-7 md:grid-cols-3 xl:gap-12">
+          <ol className="grid gap-7 md:grid-cols-2 md:has-[>:nth-child(3)]:grid-cols-3 xl:gap-12">
             <Column index={1} title={m.service_problem_title()}>
               {service.problem()}
             </Column>
             <Column index={2} title={m.service_offer_title()}>
               {service.offer()}
             </Column>
-            {service.example && (
+            {service.screen && service.example && (
               <Column index={3} title={m.service_example_title()}>
                 {service.example()}
               </Column>
@@ -127,6 +152,7 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
         </div>
       </section>
 
+      <StageGuide />
       <ProcessSteps dark />
       <ContactSection projectType={service.id} />
     </>

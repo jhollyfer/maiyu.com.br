@@ -5,7 +5,14 @@ import type * as React from 'react'
 import { BrandMark } from '#/components/common/brand-mark/brand-mark'
 import { LocaleSwitcher } from '#/components/common/locale-switcher/locale-switcher'
 import { ThemeToggle } from '#/components/common/theme/theme-toggle'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '#/components/ui/accordion'
 import { Button, buttonVariants } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -14,6 +21,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '#/components/ui/navigation-menu'
+import { ScrollArea } from '#/components/ui/scroll-area'
 import {
   Sheet,
   SheetClose,
@@ -35,16 +43,9 @@ import { navLinkVariants } from './nav-link'
 import { useScrolled } from './use-scrolled'
 
 /**
- * The floating header.
- *
- * Transparent at the top, and it gains a background and a line underneath when the page scrolls:
- * a newspaper bar that follows the reading without covering the cover on arrival. The state
- * comes from `useScrolled`, and the drawing of each state lives in `data-[scrolled=true]:`
- * classes, with no ternary.
- *
- * `NavigationMenu` on the bar and `Sheet` on the phone, as in academy: both primitives
- * already bring a focus trap, `Esc`, `aria-expanded` and scroll lock, which is what the old
- * site's hand-written overlay did by halves.
+ * The floating bar keeps the default Card radius. The links keep their own focus rings.
+ * _doc-lib/shadcn.md#navigation-menu https://ui.shadcn.com/docs/components/base/navigation-menu.md
+ * _doc-lib/shadcn.md#sheet https://ui.shadcn.com/docs/components/base/sheet.md
  */
 export function Header(): React.JSX.Element {
   const scrolled = useScrolled(24)
@@ -55,24 +56,25 @@ export function Header(): React.JSX.Element {
       data-scrolled={scrolled}
       className="fixed inset-x-0 z-50 mx-auto max-w-page px-3 md:px-6"
     >
-      <div
+      <Card
         className={cn(
-          'mx-auto grid h-14 grid-cols-[1fr_auto] items-center gap-2 border border-transparent px-1 sm:px-3 md:px-5 lg:grid-cols-[auto_1fr_auto] transition-colors motion-reduce:transition-none',
+          'grid h-16 w-full grid-cols-[1fr_auto] items-center gap-1 overflow-visible border bg-surface/95 py-0 pr-2 pl-3 text-body shadow-sm ring-0 transition-colors motion-reduce:transition-none sm:pr-3 sm:pl-6 lg:grid-cols-[auto_1fr_auto]',
           scrolled &&
-            'border-border bg-surface/90 shadow-header backdrop-blur-xl',
+            'border-input bg-surface/90 shadow-header backdrop-blur-xl',
         )}
       >
         <Link
           to="/"
           aria-label={m.a11y_home()}
-          className="flex items-center gap-2 justify-self-start py-2"
+          className="flex min-h-11 min-w-11 items-center justify-self-start max-[360px]:[&_[data-slot=brand-mark-name]]:hidden"
         >
           <BrandMark />
         </Link>
 
         <NavigationMenu
           aria-label={m.a11y_main_nav()}
-          className="hidden flex-none lg:flex lg:pl-10"
+          align="center"
+          className="hidden flex-none justify-self-center lg:flex"
         >
           <NavigationMenuList className="gap-1">
             <NavigationMenuItem>
@@ -85,21 +87,25 @@ export function Header(): React.JSX.Element {
                 {m.nav_services()}
               </NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="grid w-80 max-h-[calc(100dvh-6rem)] gap-1 overflow-y-auto overscroll-contain p-2">
-                  {SERVICES.map((service) => (
-                    <li key={service.id}>
-                      <NavigationMenuLink
-                        render={<ServiceLink service={service} />}
-                        className="flex-col items-start gap-0.5 aria-[current=page]:bg-secondary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
-                      >
-                        <span className="font-medium">{service.name()}</span>
-                        <span className="text-small text-muted-foreground">
-                          {service.summary()}
-                        </span>
-                      </NavigationMenuLink>
-                    </li>
-                  ))}
-                </ul>
+                <ScrollArea className="w-[min(54rem,90vw)] [&_[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-7rem)] [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
+                  <ul className="grid grid-cols-3 gap-2 p-3">
+                    {SERVICES.map((service) => (
+                      <li key={service.id}>
+                        <NavigationMenuLink
+                          render={<ServiceLink service={service} />}
+                          className="h-full flex-col items-start gap-1 p-4 aria-[current=page]:bg-secondary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+                        >
+                          <span className="text-base font-bold">
+                            {service.name()}
+                          </span>
+                          <span className="text-small text-muted-foreground">
+                            {service.summary()}
+                          </span>
+                        </NavigationMenuLink>
+                      </li>
+                    ))}
+                  </ul>
+                </ScrollArea>
               </NavigationMenuContent>
             </NavigationMenuItem>
             {NAVIGATION.map((item) => (
@@ -124,14 +130,14 @@ export function Header(): React.JSX.Element {
             to={CONTACT_LINK.to}
             className={cn(
               buttonVariants({ variant: 'default' }),
-              'min-h-11 bg-brand-green px-3 text-navy hover:bg-brand-blue aria-[current=page]:ring-2 aria-[current=page]:ring-ring',
+              'min-h-11 px-3 aria-[current=page]:ring-2 aria-[current=page]:ring-ring',
             )}
           >
             {CONTACT_LINK.label()}
           </Link>
           <MobileMenu />
         </div>
-      </div>
+      </Card>
     </header>
   )
 }
@@ -180,28 +186,39 @@ function MobileMenu(): React.JSX.Element {
           aria-label={m.a11y_main_nav()}
           className="grid min-h-0 flex-1 auto-rows-min overflow-y-auto overscroll-contain"
         >
-          <p className="pt-6 pb-2 text-small font-semibold text-muted-foreground">
-            {m.nav_services()}
-          </p>
-          {SERVICES.map((service) => (
-            <SheetClose
-              key={service.id}
-              nativeButton={false}
-              render={
-                <ServiceLink
-                  service={service}
-                  className="flex min-h-12 items-center px-3 text-body-lg hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:font-bold"
-                >
-                  {service.name()}
-                </ServiceLink>
-              }
-            />
-          ))}
-          <div className="h-4" />
+          <BrandMark className="mb-6" />
+          <Accordion defaultValue={['services']}>
+            <AccordionItem value="services">
+              <AccordionTrigger className="min-h-12 items-center px-3 text-h4 font-semibold">
+                {m.nav_services()}
+              </AccordionTrigger>
+              <AccordionContent>
+                {SERVICES.map((service) => (
+                  <SheetClose
+                    key={service.id}
+                    nativeButton={false}
+                    role="link"
+                    render={
+                      <ServiceLink
+                        service={service}
+                        className={cn(
+                          buttonVariants({ variant: 'ghost' }),
+                          'h-auto min-h-12 w-full justify-start px-3 text-left text-base whitespace-normal aria-[current=page]:bg-secondary aria-[current=page]:font-bold aria-[current=page]:underline',
+                        )}
+                      >
+                        {service.name()}
+                      </ServiceLink>
+                    }
+                  />
+                ))}
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
           {MOBILE_NAVIGATION.map((item) => (
             <SheetClose
               key={item.to}
               nativeButton={false}
+              role="link"
               render={
                 <Link
                   to={item.to}

@@ -1,5 +1,6 @@
 import type * as React from 'react'
 
+import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { SERVICES } from '#/lib/services'
 import { m } from '#/paraglide/messages'
@@ -35,16 +36,20 @@ export function ServiceGrid(): React.JSX.Element {
               className="service-panel min-w-0"
             >
               <Card className="h-full gap-0 p-7 text-body md:p-8">
-                <span className="text-small font-bold font-mono text-foreground tabular-nums">
+                <span className="text-body font-bold font-mono text-headline tabular-nums">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-3 text-h4 font-bold">{service.name()}</h3>
-                <p className="mt-3 max-w-[48ch] text-foreground/80">
+                <p className="mt-3 mb-3 max-w-[48ch] text-foreground/80">
                   {service.summary()}
                 </p>
                 <ServiceLink
                   service={service}
-                  className="mt-auto inline-flex min-h-11 items-center self-start pt-6 font-semibold text-foreground hover:underline underline-offset-4"
+                  className={buttonVariants({
+                    variant: 'link',
+                    className:
+                      'mt-auto min-h-12 self-start px-0 font-semibold text-foreground',
+                  })}
                 >
                   {m.home_service_link()}&nbsp;→
                   <span className="sr-only">: {service.name()}</span>

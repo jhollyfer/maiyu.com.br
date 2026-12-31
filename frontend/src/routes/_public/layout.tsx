@@ -23,7 +23,10 @@ const MAIN_ID = 'conteudo'
 
 function RouteComponent(): React.JSX.Element {
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div
+      data-slot="public-site"
+      className="min-h-dvh bg-background text-foreground"
+    >
       {/*
         The first focusable element on the page. `sr-only` with `focus:not-sr-only`
         and not `display: none`: truly hidden, the link would not receive focus.

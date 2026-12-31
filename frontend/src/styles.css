@@ -112,6 +112,27 @@
   --chart-4: oklch(0.5636 0.1879 352.97);
   --chart-5: oklch(0.5292 0.0942 178.48);
   --headline: var(--highlight);
+
+  /* Storefront surfaces and ink. The account keeps the base palette. */
+  --public-background: oklch(0.985 0.008 179.202);
+  --public-card: oklch(0.997 0.003 208.09);
+  --public-muted: oklch(0.949 0.023 208.09);
+  --public-muted-foreground: oklch(0.405 0.032 234.529);
+  --public-primary: oklch(0.885 0.11 147.305);
+  --public-primary-foreground: var(--navy);
+  --public-marker: var(--public-primary);
+  --public-accent: oklch(0.855 0.085 179.202);
+  --public-highlight: oklch(0.417 0.075 208.09);
+  --public-input: oklch(0.525 0.038 234.529);
+  --public-ring: oklch(0.347 0.061 234.529);
+  --public-error: oklch(0.528 0.18 5.248);
+  --public-mint: oklch(0.94 0.047 179.202);
+  --public-rose: oklch(0.946 0.042 348.855);
+  --public-lilac: oklch(0.934 0.041 295.807);
+  --public-green: oklch(0.955 0.055 147.305);
+  --public-band: oklch(0.285 0.043 234.529);
+  --public-sky: oklch(0.936 0.043 208.09);
+  --public-glow: oklch(0.882 0.078 208.09 / 0.32);
 }
 :root {
   @variant dark {
@@ -165,6 +186,97 @@
     --success-text: oklch(0.5209 0.156 146.73);
     --warning-text: oklch(0.5457 0.1288 57.53);
     --headline: var(--highlight);
+
+    --public-background: oklch(0.18 0.015 234.529);
+    --public-card: oklch(0.237 0.019 234.529);
+    --public-muted: oklch(0.286 0.023 234.529);
+    --public-muted-foreground: oklch(0.826 0.026 234.529);
+    --public-primary: oklch(0.879 0.084 147.305);
+    --public-marker: oklch(0.485 0.078 147.305);
+    --public-accent: oklch(0.85 0.073 179.202);
+    --public-highlight: oklch(0.877 0.074 208.09);
+    --public-input: oklch(0.709 0.036 234.529);
+    --public-ring: oklch(0.903 0.063 208.09);
+    --public-error: oklch(0.824 0.106 5.248);
+    --public-mint: oklch(0.3 0.037 179.202);
+    --public-rose: oklch(0.296 0.037 348.855);
+    --public-lilac: oklch(0.28 0.038 295.807);
+    --public-green: oklch(0.296 0.035 147.305);
+    --public-band: oklch(0.255 0.041 234.529);
+    --public-sky: oklch(0.282 0.034 208.09);
+    --public-glow: oklch(0.717 0.063 208.09 / 0.1);
+  }
+}
+
+/* Base UI portals are siblings of the route. Scope their palette to the same
+   document only while it contains the public layout or the sign-in shell.
+   _doc-lib/shadcn.md#docs/theming https://ui.shadcn.com/docs/theming.md
+   _doc-lib/tailwindcss.md#dark-mode https://tailwindcss.com/docs/dark-mode */
+body:has([data-slot='public-site'], [data-slot='auth-shell']) {
+  --background: var(--public-background);
+  --surface: var(--public-card);
+  --card: var(--public-card);
+  --popover: var(--public-card);
+  --secondary: var(--public-muted);
+  --muted: var(--public-muted);
+  --muted-foreground: var(--public-muted-foreground);
+  --primary: var(--public-primary);
+  --primary-foreground: var(--public-primary-foreground);
+  --accent: var(--public-accent);
+  --accent-foreground: var(--public-primary-foreground);
+  --link: var(--public-highlight);
+  --headline: var(--public-highlight);
+  --highlight: var(--public-highlight);
+  --highlight-bar: var(--public-primary);
+  --input: var(--public-input);
+  --ring: var(--public-ring);
+  --destructive: var(--public-error);
+  --tint-mint: var(--public-mint);
+  --tint-peach: var(--public-rose);
+  --tint-mist: var(--public-lilac);
+  --tint-lime: var(--public-green);
+  --tint-green: var(--public-green);
+  --navy: var(--public-band);
+  --sky-top: var(--public-sky);
+  --sky-mid: var(--public-mint);
+  --sky-low: var(--public-green);
+  --sky-glow: var(--public-glow);
+
+  /* The kit uses primary as both the fill of a button and the ink of a link. */
+  :is(a, button).text-primary {
+    color: var(--link);
+  }
+
+  :is(a, button).bg-primary {
+    border-color: var(--public-highlight);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background-color: var(--accent);
+      }
+    }
+  }
+
+  .hero-title {
+    --highlight-bar: var(--public-marker);
+  }
+
+  .bg-navy {
+    --ring: var(--on-navy);
+  }
+
+  /* A translucent invalid border or a lighter field on hover loses contrast
+     against the dark card. Keep the error and keyboard focus edges opaque. */
+  [data-slot='select-trigger']:enabled:hover {
+    background-color: var(--muted);
+  }
+
+  :is(input, textarea, [data-slot='select-trigger'])[aria-invalid='true'] {
+    border-color: var(--destructive);
+  }
+
+  :is(button, [role='tab']):focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 

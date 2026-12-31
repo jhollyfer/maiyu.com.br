@@ -28,7 +28,8 @@ O roteador aplica os prefixos `/pt-br`, `/en` e `/es` aos destinos.
 | 1 | abre a home | vê a proposta, o Alto Solimões, as ações e duas telas reais | `/` |
 | 2 | escolhe ver os sistemas | chega à seção de projetos e pode explorar as tarefas e ampliar a tela | `/#sistemas` |
 | 3 | escolhe um serviço | vê o conteúdo do serviço e o tipo já selecionado no formulário | `/services/$slug` |
-| 4 | escolhe contar o projeto | chega ao formulário da própria página | `#contato` |
+| 4 | escolhe uma etapa no guia do serviço | lê o que pode informar sem mudar as respostas do formulário | `#etapa` |
+| 5 | escolhe contar o projeto | chega ao formulário da própria página | `#contato` |
 
 **Caminhos alternativos**
 

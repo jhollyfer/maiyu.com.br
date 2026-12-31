@@ -117,7 +117,7 @@ export function ProjectCases(): React.JSX.Element {
                       <TabsTrigger
                         key={task.image}
                         value={task.image}
-                        className="px-2 py-3 text-foreground data-active:bg-primary data-active:text-primary-foreground dark:data-active:bg-primary dark:data-active:text-primary-foreground data-active:hover:text-primary-foreground dark:data-active:hover:text-primary-foreground sm:px-4"
+                        className="px-2 py-3 text-foreground data-active:bg-primary data-active:font-bold data-active:text-primary-foreground data-active:underline data-active:underline-offset-4 dark:data-active:bg-primary dark:data-active:text-primary-foreground data-active:hover:text-primary-foreground dark:data-active:hover:text-primary-foreground sm:px-4"
                       >
                         {task.label()}
                       </TabsTrigger>

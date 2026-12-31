@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import type * as Router from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ThemeProvider } from '#/components/common/theme/theme-provider'
@@ -51,6 +57,16 @@ describe('Header', () => {
     fireEvent.click(screen.getByRole('button', { name: m.a11y_open_menu() }))
 
     const panel = screen.getByRole('dialog')
+
+    const services = within(panel).getByRole('button', {
+      name: m.nav_services(),
+    })
+    expect(services.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(services)
+    expect(services.getAttribute('aria-expanded')).toBe('false')
+    expect(
+      within(panel).getByRole('link', { name: m.nav_contact() }),
+    ).toBeTruthy()
 
     expect(panel.getAttribute('aria-labelledby')).not.toBeNull()
     expect(panel.getAttribute('aria-describedby')).not.toBeNull()

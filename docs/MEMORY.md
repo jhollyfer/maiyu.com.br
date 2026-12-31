@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                                         | Progresso | Status       |
 | ---------- | -------------------------------------------------- | --------- | ------------ |
-| 2026-12-31 | Vitrine, entrada e perfil | Seis serviços | Verificação local concluída |
+| 2026-12-31 | Páginas públicas | Composição e acessibilidade | Verificada localmente |
 
 ## Já feito
 
@@ -17,6 +17,10 @@
 - Copy pt-BR, en e es do novo posicionamento e `areaServed` do JSON-LD (Brasil, Peru, Colômbia).
 
 ## Parou em
+
+Rodada de páginas públicas na branch `feat/vitrine-paginas-publicas`, base `f0a90b8`.
+Os commits locais `6b34b5b` e `1e4c989` passaram pela verificação da vitrine, incluindo o teclado do guia. Os três testes de idioma do perfil passaram na repetição oficial, completando os 507 casos. Resultados em `TEST-PLAN.md` §7. Sem publicação nesta rodada.
+A paleta pastel pública e a composição por rota estão em `DESIGN.md` §2 e §12. A área privada conserva a paleta base. O PR #77 da revisão anterior já entrou na main.
 
 Revisão local em `fix/vitrine-acessibilidade` sobre `b5bae4c6`. O carrossel, a navegação,
 os campos e o retorno do contato foram revisados sem alterar o kit. A API de teste usou
@@ -33,6 +37,10 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 **Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Depois (branch `refactor/remove-carreiras-blog-faq`): saíram carreiras, diário e perguntas, por ordem do dono (`DECISIONS.md` #22). Home repaginada (grade de serviços, faixa de destaque, projetos em duas colunas; `DECISIONS.md` #23). Portfólio, serviços e contato no mesmo ritmo e a vitrine na linguagem da ClickSoft (`DECISIONS.md` #24; branch `feat/paginas-internas-repaginadas`). Falta a dúvida se `/services/*` e `/contact` ficam.
 
 ## Próximos passos
+
+O teste de idioma do perfil recebeu apenas o seletor do padrão `a70ede43`. O arquivo ficará diferente do modelo completo até o sync, bloqueado por `painel` ligado e `table` desligado no manifesto. Ao sincronizar, conferir o menu da conta e as três larguras. Registrar os resultados no PR.
+
+Acompanhar no padrão a orientação das abas já comunicada. O componente compartilhado aplica a direção ao estilo, mas não a repassa à raiz. O guia de etapas usa a raiz do Base UI com as peças visuais do kit. Manter o teste das setas ao sincronizar.
 
 Validar teclado virtual e área segura em aparelhos físicos. Conferir a revisão publicada e os canais de contato sem enviar dados de teste em produção.
 

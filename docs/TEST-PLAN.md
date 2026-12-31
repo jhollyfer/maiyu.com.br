@@ -21,8 +21,10 @@
 
 | Fluxo                     | Caminho feliz                                                                                                                    | Caminhos de erro                                               | Teste                                                                                                                                    |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Home | Seções na ordem editorial, carrossel com título e nome em cada slide | Seção fora de ordem ou slide sem nome | `routes/_public/-components/home/home.test.tsx` |
-| Navegação | Atalho de conteúdo e menu com título e descrição | Foco sem destino ou painel sem nome | `routes/_public/layout.test.tsx`, `routes/_public/-components/header.test.tsx` |
+| Tema público | Contraste das superfícies, campos, ações e título marcado em claro e escuro | Cor ausente, texto abaixo de 4,5 ou controle abaixo de 3 | `routes/_public/-public-theme.test.ts` |
+| Home | Seções, atalhos e carrossel | Destino inexistente ou slide sem nome | `routes/_public/-components/home/home.test.tsx` |
+| Serviços | Trocar a etapa e seguir ao formulário | Texto da etapa anterior ou destino incorreto | `routes/_public/services/-components/stage-guide.test.tsx` |
+| Navegação | Atalho de conteúdo e menu com título, descrição e grupo de serviços expansível | Foco sem destino ou painel sem nome | `routes/_public/layout.test.tsx`, `routes/_public/-components/header.test.tsx` |
 | Contato | Tipo de serviço, idioma e foco no recibo | Campos obrigatórios, Enter repetido, pendência, falha e nova tentativa | `routes/_public/-components/contact/contact-form.test.tsx` |
 | Três idiomas              | toda chave nos três                                                                                                              | chave faltando, mensagem vazia, chave sem uso                  | `lib/messages.test.ts`                                                                                                                   |
 | Idioma na URL             | prefixo e `localized()`                                                                                                          | idioma desconhecido                                            | `lib/i18n.test.ts`                                                                                                                       |
@@ -68,8 +70,34 @@ A definição de pronto da casa vale aqui sem cópia: `_standards/tooling.md` §
 
 ## 7. Teste manual antes do release
 
-Na revisão de 31/12/2026, a API local passou em 38 testes funcionais de contato, sessão e perfil.
-O Chromium passou em 62 testes do projeto. A rodada adicional cobriu 1.218 combinações de
+No guia de cada serviço, conferir a lista vertical na árvore de acessibilidade. Com foco na
+primeira etapa, ↓ move o foco para a segunda. Enter troca o texto. ↑ volta à primeira.
+O link no painel leva a `#contato` sem alterar o que já foi digitado.
+
+A rodada pastel de 31/12/2026 passou em 319 testes unitários do shared, 1.171 da API e
+1.919 do frontend. As 252 combinações dos seis serviços foram repetidas após a correção
+das setas. A lista ficou vertical nos três idiomas, com controles de 50 px. Os 378 botões
+principais medidos mantiveram 48 px de altura e raio de 4 px. As larguras de teste foram
+320, 360, 390, 430, 768, 1024 e 1440 px.
+
+Na suíte funcional completa, 675 de 730 testes passaram na primeira execução. Faltava o
+MinIO local. Com o MinIO local descartável, passaram os 115 testes dos 11 arquivos
+afetados, entre eles os 55 que haviam falhado. Os 730 casos ficaram cobertos.
+
+Na primeira execução completa, o Chromium com um worker passou em 504 de 507 casos.
+Em celular, tablet e desktop, o teste de idioma do perfil procurava um select nativo.
+O controle atual é um botão que abre um menu. Em `frontend/e2e/panel-shell.spec.ts`,
+apenas o seletor de inglês veio do maiyu-pattern `a70ede43` (`PanelShellProbe.selectEnglish`).
+Ele usa o [papel e o nome acessível](https://playwright.dev/docs/locators#locate-by-role)
+(`_doc-lib/playwright.md#docs/locators`) e aceita também o seletor compacto. O teste continua
+exigindo a rota `/en/profile` e o título do perfil em inglês nas três larguras.
+
+Os três casos passaram na repetição oficial do Playwright em celular, tablet e desktop.
+Com os 504 da primeira execução, os 507 casos passaram. A preparação e a limpeza da
+repetição não entram de novo na contagem.
+
+A rodada dirigida cobriu 38 testes funcionais de contato, sessão e perfil e 62 testes do
+Chromium. A rodada adicional cobriu 1.218 combinações de
 rota, acesso, idioma, tema e largura, incluindo as guardas e as páginas de erro. O contato
 manteve o texto após falha 503 e resposta vazia, recusou envio duplicado durante a espera
 e levou o foco ao recibo após a nova tentativa. As medições de toque e ampliação em emulação

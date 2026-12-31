@@ -1,6 +1,7 @@
 import type * as React from 'react'
 
 import { Picture } from '#/components/common/picture/picture'
+import { Card } from '#/components/ui/card'
 import {
   Carousel,
   CarouselContent,
@@ -34,7 +35,7 @@ export function ProjectCarousel(): React.JSX.Element {
           }}
         >
           <div className="mb-5 flex items-center gap-2">
-            <h2 id="carousel-title" className="mr-auto text-h4 font-bold">
+            <h2 id="carousel-title" className="mr-auto text-h3 font-extrabold">
               {m.home_carousel_label()}
             </h2>
             <CarouselPrevious className="static size-11" />
@@ -45,14 +46,14 @@ export function ProjectCarousel(): React.JSX.Element {
               <CarouselItem
                 key={project.slug}
                 aria-label={project.title}
-                className="basis-4/5 pl-4 sm:basis-1/2 lg:basis-1/3"
+                className="group/slide basis-4/5 pl-4 sm:basis-1/2 lg:basis-1/3"
               >
                 <a
                   href={'#'.concat(project.slug)}
-                  className="group block focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
+                  className="group block p-1 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
                 >
-                  <figure>
-                    <div className="aspect-[4/3] overflow-hidden bg-tint-mint">
+                  <Card className="gap-0 p-0">
+                    <div className="aspect-[4/3] overflow-hidden bg-tint-mint p-4 group-[:nth-child(3n+2)]/slide:bg-tint-peach group-[:nth-child(3n)]/slide:bg-tint-mist sm:p-6">
                       <Picture
                         src={project.image}
                         alt={m.home_project_shot_alt({ name: project.title })}
@@ -60,18 +61,18 @@ export function ProjectCarousel(): React.JSX.Element {
                         height={927}
                         placement="fold"
                         style={{ objectPosition: project.focus }}
-                        className="size-full object-cover"
+                        className="size-full object-cover shadow-header"
                       />
                     </div>
-                    <figcaption className="mt-3">
+                    <div className="p-4 text-base sm:p-6">
                       <span className="block font-semibold group-hover:underline">
                         {project.title}
                       </span>
                       <span className="block text-small text-muted-foreground">
                         {localized(project.client)}
                       </span>
-                    </figcaption>
-                  </figure>
+                    </div>
+                  </Card>
                 </a>
               </CarouselItem>
             ))}

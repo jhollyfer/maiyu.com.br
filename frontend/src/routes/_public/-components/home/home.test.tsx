@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type * as Router from '@tanstack/react-router'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { projects } from '#/lib/projects'
 import { SERVICES } from '#/lib/services'
+import { m } from '#/paraglide/messages'
 
 import { Home } from './home'
 
@@ -94,6 +95,18 @@ describe('Home', () => {
       'home-about',
       'contact-section',
     ])
+  })
+
+  it('links each name in the project strip to a unique case', () => {
+    const container = renderHome()
+    const strip = screen.getByRole('navigation', {
+      name: m.portfolio_projects_title(),
+    })
+    for (const { title, slug } of projects) {
+      const link = within(strip).getByRole('link', { name: title })
+      expect(link.getAttribute('href')).toBe('#'.concat(slug))
+      expect(container.querySelectorAll('#'.concat(slug))).toHaveLength(1)
+    }
   })
 
   it('has one numbered item per service, each with a link, and one card per other system', () => {

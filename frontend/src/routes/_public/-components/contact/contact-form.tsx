@@ -208,7 +208,7 @@ export function ContactForm({
       <SubmitButton
         isPending={mutation.isPending}
         size="lg"
-        className="min-h-12 w-full self-start sm:w-auto"
+        className="min-h-12 w-full"
       >
         {m.contact_form_submit()}
       </SubmitButton>
