@@ -15,7 +15,7 @@ Prioridade: `Alta` · `Média` · `Baixa`.
 
 ## Vitrine
 
-- Em andamento · Páginas públicas em `feat/vitrine-paginas-publicas`. Paleta pastel nos dois temas públicos, composição, navegação, guia por etapa e coluna de entrada aguardam revisão e verificação em fila.
+- Em andamento · Páginas públicas em `feat/vitrine-paginas-publicas`. Revisão aprovada para a paleta pastel nos dois temas públicos, composição, navegação, guia por etapa e coluna de entrada. Na verificação, o guia recebeu correção de teclado e teste de regressão.
 
 - Verificada em 31/12/2026 · Vitrine, entrada e perfil nos três idiomas. Falta validar teclado e área segura em aparelho físico.
 

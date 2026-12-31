@@ -70,6 +70,10 @@ A definição de pronto da casa vale aqui sem cópia: `_standards/tooling.md` §
 
 ## 7. Teste manual antes do release
 
+No guia de cada serviço, conferir a lista vertical na árvore de acessibilidade. Com foco na
+primeira etapa, ↓ move o foco para a segunda. Enter troca o texto. ↑ volta à primeira.
+O link no painel leva a `#contato` sem alterar o que já foi digitado.
+
 Na revisão de 31/12/2026, a API local passou em 38 testes funcionais de contato, sessão e perfil.
 O Chromium passou em 62 testes do projeto. A rodada adicional cobriu 1.218 combinações de
 rota, acesso, idioma, tema e largura, incluindo as guardas e as páginas de erro. O contato

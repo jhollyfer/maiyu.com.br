@@ -37,7 +37,7 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 
 ## Próximos passos
 
-Revisar o diff. Na vez da verificação, compilar os idiomas, conferir os pacotes na ordem da fila e comparar a vitrine e as referências no Chromium. Atualizar as capturas e a matriz.
+Levar ao padrão a orientação das abas. O componente compartilhado aplica a direção ao estilo, mas não a repassa à raiz. O guia de etapas usa a raiz do Base UI com as peças visuais do kit. Manter o teste das setas ao sincronizar.
 
 Validar teclado virtual e área segura em aparelhos físicos. Conferir a revisão publicada e os canais de contato sem enviar dados de teste em produção.
 

@@ -10,7 +10,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 - As páginas públicas e a entrada ganharam tons pastel nos temas claro e escuro. O perfil mantém as cores anteriores.
 - A faixa de projetos leva a cada sistema pelo nome. O menu agrupa os serviços e o rodapé inclui as seis páginas.
-- Cada serviço mostra o que contar à equipe conforme a etapa do projeto.
+- Cada serviço mostra o que contar à equipe conforme a etapa do projeto. As setas ↑ e ↓ percorrem as etapas e Enter abre a orientação.
 - No contato, o formulário aparece antes dos canais diretos. A entrada em telas grandes ganhou uma coluna com a marca da Maiyu.
 - A home mostra as setas junto ao título do carrossel e respeita a preferência por movimento reduzido. O menu superior ocupa a altura disponível no celular.
 - Os campos e os controles de senha ganharam mais espaço. No contato, os erros ficaram mais legíveis e o foco vai para a confirmação de envio.

@@ -27,3 +27,20 @@ it('shows the selected project stage and points to the form', async () => {
   ).toBe('#contato')
   expect(idea.getAttribute('aria-selected')).toBe('false')
 })
+
+it('moves focus vertically and activates the stage with Enter', async () => {
+  const user = userEvent.setup()
+  render(<StageGuide />)
+
+  const list = screen.getByRole('tablist')
+  expect(list.getAttribute('aria-orientation')).toBe('vertical')
+  const tabs = screen.getAllByRole('tab')
+  await user.tab()
+  expect(document.activeElement).toBe(tabs[0])
+  await user.keyboard('{ArrowDown}')
+  expect(document.activeElement).toBe(tabs[1])
+  await user.keyboard('{Enter}')
+  expect(tabs[1]?.getAttribute('aria-selected')).toBe('true')
+  await user.keyboard('{ArrowUp}')
+  expect(document.activeElement).toBe(tabs[0])
+})

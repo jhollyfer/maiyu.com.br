@@ -1,8 +1,9 @@
+import { Tabs } from '@base-ui/react/tabs'
 import type * as React from 'react'
 
 import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '#/components/ui/tabs'
+import { TabsContent, TabsList, TabsTrigger } from '#/components/ui/tabs'
 import { CONTACT_STAGE_LABELS } from '#/lib/labels'
 import { m } from '#/paraglide/messages'
 import { CONTACT_STAGE, CONTACT_STAGES, type ContactStage } from '@maiyu/shared'
@@ -17,6 +18,9 @@ const GUIDES = {
 
 /**
  * Exploring the prompts must not change an answer already typed into the form.
+ * The kit root only sets data-orientation. Base UI needs the orientation prop
+ * to expose the vertical list and handle ArrowUp and ArrowDown.
+ * _doc-lib/base-ui.md#react/components/tabs https://base-ui.com/react/components/tabs.md
  * _doc-lib/shadcn.md#tabs https://ui.shadcn.com/docs/components/base/tabs.md
  */
 export function StageGuide(): React.JSX.Element {
@@ -29,10 +33,11 @@ export function StageGuide(): React.JSX.Element {
       <h2 id="stage-title" className="section-title text-h2 font-extrabold">
         {m.stage_title()}
       </h2>
-      <Tabs
+      <Tabs.Root
+        data-slot="tabs"
         orientation="vertical"
         defaultValue={CONTACT_STAGE.IDEA}
-        className="mt-7 flex-col gap-5 md:flex-row md:items-center lg:gap-14"
+        className="group/tabs mt-7 flex flex-col gap-5 md:flex-row md:items-center lg:gap-14"
       >
         <TabsList
           aria-labelledby="stage-title"
@@ -65,7 +70,7 @@ export function StageGuide(): React.JSX.Element {
             </Card>
           </TabsContent>
         ))}
-      </Tabs>
+      </Tabs.Root>
     </section>
   )
 }
