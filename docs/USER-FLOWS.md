@@ -65,6 +65,12 @@ O roteador aplica os prefixos `/pt-br`, `/en` e `/es` aos destinos.
 A home, as páginas dos serviços e `/contact` oferecem o formulário. O visitante também pode
 escolher e-mail, telefone ou WhatsApp nos canais disponíveis.
 
+Antes de enviar, é possível abrir uma pergunta com toque, Enter ou Espaço. Abrir outra fecha a anterior.
+Cada serviço traz uma pergunta própria. Em `/contact`, as perguntas explicam investimento, telefone
+e resposta por e-mail. O link “Ir ao formulário” move o foco para `#contato` e mantém os campos
+preenchidos. Os atalhos para o formulário na própria página não abrem a confirmação de saída.
+O botão Voltar do navegador retorna à página anterior, sem uma parada extra a cada atalho.
+
 1. Preencha nome, e-mail, tipo de projeto, etapa, investimento e mensagem. O telefone é opcional.
 2. Ao enviar, corrija os campos indicados. Durante o pedido, o botão exibe progresso e fica desabilitado.
 3. O recibo recebe o foco após o envio. Em caso de falha, revise a mensagem e tente novamente com os dados preenchidos.

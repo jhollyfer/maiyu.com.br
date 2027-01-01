@@ -19,10 +19,7 @@ import { m } from '#/paraglide/messages'
  */
 export function ProjectCarousel(): React.JSX.Element {
   return (
-    <section
-      data-slot="home-carousel"
-      className="border-b border-border pb-10 md:pb-16"
-    >
+    <section data-slot="home-carousel" className="pb-10 md:pb-16">
       <div className="mx-auto max-w-page px-4 md:px-8">
         <Carousel
           aria-labelledby="carousel-title"

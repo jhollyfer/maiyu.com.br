@@ -8,6 +8,8 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Visual
 
+- Os atalhos para o formulário levam o foco até ele e preservam o rascunho sem pedir confirmação para ficar na mesma página.
+- As bordas dos campos ficaram mais suaves nos dois temas. O cabeçalho mantém o mesmo contorno ao rolar. Os botões principais, as etapas e os cartões de serviço perderam as linhas extras.
 - As páginas públicas e a entrada ganharam tons pastel nos temas claro e escuro. O perfil mantém as cores anteriores.
 - A faixa de projetos leva a cada sistema pelo nome. O menu agrupa os serviços e o rodapé inclui as seis páginas.
 - Cada serviço mostra o que contar à equipe conforme a etapa do projeto. As setas ↑ e ↓ percorrem as etapas e Enter abre a orientação.
@@ -21,6 +23,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Adicionado
 
+- A home, as páginas dos serviços e o contato respondem perguntas frequentes. Você pode ler a resposta e seguir para o formulário sem sair da página.
 - Nova home: a promessa com o botão "Contar o meu projeto", os seis serviços em abas com a tela real de cada um, "Os sistemas que fizemos" com capa e estado, "Como trabalhamos", "Quem somos" com a equipe (Lenny Ramos, CEO; Jhollyfer Rodrigues, CTO; Dimerson e Matheus, trainees), e o formulário.
 - O formulário de contato volta ao ar na home, no contato e na página de serviço, e pede telefone (opcional, de qualquer país), tipo de projeto, momento e faixa de investimento.
 - Página do serviço de MVP, com o problema, o que fazemos, o prazo (em geral até 90 dias), o que entra, o exemplo real e o formulário com o tipo já marcado.

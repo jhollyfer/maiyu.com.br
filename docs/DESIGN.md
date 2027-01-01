@@ -13,7 +13,7 @@ Nos celulares, as duas ações da abertura ocupam a largura disponível. A secun
 
 A home apresenta duas telas reais sobre o gradiente do tema. Depois vêm os atalhos por nome, o carrossel,
 os seis serviços, o projeto em destaque, a grade de projetos, as etapas do trabalho, a apresentação
-da Maiyu e o formulário. O portfólio, os serviços e o contato usam o mesmo tema.
+da Maiyu, as perguntas frequentes e o formulário. O portfólio, os serviços e o contato usam o mesmo tema.
 
 ## 2. Cores
 
@@ -30,7 +30,11 @@ o CSS segue o sistema operacional. Os valores no CSS usam OKLCH.
 | Destaque nos títulos | #006f84 | #31e1f7 |
 | Símbolo | #88ff9a sobre #090e16 | #88ff9a sobre #090e16 |
 
-No perfil, os campos mantêm o contorno reforçado e o vermelho de erro mais escuro no tema claro.
+Por pedido do dono em 31/12/2026, vitrine, entrada e perfil usam as bordas suaves do shadcn.
+No claro, `--border` e `--input` compartilham o neutro `oklch(0.922 0 0)`. No escuro,
+o branco tem 10% de opacidade nas divisórias e 15% nos campos. O foco mantém o anel de
+3 px e os campos inválidos mantêm a indicação de erro. Os números separam as etapas do
+processo. Os cartões de serviço se distinguem pelo fundo e as colunas do rodapé pelo espaço.
 
 ### Páginas públicas e entrada
 
@@ -49,10 +53,10 @@ O perfil usa o tema base. O símbolo, a tipografia e a escala de raios continuam
 | Destaque e processo dos serviços | Navy com texto claro | Navy com acentos suaves |
 
 O kit usa `primary` tanto no fundo dos botões quanto no texto dos links. No escopo público,
-os links usam `link` para que o verde pastel não se confunda com o fundo. As ações usam
-`public-highlight` na borda e `accent` sob o ponteiro. O seletor usa `muted` ao passar o
-ponteiro e os campos inválidos usam `destructive` opaco. Isso mantém o contraste onde a
-transparência padrão do kit enfraquecia a borda. Links, botões e abas usam o contorno
+os links usam `link` para que o verde pastel não se confunda com o fundo. Os botões
+principais conservam a borda transparente da variante padrão e usam `accent` sob o
+ponteiro. O seletor usa `muted` ao passar o ponteiro e os campos inválidos usam
+`destructive` opaco. Links, botões e abas usam o contorno
 de foco de 3 px em `ring`, com afastamento de 3 px.
 
 Contraste calculado a partir dos tokens em sRGB, antes da conferência no Chromium.
@@ -67,8 +71,9 @@ fundo no trecho marcado. O cálculo usa o tom verde na base do gradiente.
 | Título sobre a faixa verde | 6,77:1 | 6,85:1 |
 | Texto sobre a faixa navy | 12,93:1 | 14,23:1 |
 | Erro sobre cartão | 5,84:1 | 9,13:1 |
-| Borda sobre preenchimento do campo | 5,30:1 | 3,68:1 |
-| Borda do seletor sob o ponteiro | 4,64:1 | 5,56:1 |
+| Texto das tecnologias sobre fundo suave no destaque | 9,67:1 | 10,71:1 |
+| Cor de foco sobre preenchimento do campo | 11,22:1 | 11,16:1 |
+| Borda em repouso sobre preenchimento do campo | 1,25:1 | 1,62:1 |
 | Foco opaco sobre as superfícies claras ou tingidas, menor razão | 9,21:1 | 10,25:1 |
 
 O teste da paleta pública usa `ThemePalette` do kit. As [cores em pares](https://ui.shadcn.com/docs/theming.md)
@@ -112,7 +117,7 @@ acima dos títulos de seção. Valores que se alinham nas etapas usam números t
 
 ## 5. Elevação e camadas
 
-O cabeçalho flutua sobre uma superfície com o raio padrão de `Card`. Depois de 24 px de rolagem, a borda e a sombra ficam mais fortes. A janela de ampliação contém a rolagem da imagem.
+O cabeçalho flutua sobre uma superfície com o raio padrão de `Card`. Depois de 24 px de rolagem, o fundo ganha desfoque e sombra leve. A borda permanece a mesma e um sublinhado identifica a página de contato ativa. A janela de ampliação contém a rolagem da imagem.
 
 ## 6. Formas
 
@@ -212,6 +217,16 @@ O tema dimensiona os campos e os grupos com borda. Nos formulários de contato, 
 os controles têm ao menos 44 px de altura, o texto de digitação tem pelo menos 16 px e o envio
 tem pelo menos 48 px. Os componentes compartilhados continuam com as variantes do kit.
 
+### Perguntas frequentes
+
+Na home e nos serviços, o bloco antecede o contato. Em `/contact`, vem depois do formulário e dos canais.
+Em telas estreitas, as três perguntas ficam sob o título, o texto de apoio e o link para o formulário.
+A partir de `md`, a introdução ocupa duas das cinco colunas e as perguntas ocupam as outras três.
+Cada pergunta usa um `Card` com `bg-tint-mint` e o raio do kit. O link usa `buttonVariants` em `outline` e `lg`.
+O `Accordion` abre uma resposta por vez. A redução de movimento desliga a animação desse painel.
+O início da resposta usa `pt-3` para separar a primeira linha do contorno de foco do botão.
+A decisão #25 mantém a página independente de perguntas fora do site.
+
 ## 8. Estados de tela
 
 | Estado     | Como aparece                                                                   |
@@ -221,7 +236,7 @@ tem pelo menos 48 px. Os componentes compartilhados continuam com as variantes d
 | Erro       | `NotFoundPage` com código 500, "Tentar de novo" e "Voltar ao início"           |
 | Sucesso    | no contato, o recibo substitui o formulário e recebe o foco |
 
-No contato, a superfície `card` mantém o contraste dos erros e contornos. A região sinaliza
+No contato, a superfície `card` mantém o contraste dos erros e do foco. A região sinaliza
 o envio com `aria-busy`. Se a API falhar, a mensagem aparece junto da ação e os campos mantêm os dados.
 
 ## 9. Movimento

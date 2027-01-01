@@ -11,11 +11,12 @@ import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { getServiceBySlug } from '#/lib/services'
 import { m } from '#/paraglide/messages'
-
 import {
-  CONTACT_SECTION_ID,
+  ContactAnchor,
   ContactSection,
-} from '../../-components/contact/contact-section'
+} from '#/routes/_public/-components/contact/contact-section'
+import { FrequentQuestions } from '#/routes/_public/-components/landing/frequent-questions'
+
 import { HeroScreens } from '../../-components/landing/hero-screens'
 import { ProcessSteps } from '../../-components/landing/process-steps'
 import { PageHero } from '../../-components/page-hero'
@@ -110,15 +111,9 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
         }
       >
         <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-4">
-          <a
-            href={'#'.concat(CONTACT_SECTION_ID)}
-            className={buttonVariants({
-              size: 'lg',
-              className: 'hero-action',
-            })}
-          >
+          <ContactAnchor>
             {m.home_service_cta()} <ArrowRightIcon aria-hidden="true" />
-          </a>
+          </ContactAnchor>
           <a
             href="#etapa"
             className={buttonVariants({
@@ -154,6 +149,7 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
 
       <StageGuide />
       <ProcessSteps dark />
+      <FrequentQuestions topic={service.id} />
       <ContactSection projectType={service.id} />
     </>
   )

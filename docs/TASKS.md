@@ -15,7 +15,11 @@ Prioridade: `Alta` · `Média` · `Baixa`.
 
 ## Vitrine
 
-- Feita localmente · Páginas públicas em `feat/vitrine-paginas-publicas`. Revisão aprovada para a paleta pastel nos dois temas públicos, composição, navegação, guia por etapa e coluna de entrada. A verificação cobriu as seis páginas de serviços com o guia corrigido. Com o seletor do kit, o teste de idioma do perfil passou em celular, tablet e desktop. Publicação pendente de autorização.
+- Feita · Bordas suaves do shadcn na vitrine, na entrada e no perfil. Cabeçalho ao rolar, contato ativo, foco e erros conferidos nos dois temas.
+
+- Feita · Perguntas frequentes na home, nos seis serviços e no contato em `feat/vitrine-perguntas`. Decisão #25. Retorno ao rascunho e confirmação de saída cobertos no Chromium. Espaço acima da resposta para o foco do teclado.
+
+- Publicada no PR #78 · Páginas públicas em `feat/vitrine-paginas-publicas`. Revisão aprovada para a paleta pastel nos dois temas públicos, composição, navegação, guia por etapa e coluna de entrada. A verificação cobriu as seis páginas de serviços com o guia corrigido. Com o seletor do kit, o teste de idioma do perfil passou em celular, tablet e desktop.
 
 - Verificada em 31/12/2026 · Vitrine, entrada e perfil nos três idiomas. Falta validar teclado e área segura em aparelho físico.
 

@@ -27,7 +27,7 @@ export const navLinkVariants = cva(
          * on the active one. `min-h-11` clears WCAG 2.5.5's 44px with room to spare.
          */
         sheet:
-          'group flex min-h-11 items-center justify-between border-b border-foreground/[0.08] px-3 py-3 font-display text-h4 font-semibold data-[status=active]:text-headline data-[status=active]:underline data-[status=active]:underline-offset-4',
+          'group flex min-h-11 items-center justify-between border-b border-border px-3 py-3 font-display text-h4 font-semibold data-[status=active]:text-headline data-[status=active]:underline data-[status=active]:underline-offset-4',
         /** The footer. `min-h-11` and `min-w-11` for the same touch target: "Home" alone is under 44px wide. */
         footer:
           'inline-flex min-h-11 min-w-11 items-center gap-1 text-body text-foreground/70 hover:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-4',

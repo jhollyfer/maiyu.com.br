@@ -47,8 +47,8 @@ export function FeaturedProject(): React.JSX.Element {
             {project.tech.map((tech) => (
               <li key={tech}>
                 <Badge
-                  variant="outline"
-                  className="h-auto border-on-navy/40 py-1 text-on-navy"
+                  variant="secondary"
+                  className="h-auto bg-on-navy/10 py-1 text-on-navy"
                 >
                   {tech}
                 </Badge>

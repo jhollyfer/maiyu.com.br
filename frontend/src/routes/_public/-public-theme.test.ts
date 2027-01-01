@@ -53,13 +53,25 @@ describe.each(['light', 'dark'] as const)('public palette in %s', (mode) => {
   it('keeps actions and the featured case legible', () => {
     check('public-primary-foreground', color('public-primary'))
     check('public-primary-foreground', color('public-accent'))
+    const badge = ThemePalette.faded(color('on-navy'), 0.1)
+    check('on-navy', ThemePalette.over(badge, color('public-band')))
     check('on-navy', color('public-band'))
     check('public-primary', color('public-band'))
   })
 
-  it('keeps field text, outlines and errors visible, including on hover', () => {
+  it('uses the soft shadcn border and input tokens at rest', () => {
+    if (mode === 'light') {
+      expect(color('input')).toEqual(color('border'))
+      return
+    }
+
+    expect(color('border').alpha).toBe(0.1)
+    expect(color('input').alpha).toBe(0.15)
+  })
+
+  it('keeps field text, focus and errors visible, including on hover', () => {
     const opacity = { light: 0, dark: 0.3 }
-    const fill = ThemePalette.faded(color('public-input'), opacity[mode])
+    const fill = ThemePalette.faded(color('input'), opacity[mode])
     const card = color('public-card')
     check('public-error', card)
     for (const surface of [
@@ -68,7 +80,7 @@ describe.each(['light', 'dark'] as const)('public palette in %s', (mode) => {
       color('public-muted'),
     ]) {
       check('public-muted-foreground', surface)
-      check('public-input', surface, 3)
+      check('foreground', surface)
       check('public-error', surface, 3)
       check('public-ring', surface, 3)
     }

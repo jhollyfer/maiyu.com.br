@@ -21,8 +21,9 @@
 
 | Fluxo                     | Caminho feliz                                                                                                                    | Caminhos de erro                                               | Teste                                                                                                                                    |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Tema público | Contraste das superfícies, campos, ações e título marcado em claro e escuro | Cor ausente, texto abaixo de 4,5 ou controle abaixo de 3 | `routes/_public/-public-theme.test.ts` |
+| Tema público | Bordas suaves do shadcn, contraste dos textos, foco e erros nos dois temas | Campo com contorno reforçado em repouso, texto abaixo de 4,5 ou foco abaixo de 3 | `routes/_public/-public-theme.test.ts` |
 | Home | Seções, atalhos e carrossel | Destino inexistente ou slide sem nome | `routes/_public/-components/home/home.test.tsx` |
+| Perguntas frequentes | Abrir e fechar pelo teclado, trocar de serviço e voltar ao formulário | Resposta da página anterior, perda do rascunho ou atalho sem destino | `home.test.tsx`, `service-page.test.tsx`, `contact.test.tsx` |
 | Serviços | Trocar a etapa e seguir ao formulário | Texto da etapa anterior ou destino incorreto | `routes/_public/services/-components/stage-guide.test.tsx` |
 | Navegação | Atalho de conteúdo e menu com título, descrição e grupo de serviços expansível | Foco sem destino ou painel sem nome | `routes/_public/layout.test.tsx`, `routes/_public/-components/header.test.tsx` |
 | Contato | Tipo de serviço, idioma e foco no recibo | Campos obrigatórios, Enter repetido, pendência, falha e nova tentativa | `routes/_public/-components/contact/contact-form.test.tsx` |
@@ -72,7 +73,19 @@ A definição de pronto da casa vale aqui sem cópia: `_standards/tooling.md` §
 
 No guia de cada serviço, conferir a lista vertical na árvore de acessibilidade. Com foco na
 primeira etapa, ↓ move o foco para a segunda. Enter troca o texto. ↑ volta à primeira.
-O link no painel leva a `#contato` sem alterar o que já foi digitado.
+Com uma mensagem digitada, use os atalhos da abertura, do guia e das perguntas para chegar a
+`#contato`. O foco deve ficar no destino, abaixo do cabeçalho, sem abrir o alerta de saída.
+Tab deve entrar na seção. Ao mudar de página, cancele a saída e confira o rascunho.
+O teste `frontend/e2e/contact-draft.spec.ts` repete o retorno das perguntas por Enter e a
+tentativa de sair pelo portfólio na home, no serviço de MVP e no contato.
+
+Em `2fb3f6d`, passaram 319 unitários do shared, 1.171 da API, 1.924 do frontend e 730
+funcionais da API. O Chromium passou em 516 casos distintos. Depois de duas interrupções
+por sinal, os projetos rodaram em série com um worker e banco descartável. Os nove novos
+casos cobrem o alerta indevido ao retornar para `#contato` com o formulário alterado.
+As 1.218 combinações de rota e acesso, as 336 de perguntas e as seis de bordas passaram.
+A leitura das capturas mostrou o contorno sobre a primeira linha da resposta. Ao repetir,
+medir também o espaço entre o fim do contorno de foco e o texto nos dois temas.
 
 A rodada pastel de 31/12/2026 passou em 319 testes unitários do shared, 1.171 da API e
 1.919 do frontend. As 252 combinações dos seis serviços foram repetidas após a correção

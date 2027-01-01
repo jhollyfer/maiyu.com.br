@@ -5,9 +5,10 @@ import { buttonVariants } from '#/components/ui/button'
 import { projects } from '#/lib/projects'
 import { m } from '#/paraglide/messages'
 
-import { CONTACT_SECTION_ID, ContactSection } from '../contact/contact-section'
+import { ContactAnchor, ContactSection } from '../contact/contact-section'
 import { AboutTeam } from '../landing/about-team'
 import { FeaturedProject } from '../landing/featured-project'
+import { FrequentQuestions } from '../landing/frequent-questions'
 import { HeroScreens, HERO_SCREENS } from '../landing/hero-screens'
 import { ProcessSteps } from '../landing/process-steps'
 import { ProjectCarousel } from '../landing/project-carousel'
@@ -26,15 +27,9 @@ export function Home(): React.JSX.Element {
         aside={<HeroScreens screens={HERO_SCREENS} />}
       >
         <div className="flex flex-col items-center gap-1 sm:flex-row sm:flex-wrap sm:gap-4">
-          <a
-            href={'#'.concat(CONTACT_SECTION_ID)}
-            className={buttonVariants({
-              size: 'lg',
-              className: 'hero-action',
-            })}
-          >
+          <ContactAnchor>
             {m.home_hero_cta()} <ArrowRightIcon aria-hidden="true" />
-          </a>
+          </ContactAnchor>
           <a
             href={'#'.concat(PROJECTS_SECTION_ID)}
             className={buttonVariants({
@@ -53,7 +48,7 @@ export function Home(): React.JSX.Element {
         aria-label={m.portfolio_projects_title()}
         className="mx-auto mb-8 max-w-page px-4 md:mb-12 md:px-8"
       >
-        <ul className="flex flex-wrap items-center justify-center gap-x-2 border-y py-3 lg:justify-between">
+        <ul className="flex flex-wrap items-center justify-center gap-x-2 py-3 lg:justify-between">
           {projects.map((project) => (
             <li key={project.slug}>
               <a
@@ -77,6 +72,7 @@ export function Home(): React.JSX.Element {
       <ProjectsGrid />
       <ProcessSteps />
       <AboutTeam />
+      <FrequentQuestions topic="home" />
       <ContactSection />
     </>
   )

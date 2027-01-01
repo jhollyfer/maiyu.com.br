@@ -26,15 +26,15 @@ export function Footer({
   return (
     <footer data-slot="site-footer" className="relative pt-10">
       <div className="mx-auto max-w-page px-4 md:px-8">
-        <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-8 lg:grid-cols-5 lg:gap-x-0 lg:divide-x lg:divide-border">
-          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5 lg:first:pl-0">
+        <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-8 lg:grid-cols-5 lg:gap-x-0">
+          <div className="py-8 lg:px-5 lg:first:pl-0">
             <BrandMark className="mb-5" />
             <p className="max-w-xs text-body-lg leading-snug text-foreground/85">
               {m.footer_tagline()}
             </p>
           </div>
 
-          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5 lg:first:pl-0">
+          <div className="py-8 lg:px-5 lg:first:pl-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_navigation()}
             </p>
@@ -52,7 +52,7 @@ export function Footer({
             </ul>
           </div>
 
-          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5">
+          <div className="py-8 lg:px-5">
             <p className="mb-4 text-small text-muted-foreground">
               {m.nav_services()}
             </p>
@@ -70,7 +70,7 @@ export function Footer({
             </ul>
           </div>
 
-          <div className="border-b border-border py-8 lg:border-b-0 lg:px-5 lg:first:pl-0">
+          <div className="py-8 lg:px-5 lg:first:pl-0">
             <p className="mb-4 text-small text-muted-foreground">
               {m.footer_social()}
             </p>
