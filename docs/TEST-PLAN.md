@@ -73,7 +73,11 @@ A definição de pronto da casa vale aqui sem cópia: `_standards/tooling.md` §
 
 No guia de cada serviço, conferir a lista vertical na árvore de acessibilidade. Com foco na
 primeira etapa, ↓ move o foco para a segunda. Enter troca o texto. ↑ volta à primeira.
-O link no painel leva a `#contato` sem alterar o que já foi digitado.
+Com uma mensagem digitada, use os atalhos da abertura, do guia e das perguntas para chegar a
+`#contato`. O foco deve ficar no destino, abaixo do cabeçalho, sem abrir o alerta de saída.
+Tab deve entrar na seção. Ao mudar de página, cancele a saída e confira o rascunho.
+O teste `frontend/e2e/contact-draft.spec.ts` repete o retorno das perguntas por Enter e a
+tentativa de sair pelo portfólio na home, no serviço de MVP e no contato.
 
 A rodada pastel de 31/12/2026 passou em 319 testes unitários do shared, 1.171 da API e
 1.919 do frontend. As 252 combinações dos seis serviços foram repetidas após a correção

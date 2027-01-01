@@ -11,6 +11,10 @@ import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
+import {
+  CONTACT_SECTION_ID,
+  ContactAnchor,
+} from '#/routes/_public/-components/contact/contact-section'
 import { FrequentQuestions } from '#/routes/_public/-components/landing/frequent-questions'
 
 import { ContactForm } from '../../-components/contact/contact-form'
@@ -80,15 +84,7 @@ export function Contact(): React.JSX.Element {
           />
         }
       >
-        <a
-          href="#contato"
-          className={buttonVariants({
-            size: 'lg',
-            className: 'hero-action',
-          })}
-        >
-          {m.home_hero_cta()}
-        </a>
+        <ContactAnchor>{m.home_hero_cta()}</ContactAnchor>
         <ul className="mt-5 flex flex-col gap-2 text-body">
           {[m.contact_page_languages(), m.contact_page_audience()].map(
             (text) => (
@@ -101,7 +97,7 @@ export function Contact(): React.JSX.Element {
       <section data-slot="contact-body" className="bg-tint-mist py-section">
         <div className="mx-auto grid max-w-page grid-cols-1 gap-8 px-4 md:px-8 lg:grid-cols-12">
           <Card
-            id="contato"
+            id={CONTACT_SECTION_ID}
             tabIndex={-1}
             className="min-w-0 scroll-mt-24 gap-0 p-4 text-body md:p-10 lg:col-span-7 lg:self-start"
           >

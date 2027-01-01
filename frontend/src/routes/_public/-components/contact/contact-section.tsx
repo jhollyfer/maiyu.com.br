@@ -13,6 +13,59 @@ import { ContactForm } from './contact-form'
 /** The anchor of the "Contar o meu projeto" buttons. */
 export const CONTACT_SECTION_ID = 'contato'
 
+/**
+ * A native fragment jump fires popstate and the dirty form mistakes it for an exit.
+ * Only replace this document's fragment. Real departures still go through the guard.
+ * _doc-lib/tanstack-router.md#guide/navigation-blocking
+ * https://raw.githubusercontent.com/tanstack/router/main/docs/router/guide/navigation-blocking.md
+ */
+function focusContact(event: React.MouseEvent<HTMLAnchorElement>): void {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return
+  }
+
+  const target = document.getElementById(CONTACT_SECTION_ID)
+  if (!target) return
+
+  event.preventDefault()
+  window.history.replaceState(
+    window.history.state,
+    '',
+    event.currentTarget.hash,
+  )
+  target.focus({ preventScroll: true })
+  target.scrollIntoView()
+}
+
+export function ContactAnchor({
+  children,
+  variant = 'default',
+}: Readonly<{
+  children: React.ReactNode
+  variant?: 'default' | 'outline'
+}>): React.JSX.Element {
+  return (
+    <a
+      href={'#'.concat(CONTACT_SECTION_ID)}
+      onClick={focusContact}
+      className={buttonVariants({
+        variant,
+        size: 'lg',
+        className: 'hero-action',
+      })}
+    >
+      {children}
+    </a>
+  )
+}
+
 type ContactSectionProps = Readonly<{
   projectType?: ContactProjectType
 }>

@@ -5,7 +5,7 @@ import { buttonVariants } from '#/components/ui/button'
 import { projects } from '#/lib/projects'
 import { m } from '#/paraglide/messages'
 
-import { CONTACT_SECTION_ID, ContactSection } from '../contact/contact-section'
+import { ContactAnchor, ContactSection } from '../contact/contact-section'
 import { AboutTeam } from '../landing/about-team'
 import { FeaturedProject } from '../landing/featured-project'
 import { FrequentQuestions } from '../landing/frequent-questions'
@@ -27,15 +27,9 @@ export function Home(): React.JSX.Element {
         aside={<HeroScreens screens={HERO_SCREENS} />}
       >
         <div className="flex flex-col items-center gap-1 sm:flex-row sm:flex-wrap sm:gap-4">
-          <a
-            href={'#'.concat(CONTACT_SECTION_ID)}
-            className={buttonVariants({
-              size: 'lg',
-              className: 'hero-action',
-            })}
-          >
+          <ContactAnchor>
             {m.home_hero_cta()} <ArrowRightIcon aria-hidden="true" />
-          </a>
+          </ContactAnchor>
           <a
             href={'#'.concat(PROJECTS_SECTION_ID)}
             className={buttonVariants({

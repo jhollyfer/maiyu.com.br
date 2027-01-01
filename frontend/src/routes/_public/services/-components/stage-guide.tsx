@@ -1,14 +1,12 @@
 import { Tabs } from '@base-ui/react/tabs'
 import type * as React from 'react'
 
-import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { TabsContent, TabsList, TabsTrigger } from '#/components/ui/tabs'
 import { CONTACT_STAGE_LABELS } from '#/lib/labels'
 import { m } from '#/paraglide/messages'
+import { ContactAnchor } from '#/routes/_public/-components/contact/contact-section'
 import { CONTACT_STAGE, CONTACT_STAGES, type ContactStage } from '@maiyu/shared'
-
-import { CONTACT_SECTION_ID } from '../../-components/contact/contact-section'
 
 const GUIDES = {
   idea: m.stage_idea_guide,
@@ -57,16 +55,9 @@ export function StageGuide(): React.JSX.Element {
           <TabsContent value={id} key={id} className="min-w-0 focus-ring">
             <Card className="items-start bg-tint-mint p-6 md:p-8">
               <p className="max-w-[48ch] text-body-lg">{GUIDES[id]()}</p>
-              <a
-                href={'#'.concat(CONTACT_SECTION_ID)}
-                className={buttonVariants({
-                  variant: 'outline',
-                  size: 'lg',
-                  className: 'hero-action',
-                })}
-              >
+              <ContactAnchor variant="outline">
                 {m.home_service_cta()}
-              </a>
+              </ContactAnchor>
             </Card>
           </TabsContent>
         ))}

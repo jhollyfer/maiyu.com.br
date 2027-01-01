@@ -8,6 +8,7 @@ Mudanças de Maiyu que quem usa percebe. Formato
 
 ### Visual
 
+- Os atalhos para o formulário levam o foco até ele e preservam o rascunho sem pedir confirmação para ficar na mesma página.
 - As bordas dos campos ficaram mais suaves nos dois temas. O cabeçalho mantém o mesmo contorno ao rolar. Os botões principais, as etapas e os cartões de serviço perderam as linhas extras.
 - As páginas públicas e a entrada ganharam tons pastel nos temas claro e escuro. O perfil mantém as cores anteriores.
 - A faixa de projetos leva a cada sistema pelo nome. O menu agrupa os serviços e o rodapé inclui as seis páginas.

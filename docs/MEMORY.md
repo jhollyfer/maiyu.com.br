@@ -26,6 +26,8 @@ A verificação anterior cobriu 507 casos de navegador, conforme `TEST-PLAN.md` 
 
 Em `feat/vitrine-perguntas`, a decisão #25 devolve só os blocos de perguntas da home, dos serviços e do contato.
 Cada serviço abre com uma dúvida própria. O conteúdo local usa o Accordion do kit nos três idiomas.
+Os atalhos de contato atualizam o fragmento da página e levam o foco ao formulário. O primeiro
+teste com rascunho revelou um pedido de confirmação de saída ao voltar das perguntas.
 A paleta pastel pública e a composição por rota estão em `DESIGN.md` §2 e §12. A área privada conserva a paleta base. O PR #77 da revisão anterior já entrou na main.
 
 Revisão local em `fix/vitrine-acessibilidade` sobre `b5bae4c6`. O carrossel, a navegação,
@@ -43,6 +45,10 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 **Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Depois (branch `refactor/remove-carreiras-blog-faq`): saíram carreiras, diário e perguntas, por ordem do dono (`DECISIONS.md` #22). Home repaginada (grade de serviços, faixa de destaque, projetos em duas colunas; `DECISIONS.md` #23). Portfólio, serviços e contato no mesmo ritmo e a vitrine na linguagem da ClickSoft (`DECISIONS.md` #24; branch `feat/paginas-internas-repaginadas`). Falta a dúvida se `/services/*` e `/contact` ficam.
 
 ## Próximos passos
+
+Encaminhar ao `maiyu-pattern` o caso do `FormShellLeaveGuard` com mudança de fragmento
+na mesma página. O guard trata o `popstate` como saída mesmo quando o formulário continua
+montado. O teste `frontend/e2e/contact-draft.spec.ts` cobre o retorno local e a saída real.
 
 Antes do próximo sync, conferir no `maiyu-pattern` a atualização da decisão #1195 e de `ThemeContrast`
 para a borda de campo padrão do shadcn (decisão local #26). O kit deste checkout ainda cobra 3:1

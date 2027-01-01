@@ -17,7 +17,7 @@ Prioridade: `Alta` · `Média` · `Baixa`.
 
 - Em andamento · Bordas suaves do shadcn na vitrine, na entrada e no perfil. Conferir cabeçalho ao rolar, contato ativo, foco e erros nos dois temas.
 
-- Em andamento · Perguntas frequentes na home, nos seis serviços e no contato em `feat/vitrine-perguntas`. Decisão #25. Verificar teclado, troca de serviço e preservação do rascunho.
+- Em andamento · Perguntas frequentes na home, nos seis serviços e no contato em `feat/vitrine-perguntas`. Decisão #25. Repetir o teste do rascunho após corrigir o foco dos atalhos de contato e conferir a confirmação ao sair.
 
 - Publicada no PR #78 · Páginas públicas em `feat/vitrine-paginas-publicas`. Revisão aprovada para a paleta pastel nos dois temas públicos, composição, navegação, guia por etapa e coluna de entrada. A verificação cobriu as seis páginas de serviços com o guia corrigido. Com o seletor do kit, o teste de idioma do perfil passou em celular, tablet e desktop.
 

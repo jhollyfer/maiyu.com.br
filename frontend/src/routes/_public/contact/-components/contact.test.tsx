@@ -45,7 +45,19 @@ describe('Contact', () => {
     ).toBeTruthy()
     const link = screen.getByRole('link', { name: m.faq_cta() })
     expect(link.getAttribute('href')).toBe('#contato')
-    expect(screen.getByDisplayValue(draft).closest('#contato')).not.toBeNull()
+    const initialUrl = window.location.href
+    const historyLength = window.history.length
+    try {
+      link.focus()
+      await user.keyboard('{Enter}')
+      expect(window.location.hash).toBe('#contato')
+      expect(window.history.length).toBe(historyLength)
+      expect(document.activeElement).toBe(
+        screen.getByDisplayValue(draft).closest('#contato'),
+      )
+    } finally {
+      window.history.replaceState(window.history.state, '', initialUrl)
+    }
   })
 
   it('when rendered, it shows the form and not the old notice', () => {

@@ -6,13 +6,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '#/components/ui/accordion'
-import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { cn } from '#/lib/cn'
 import type { ServiceId } from '#/lib/services'
 import { m } from '#/paraglide/messages'
 
-import { CONTACT_SECTION_ID } from '../contact/contact-section'
+import { ContactAnchor } from '../contact/contact-section'
 
 type Topic = 'home' | 'contact' | ServiceId
 type Question = readonly [question: () => string, answer: () => string]
@@ -81,16 +80,7 @@ export function FrequentQuestions({
         <p className="mt-4 mb-6 max-w-prose text-body text-muted-foreground">
           {m.faq_lead()}
         </p>
-        <a
-          href={'#'.concat(CONTACT_SECTION_ID)}
-          className={buttonVariants({
-            variant: 'outline',
-            size: 'lg',
-            className: 'hero-action',
-          })}
-        >
-          {m.faq_cta()}
-        </a>
+        <ContactAnchor variant="outline">{m.faq_cta()}</ContactAnchor>
       </div>
       <Accordion key={topic} className="min-w-0 gap-3 md:col-span-3">
         {questionsFor(topic).map(([question, answer]) => (
