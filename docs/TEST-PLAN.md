@@ -79,6 +79,14 @@ Tab deve entrar na seção. Ao mudar de página, cancele a saída e confira o ra
 O teste `frontend/e2e/contact-draft.spec.ts` repete o retorno das perguntas por Enter e a
 tentativa de sair pelo portfólio na home, no serviço de MVP e no contato.
 
+Em `2fb3f6d`, passaram 319 unitários do shared, 1.171 da API, 1.924 do frontend e 730
+funcionais da API. O Chromium passou em 516 casos distintos. Depois de duas interrupções
+por sinal, os projetos rodaram em série com um worker e banco descartável. Os nove novos
+casos cobrem o alerta indevido ao retornar para `#contato` com o formulário alterado.
+As 1.218 combinações de rota e acesso, as 336 de perguntas e as seis de bordas passaram.
+A leitura das capturas mostrou o contorno sobre a primeira linha da resposta. Ao repetir,
+medir também o espaço entre o fim do contorno de foco e o texto nos dois temas.
+
 A rodada pastel de 31/12/2026 passou em 319 testes unitários do shared, 1.171 da API e
 1.919 do frontend. As 252 combinações dos seis serviços foram repetidas após a correção
 das setas. A lista ficou vertical nos três idiomas, com controles de 50 px. Os 378 botões

@@ -89,7 +89,7 @@ export function FrequentQuestions({
               <AccordionTrigger className="min-h-12 items-center gap-4 p-4 text-body-lg font-semibold motion-reduce:transition-none">
                 {question()}
               </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4 text-body">
+              <AccordionContent className="px-4 pt-3 pb-4 text-body">
                 <p className="max-w-prose">{answer()}</p>
               </AccordionContent>
             </Card>

@@ -224,6 +224,7 @@ Em telas estreitas, as três perguntas ficam sob o título, o texto de apoio e o
 A partir de `md`, a introdução ocupa duas das cinco colunas e as perguntas ocupam as outras três.
 Cada pergunta usa um `Card` com `bg-tint-mint` e o raio do kit. O link usa `buttonVariants` em `outline` e `lg`.
 O `Accordion` abre uma resposta por vez. A redução de movimento desliga a animação desse painel.
+O início da resposta usa `pt-3` para separar a primeira linha do contorno de foco do botão.
 A decisão #25 mantém a página independente de perguntas fora do site.
 
 ## 8. Estados de tela

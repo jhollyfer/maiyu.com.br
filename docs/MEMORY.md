@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                                         | Progresso | Status       |
 | ---------- | -------------------------------------------------- | --------- | ------------ |
-| 2026-12-31 | Vitrine, entrada e perfil | Perguntas frequentes e bordas suaves | Em revisão |
+| 2026-12-31 | Vitrine, entrada e perfil | Perguntas frequentes e bordas suaves | Verificação final |
 
 ## Já feito
 
@@ -28,6 +28,8 @@ Em `feat/vitrine-perguntas`, a decisão #25 devolve só os blocos de perguntas d
 Cada serviço abre com uma dúvida própria. O conteúdo local usa o Accordion do kit nos três idiomas.
 Os atalhos de contato atualizam o fragmento da página e levam o foco ao formulário. O primeiro
 teste com rascunho revelou um pedido de confirmação de saída ao voltar das perguntas.
+Em `2fb3f6d`, a correção passou nos nove novos casos do Chromium. A leitura das capturas
+mostrou que o foco encostava na resposta aberta. O painel ganhou espaço acima do texto.
 A paleta pastel pública e a composição por rota estão em `DESIGN.md` §2 e §12. A área privada conserva a paleta base. O PR #77 da revisão anterior já entrou na main.
 
 Revisão local em `fix/vitrine-acessibilidade` sobre `b5bae4c6`. O carrossel, a navegação,
@@ -54,7 +56,7 @@ Antes do próximo sync, conferir no `maiyu-pattern` a atualização da decisão 
 para a borda de campo padrão do shadcn (decisão local #26). O kit deste checkout ainda cobra 3:1
 em repouso e registra aviso no primeiro ciclo. Manter a verificação de foco e ícones.
 
-Conferir os campos, o foco, o cabeçalho e as perguntas na fila de verificação e registrar os resultados separadamente do PR #78. Manter `/faq` fora da navegação e do sitemap, com resposta 404.
+Conferir a versão publicada nos três idiomas após integrar. Manter `/faq` fora da navegação e do sitemap, com resposta 404.
 
 O teste de idioma do perfil recebeu apenas o seletor do padrão `a70ede43`. O arquivo ficará diferente do modelo completo até o sync, bloqueado por `painel` ligado e `table` desligado no manifesto. Ao sincronizar, conferir o menu da conta e as três larguras. Registrar os resultados no PR.
 
