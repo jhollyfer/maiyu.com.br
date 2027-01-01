@@ -11,9 +11,9 @@ import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
+import { FrequentQuestions } from '#/routes/_public/-components/landing/frequent-questions'
 
 import { ContactForm } from '../../-components/contact/contact-form'
-import { FrequentQuestions } from '../../-components/landing/frequent-questions'
 import { PageHero } from '../../-components/page-hero'
 import { Photo } from '../../-components/photo'
 

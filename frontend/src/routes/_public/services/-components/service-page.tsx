@@ -11,12 +11,12 @@ import { buttonVariants } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { getServiceBySlug } from '#/lib/services'
 import { m } from '#/paraglide/messages'
+import { FrequentQuestions } from '#/routes/_public/-components/landing/frequent-questions'
 
 import {
   CONTACT_SECTION_ID,
   ContactSection,
 } from '../../-components/contact/contact-section'
-import { FrequentQuestions } from '../../-components/landing/frequent-questions'
 import { HeroScreens } from '../../-components/landing/hero-screens'
 import { ProcessSteps } from '../../-components/landing/process-steps'
 import { PageHero } from '../../-components/page-hero'
