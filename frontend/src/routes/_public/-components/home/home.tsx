@@ -8,6 +8,7 @@ import { m } from '#/paraglide/messages'
 import { CONTACT_SECTION_ID, ContactSection } from '../contact/contact-section'
 import { AboutTeam } from '../landing/about-team'
 import { FeaturedProject } from '../landing/featured-project'
+import { FrequentQuestions } from '../landing/frequent-questions'
 import { HeroScreens, HERO_SCREENS } from '../landing/hero-screens'
 import { ProcessSteps } from '../landing/process-steps'
 import { ProjectCarousel } from '../landing/project-carousel'
@@ -53,7 +54,7 @@ export function Home(): React.JSX.Element {
         aria-label={m.portfolio_projects_title()}
         className="mx-auto mb-8 max-w-page px-4 md:mb-12 md:px-8"
       >
-        <ul className="flex flex-wrap items-center justify-center gap-x-2 border-y py-3 lg:justify-between">
+        <ul className="flex flex-wrap items-center justify-center gap-x-2 py-3 lg:justify-between">
           {projects.map((project) => (
             <li key={project.slug}>
               <a
@@ -77,6 +78,7 @@ export function Home(): React.JSX.Element {
       <ProjectsGrid />
       <ProcessSteps />
       <AboutTeam />
+      <FrequentQuestions topic="home" />
       <ContactSection />
     </>
   )

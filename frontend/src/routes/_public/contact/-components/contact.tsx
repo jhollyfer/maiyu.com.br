@@ -13,6 +13,7 @@ import { CALL_URL, CONTACT } from '#/lib/site'
 import { m } from '#/paraglide/messages'
 
 import { ContactForm } from '../../-components/contact/contact-form'
+import { FrequentQuestions } from '../../-components/landing/frequent-questions'
 import { PageHero } from '../../-components/page-hero'
 import { Photo } from '../../-components/photo'
 
@@ -149,6 +150,7 @@ export function Contact(): React.JSX.Element {
           </ul>
         </div>
       </section>
+      <FrequentQuestions topic="contact" />
     </>
   )
 }

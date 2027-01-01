@@ -21,8 +21,9 @@
 
 | Fluxo                     | Caminho feliz                                                                                                                    | Caminhos de erro                                               | Teste                                                                                                                                    |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Tema público | Contraste das superfícies, campos, ações e título marcado em claro e escuro | Cor ausente, texto abaixo de 4,5 ou controle abaixo de 3 | `routes/_public/-public-theme.test.ts` |
+| Tema público | Bordas suaves do shadcn, contraste dos textos, foco e erros nos dois temas | Campo com contorno reforçado em repouso, texto abaixo de 4,5 ou foco abaixo de 3 | `routes/_public/-public-theme.test.ts` |
 | Home | Seções, atalhos e carrossel | Destino inexistente ou slide sem nome | `routes/_public/-components/home/home.test.tsx` |
+| Perguntas frequentes | Abrir e fechar pelo teclado, trocar de serviço e voltar ao formulário | Resposta da página anterior, perda do rascunho ou atalho sem destino | `home.test.tsx`, `service-page.test.tsx`, `contact.test.tsx` |
 | Serviços | Trocar a etapa e seguir ao formulário | Texto da etapa anterior ou destino incorreto | `routes/_public/services/-components/stage-guide.test.tsx` |
 | Navegação | Atalho de conteúdo e menu com título, descrição e grupo de serviços expansível | Foco sem destino ou painel sem nome | `routes/_public/layout.test.tsx`, `routes/_public/-components/header.test.tsx` |
 | Contato | Tipo de serviço, idioma e foco no recibo | Campos obrigatórios, Enter repetido, pendência, falha e nova tentativa | `routes/_public/-components/contact/contact-form.test.tsx` |

@@ -7,7 +7,7 @@
 
 | Atualizado | Fase atual                                         | Progresso | Status       |
 | ---------- | -------------------------------------------------- | --------- | ------------ |
-| 2026-12-31 | Páginas públicas | Composição e acessibilidade | Verificada localmente |
+| 2026-12-31 | Vitrine, entrada e perfil | Perguntas frequentes e bordas suaves | Em revisão |
 
 ## Já feito
 
@@ -18,8 +18,14 @@
 
 ## Parou em
 
-Rodada de páginas públicas na branch `feat/vitrine-paginas-publicas`, base `f0a90b8`.
-Os commits locais `6b34b5b` e `1e4c989` passaram pela verificação da vitrine, incluindo o teclado do guia. Os três testes de idioma do perfil passaram na repetição oficial, completando os 507 casos. Resultados em `TEST-PLAN.md` §7. Sem publicação nesta rodada.
+Em 31/12/2026, o dono escolheu a opção N (decisão #26) e escreveu “Tudo no padrão shadcn já que shadcn lida com a questão de acessibilidade”.
+A vitrine, a entrada e o perfil usam as bordas suaves do shadcn. O foco de 3 px permanece.
+
+O PR #78 entrou na main em `eab2020`. Site e API responderam ao healthcheck e o CSS publicado coincidiu com o build local.
+A verificação anterior cobriu 507 casos de navegador, conforme `TEST-PLAN.md` §7.
+
+Em `feat/vitrine-perguntas`, a decisão #25 devolve só os blocos de perguntas da home, dos serviços e do contato.
+Cada serviço abre com uma dúvida própria. O conteúdo local usa o Accordion do kit nos três idiomas.
 A paleta pastel pública e a composição por rota estão em `DESIGN.md` §2 e §12. A área privada conserva a paleta base. O PR #77 da revisão anterior já entrou na main.
 
 Revisão local em `fix/vitrine-acessibilidade` sobre `b5bae4c6`. O carrossel, a navegação,
@@ -37,6 +43,12 @@ O PR 1 (#65) entrou: home na proposta C, formulário ligado, FAQ e MVP. O formul
 **Tema e logo (2026-12-24), branch `feat/tema-logo-maiyu`:** só cores do tema novo em `styles.css` (raio, fonte e sombras mantidos; `--highlight`, `--urucum`, `--navy` e `::selection` seguem da paleta antiga) e logo nova em `assets/brand/logo-{light,dark}.svg`, ícones gerados por fora (o `generate-icons.mjs` encolhe a marca). Depois (branch `refactor/remove-carreiras-blog-faq`): saíram carreiras, diário e perguntas, por ordem do dono (`DECISIONS.md` #22). Home repaginada (grade de serviços, faixa de destaque, projetos em duas colunas; `DECISIONS.md` #23). Portfólio, serviços e contato no mesmo ritmo e a vitrine na linguagem da ClickSoft (`DECISIONS.md` #24; branch `feat/paginas-internas-repaginadas`). Falta a dúvida se `/services/*` e `/contact` ficam.
 
 ## Próximos passos
+
+Antes do próximo sync, conferir no `maiyu-pattern` a atualização da decisão #1195 e de `ThemeContrast`
+para a borda de campo padrão do shadcn (decisão local #26). O kit deste checkout ainda cobra 3:1
+em repouso e registra aviso no primeiro ciclo. Manter a verificação de foco e ícones.
+
+Conferir os campos, o foco, o cabeçalho e as perguntas na fila de verificação e registrar os resultados separadamente do PR #78. Manter `/faq` fora da navegação e do sitemap, com resposta 404.
 
 O teste de idioma do perfil recebeu apenas o seletor do padrão `a70ede43`. O arquivo ficará diferente do modelo completo até o sync, bloqueado por `painel` ligado e `table` desligado no manifesto. Ao sincronizar, conferir o menu da conta e as três larguras. Registrar os resultados no PR.
 

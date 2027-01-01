@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type * as Router from '@tanstack/react-router'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { m } from '#/paraglide/messages'
 
 import { Contact } from './contact'
 
@@ -27,6 +30,24 @@ afterEach(cleanup)
  * and no longer the "offline" notice.
  */
 describe('Contact', () => {
+  it('keeps the draft while reading how to fill in the budget', async () => {
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Contact />
+      </QueryClientProvider>,
+    )
+    const draft = 'Projeto de teste'
+    await user.type(screen.getByLabelText(/^Mensagem/), draft)
+    await user.click(screen.getByRole('button', { name: m.faq_budget_q() }))
+    expect(
+      screen.getByText(m.faq_budget_a({ option: m.contact_budget_unsure() })),
+    ).toBeTruthy()
+    const link = screen.getByRole('link', { name: m.faq_cta() })
+    expect(link.getAttribute('href')).toBe('#contato')
+    expect(screen.getByDisplayValue(draft).closest('#contato')).not.toBeNull()
+  })
+
   it('when rendered, it shows the form and not the old notice', () => {
     const { container } = render(
       <QueryClientProvider client={new QueryClient()}>

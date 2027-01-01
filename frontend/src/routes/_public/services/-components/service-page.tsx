@@ -16,6 +16,7 @@ import {
   CONTACT_SECTION_ID,
   ContactSection,
 } from '../../-components/contact/contact-section'
+import { FrequentQuestions } from '../../-components/landing/frequent-questions'
 import { HeroScreens } from '../../-components/landing/hero-screens'
 import { ProcessSteps } from '../../-components/landing/process-steps'
 import { PageHero } from '../../-components/page-hero'
@@ -154,6 +155,7 @@ export function ServicePage({ slug }: { slug: string }): React.JSX.Element {
 
       <StageGuide />
       <ProcessSteps dark />
+      <FrequentQuestions topic={service.id} />
       <ContactSection projectType={service.id} />
     </>
   )

@@ -27,6 +27,7 @@ export function ContactSection({
   return (
     <section
       id={CONTACT_SECTION_ID}
+      tabIndex={-1}
       data-slot="contact-section"
       aria-labelledby="contact-section-title"
       className="scroll-mt-24 bg-tint-mist py-section"

@@ -2,6 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type * as Router from '@tanstack/react-router'
 import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { projects } from '#/lib/projects'
@@ -63,7 +64,7 @@ function renderHome(): HTMLElement {
 
 /**
  * The home's order is the page's argument (`docs/DESIGN.md` §1): the promise and the services,
- * then the featured system, the others, how we work, who we are and the form.
+ * then the featured system, the others, how we work, who we are, questions and the form.
  */
 describe('Home', () => {
   it('names the carousel and its slides after the visible titles', () => {
@@ -93,8 +94,38 @@ describe('Home', () => {
       'home-projects',
       'process-steps',
       'home-about',
+      'frequent-questions',
       'contact-section',
     ])
+  })
+
+  it('opens one question at a time by keyboard and keeps the form on the page', async () => {
+    const user = userEvent.setup()
+    const container = renderHome()
+    const faq = within(screen.getByRole('region', { name: m.faq_title() }))
+    expect(faq.getAllByRole('button', { expanded: false })).toHaveLength(3)
+    const link = faq.getByRole('link', { name: m.faq_cta() })
+    expect(link.getAttribute('href')).toBe('#contato')
+    expect(container.querySelector('#contato form')).not.toBeNull()
+
+    link.focus()
+    await user.tab()
+    const first = faq.getByRole('button', { name: m.faq_start_q() })
+    expect(document.activeElement).toBe(first)
+    await user.keyboard('{Enter}')
+    expect(first.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      faq.getByText(m.faq_start_a({ option: m.contact_type_unsure() })),
+    ).toBeTruthy()
+
+    await user.tab()
+    await user.keyboard(' ')
+    expect(first.getAttribute('aria-expanded')).toBe('false')
+    expect(faq.getByRole('button', { expanded: true }).textContent).toBe(
+      m.faq_existing_q(),
+    )
+    await user.keyboard('{Enter}')
+    expect(faq.queryByRole('button', { expanded: true })).toBeNull()
   })
 
   it('links each name in the project strip to a unique case', () => {

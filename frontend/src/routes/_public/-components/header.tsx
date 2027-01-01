@@ -58,9 +58,8 @@ export function Header(): React.JSX.Element {
     >
       <Card
         className={cn(
-          'grid h-16 w-full grid-cols-[1fr_auto] items-center gap-1 overflow-visible border bg-surface/95 py-0 pr-2 pl-3 text-body shadow-sm ring-0 transition-colors motion-reduce:transition-none sm:pr-3 sm:pl-6 lg:grid-cols-[auto_1fr_auto]',
-          scrolled &&
-            'border-input bg-surface/90 shadow-header backdrop-blur-xl',
+          'grid h-16 w-full grid-cols-[1fr_auto] items-center gap-1 overflow-visible bg-surface/95 py-0 pr-2 pl-3 text-body ring-border transition-colors motion-reduce:transition-none sm:pr-3 sm:pl-6 lg:grid-cols-[auto_1fr_auto]',
+          scrolled && 'bg-surface/90 shadow-sm backdrop-blur-xl',
         )}
       >
         <Link
@@ -130,7 +129,7 @@ export function Header(): React.JSX.Element {
             to={CONTACT_LINK.to}
             className={cn(
               buttonVariants({ variant: 'default' }),
-              'min-h-11 px-3 aria-[current=page]:ring-2 aria-[current=page]:ring-ring',
+              'min-h-11 px-3 aria-[current=page]:underline aria-[current=page]:underline-offset-4',
             )}
           >
             {CONTACT_LINK.label()}

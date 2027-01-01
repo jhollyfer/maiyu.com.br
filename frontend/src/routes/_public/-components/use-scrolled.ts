@@ -3,9 +3,7 @@ import * as React from 'react'
 /**
  * Whether the page has already scrolled past `offset`.
  *
- * The same hook as simple-hub's, and for the same reason: the header only gains a background,
- * ring and shadow once there is content passing underneath it. At the top it is
- * transparent and leaves the hero's sky fully in view.
+ * Scrolling adds a small shadow and softens the content behind the floating bar.
  *
  * `useSyncExternalStore` and not `useState` + `useEffect`: the server snapshot is
  * explicitly `false`, and that is what avoids the first frame with the
